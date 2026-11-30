@@ -526,6 +526,34 @@
             display: block;
         }
 
+        .canvas-hud {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(7, 18, 14, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 8px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        .canvas-hud-line {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .canvas-hud-line:last-child { margin-bottom: 0; }
+        .canvas-hud-line span.label { color: var(--text-muted); }
+        .canvas-hud-line span.val { color: var(--gold); font-weight: 600; }
+
         .slicer-controls {
             background: var(--bg-alt);
             border: 1px solid var(--border-hairline);
@@ -726,11 +754,11 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-family: var(--font-display);
+            gap: 12px;
+            font-family: var(--font-body);
             font-size: 0.95rem;
-            font-weight: 700;
+            font-weight: 600;
             color: var(--text-primary);
-            letter-spacing: 0.02em;
             user-select: none;
         }
 
@@ -813,6 +841,22 @@
             color: var(--gold);
             text-decoration: none;
         }
+
+        /* ===== Mobile Responsive (<= 700px) ===== */
+        @media (max-width: 700px) {
+            .main-container { padding: 0 16px 60px; }
+            .top-nav { flex-wrap: wrap; gap: 10px; padding: 16px 0; }
+            .module-header h1 { font-size: 2rem; }
+            .module-header .subtitle { font-size: 0.92rem; }
+            .card { padding: 20px 16px; }
+            .nav-tabs { gap: 2px; margin-bottom: 24px; }
+            .nav-tab { padding: 10px 12px; font-size: 0.7rem; }
+            .canvas-wrapper { height: 310px; }
+            .slicer-controls { padding: 16px; }
+            .formula-block { padding: 14px 12px; font-size: 0.9rem; }
+            .termsheet-box { padding: 16px; }
+            .qa-question { padding: 14px 16px; font-size: 0.9rem; }
+        }
     </style>
 </head>
 <body>
@@ -890,9 +934,9 @@
                             <span>🏛️</span> The Issuer Perspective (The Bank)
                         </div>
                         <ul>
-                            <li><strong>Cheap Term Funding:</strong> The bank issues senior debt directly to wealth clients, accessing funding at rates cheaper than institutional wholesale bond markets ($\text{SOFR} - 25\text{ bps}$ effective).</li>
+                            <li><strong>Cheap Term Funding:</strong> The bank issues senior debt directly to wealth clients, typically funding $50 - 70\text{ bps}$ inside its institutional wholesale bond curve (e.g., clearing at $\text{SOFR} + 50\text{ bps}$ instead of $\text{SOFR} + 120\text{ bps}$).</li>
                             <li><strong>Upfront Fee Extraction:</strong> The bank monetizes upfront structuring commissions ($1.0\% - 3.5\%$) plus secondary market trading bid/ask spreads.</li>
-                            <li><strong>Flow Recycling:</strong> The trading desk absorbs client-sold optionality (e.g., downside put options from Reverse Convertibles) to offset its own institutional books.</li>
+                            <li><strong>Flow Recycling:</strong> The trading desk absorbs client-sold optionality (e.g., downside put options from Reverse Convertibles) to offset short-vol exposures in its own institutional books.</li>
                         </ul>
                     </div>
 
@@ -958,8 +1002,8 @@
                 </div>
 
                 <div class="alert-box tip">
-                    <div class="alert-title">MiFID II &amp; PRIIPs Compliance Rule</div>
-                    Under European MiFID II regulations, all structured products distributed to non-institutional clients must include a standardized <strong>Packaged Retail and Insurance-based Investment Products (PRIIPs) KID</strong>. This document specifies the <strong>Summary Risk Indicator (SRI 1 to 7)</strong>, performance scenarios (Favourable, Moderate, Unfavourable, Stress), and total reduction in yield (RIY) resulting from structuring fees.
+                    <div class="alert-title">PRIIPs KID &amp; MiFID II Governance</div>
+                    Under the EU <strong>PRIIPs Regulation</strong> (alongside MiFID II product governance rules), structured products distributed to retail clients must include a standardized <strong>Key Information Document (KID)</strong>. This document specifies the <strong>Summary Risk Indicator (SRI 1 to 7)</strong>, performance scenarios (Favourable, Moderate, Unfavourable, Stress), and total Reduction in Yield (RIY) resulting from structuring fees.
                 </div>
             </div>
         </div>
@@ -980,7 +1024,7 @@
 
                 <div class="formula-block">
                     <div class="formula-label">The Structuring Replication Formula</div>
-                    $$\text{Price}_{\text{Structured Note}} = \text{ZCB}(0, T) \times \left(1 + \text{Funding Spread}\right) + \sum_{i=1}^M w_i \cdot \text{Option}_i(S, K_i, T) + \text{Desk Margin}$$
+                    $$\text{Price}_{\text{Structured Note}} = \text{ZCB}(0, T;\, r + s) + \sum_{i=1}^M w_i \cdot \text{Option}_i(S, K_i, T) + \text{Desk Margin}$$
                 </div>
 
                 <p>
@@ -1016,6 +1060,16 @@
                     <div class="canvas-card">
                         <div class="canvas-wrapper">
                             <canvas id="budgetCanvas"></canvas>
+                            <div class="canvas-hud" id="budgetHud">
+                                <div class="canvas-hud-line">
+                                    <span class="label">Bucket:</span>
+                                    <span class="val" id="hudBucket">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label">Allocation:</span>
+                                    <span class="val" id="hudAlloc">—</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1069,7 +1123,7 @@
                                 <span class="val emerald" id="kpiOptionBudget">$11.04</span>
                             </div>
                             <div class="kpi-row">
-                                <span class="lbl">3Y Call Participation:</span>
+                                <span class="lbl" id="kpiPartLabel">3Y Call Participation:</span>
                                 <span class="val gold" id="kpiParticipation">78.5%</span>
                             </div>
                         </div>
@@ -1082,7 +1136,7 @@
 
                 <div class="alert-box tip">
                     <div class="alert-title">Structuring Rule of Thumb: The Interest Rate Engine</div>
-                    Notice how sensitive the Option Budget is to rates! When rates are $1\%$, a 3-year ZCB costs $\$94.26$, leaving only $\$3.74$ for options. When rates rise to $5\%$, the ZCB costs $\$84.44$, ballooning the Option Budget to <strong>$\$13.56$ (a $260\%$ increase!)</strong>. This is why capital-protected notes thrive during high-rate regimes.
+                    Notice how sensitive the Option Budget is to funding rates! When $r + s = 1\%$, a 3-year ZCB costs $\$100 / 1.01^3 = \$97.06$, leaving just <strong>$\$0.94$</strong> for options after a $2\%$ fee. When $r + s = 5\%$, the ZCB costs $\$100 / 1.05^3 = \$86.38$, expanding the net Option Budget to <strong>$\$11.62$ (over $12\times$ larger!)</strong>. This is why capital-protected notes thrive during high-rate regimes.
                 </div>
             </div>
         </div>
@@ -1118,7 +1172,7 @@
                                 <td>Senior unsecured debt issuance program</td>
                                 <td>Issuing Bank (Bail-inable)</td>
                                 <td><span style="color: var(--crimson-light); font-weight:600;">YES</span> (BRRD)</td>
-                                <td>$85\%$ of institutional &amp; private wealth structured notes</td>
+                                <td>The majority of institutional &amp; private wealth structured notes</td>
                             </tr>
                             <tr>
                                 <td><strong style="color: var(--gold);">Exchange Traded Certificate / Warrant</strong></td>
@@ -1131,7 +1185,7 @@
                                 <td><strong style="color: var(--emerald-light);">Structured Deposit</strong></td>
                                 <td>Bank deposit linked to index/rates</td>
                                 <td>Issuing Bank (FDIC / DGS Insured)</td>
-                                <td><span style="color: var(--emerald-light); font-weight:600;">NO</span> (up to €100k/£85k)</td>
+                                <td><span style="color: var(--emerald-light); font-weight:600;">NO</span> (up to €100k / £120k / \$250k)</td>
                                 <td>Conservative retail, corporate treasury seeking capital guarantee</td>
                             </tr>
                             <tr>
@@ -1154,7 +1208,7 @@
 
                 <h3>The BRRD Bail-In Framework &amp; The Lehman Lesson</h3>
                 <p>
-                    Prior to September 2008, retail investors purchasing structured notes treated capital protection as "risk-free". When Lehman Brothers filed for bankruptcy, investors discovered that a $100\%$ capital-protected Lehman note was simply senior unsecured debt of Lehman Brothers Holdings Inc. — resulting in recovery rates below $20\text{ cents on the dollar}$.
+                    Prior to September 2008, retail investors purchasing structured notes treated capital protection as "risk-free". When Lehman Brothers filed for bankruptcy, investors discovered that a $100\%$ capital-protected Lehman note was simply senior unsecured debt of Lehman Brothers Holdings Inc. — resulting in deeply impaired, multi-year bankruptcy recoveries.
                 </p>
 
                 <div class="two-col-grid">
@@ -1167,7 +1221,8 @@
                             <li>Common Equity Tier 1 (CET1)</li>
                             <li>Additional Tier 1 (AT1 Contingent Convertibles)</li>
                             <li>Tier 2 Subordinated Debt</li>
-                            <li><strong>Senior Non-Preferred &amp; Senior Unsecured Debt (EMTN Structured Notes)</strong></li>
+                            <li>Senior Non-Preferred Debt (Bail-inable MREL)</li>
+                            <li><strong>Senior Preferred Debt (most EMTN Structured Notes)</strong></li>
                         </ol>
                     </div>
 
@@ -1222,7 +1277,7 @@
                         </p>
                         <ul>
                             <li>The exotics desk quotes an OTC option package at the <strong>mid-market price</strong> with a built-in bid/ask markup.</li>
-                            <li>Client-sold volatility (e.g. puts in BRCs) is acquired at cheap implied vol, giving the trading book valuable short gamma and skew hedging flow.</li>
+                            <li>Client-sold volatility (e.g. puts in BRCs) is acquired at below-mid implied vol, giving the trading book valuable <strong>long gamma and long vega</strong> flow to offset short-vol exposures elsewhere on the desk.</li>
                         </ul>
                     </div>
                 </div>
@@ -1234,7 +1289,7 @@
 
                 <div class="formula-block">
                     <div class="formula-label">Secondary Market Pricing Formula</div>
-                    $$\text{Bid Price}_{\text{Secondary}}(t) = \text{Fair Market Value}(t) - \frac{1}{2}\text{Bid/Ask Spread} - \text{Remaining Unamortized Fees} - \text{Unwind Friction}$$
+                    $$\text{Bid Price}_{\text{Secondary}}(t) = \text{Fair Market Value}(t) - \frac{1}{2}\text{Bid/Ask Spread} - \text{Unwind Friction}$$
                 </div>
 
                 <div class="table-wrapper">
@@ -1272,8 +1327,8 @@
                 </div>
 
                 <div class="alert-box tip">
-                    <div class="alert-title">Clean vs Dirty Secondary Prices</div>
-                    Just like corporate bonds, structured notes with periodic coupons quote on a <strong>clean price</strong> basis on exchanges, while retail wealth statements often display the <strong>dirty price</strong> ($\text{Clean Price} + \text{Accrued Coupon}$). For autocallables with memory coupons, accrued coupons can represent up to $10\% - 20\%$ of the note value!
+                    <div class="alert-title">Clean vs Dirty (Flat) Secondary Pricing</div>
+                    Fixed-coupon notes (like standard Reverse Convertibles) typically quote on a <strong>clean price</strong> basis on exchanges plus linear accrued interest on settlement. By contrast, equity autocallables with conditional/memory coupons generally trade <strong>flat (dirty)</strong> — meaning expected conditional coupons and unpaid memory entitlements are embedded directly into the mark-to-market secondary quote rather than accrued linearly day-by-day.
                 </div>
             </div>
         </div>
@@ -1285,17 +1340,17 @@
             <div class="card">
                 <div class="card-header-bar">
                     <h2>Anatomy of an Institutional Term Sheet</h2>
-                    <span class="module-badge">Live Market Sample</span>
+                    <span class="module-badge">Illustrative Specimen</span>
                 </div>
 
                 <p>
-                    Below is an annotated term sheet for a benchmark European 3-Year Phoenix Autocall EMTN issued by a Tier-1 French investment bank:
+                    Below is an illustrative annotated term sheet (hypothetical terms for educational purposes) for a benchmark European 3-Year Phoenix Autocall EMTN:
                 </p>
 
                 <div class="termsheet-box">
                     <div class="termsheet-header">
-                        <span>EMTN FINAL TERM SHEET — SUMMARY OF INDICATIVE TERMS</span>
-                        <span style="color: var(--emerald-light);">STATUS: ACTIVE / ISSUED</span>
+                        <span>EMTN INDICATIVE TERM SHEET — EDUCATIONAL SPECIMEN</span>
+                        <span style="color: var(--gold-light);">STATUS: ILLUSTRATIVE — HYPOTHETICAL TERMS</span>
                     </div>
 
                     <div class="termsheet-field">
@@ -1339,6 +1394,10 @@
                         <span class="val">English Law (Subject to BRRD Bail-In Regulations)</span>
                     </div>
                     <div class="termsheet-field">
+                        <span class="key">Business Day Convention:</span>
+                        <span class="val">Modified Following (TARGET2 Clearing)</span>
+                    </div>
+                    <div class="termsheet-field">
                         <span class="key">Structuring Commission:</span>
                         <span class="val">2.25% upfront included in the Issue Price (100.00%)</span>
                     </div>
@@ -1376,7 +1435,7 @@
                         <strong>Desk Answer:</strong><br>
                         Banks issue structured notes because of <strong>funding arbitrage</strong> and <strong>margin capture</strong>:
                         <ul>
-                            <li><strong>Sub-Wholesale Funding:</strong> Institutional wholesale bond buyers demand a credit spread of $\text{SOFR} + 120\text{ bps}$. Retail private wealth clients buying structured notes are focused on the headline coupon ($10\%$) or equity participation, effectively accepting sub-benchmark funding ($\text{SOFR} + 30\text{ bps}$).</li>
+                            <li><strong>Sub-Wholesale Funding:</strong> Institutional wholesale bond buyers demand a credit spread of $\text{SOFR} + 120\text{ bps}$. Private wealth clients buying structured notes focus on the headline coupon or participation rate, allowing the bank to fund inside its wholesale curve (e.g., $\text{SOFR} + 50\text{ bps}$, saving $\approx 70\text{ bps}$ p.a.).</li>
                             <li><strong>Upfront Fee Retention:</strong> Vanilla bonds pay underwriting fees of $\approx 0.20\% - 0.40\%$. Structured notes generate $1.5\% - 3.5\%$ in upfront desk margins and retrocessions.</li>
                             <li><strong>Internal Derivatives Synergy:</strong> The bank captures both the funding spread on the treasury side and the bid/ask margin on the equity derivatives trading desk.</li>
                         </ul>
@@ -1610,14 +1669,42 @@
             const kpiZcbCost = document.getElementById('kpiZcbCost');
             const kpiFeeCost = document.getElementById('kpiFeeCost');
             const kpiOptionBudget = document.getElementById('kpiOptionBudget');
+            const kpiPartLabel = document.getElementById('kpiPartLabel');
             const kpiParticipation = document.getElementById('kpiParticipation');
             const btnReset = document.getElementById('btnResetSlicer');
+            const hud = document.getElementById('budgetHud');
+            const hudBucket = document.getElementById('hudBucket');
+            const hudAlloc = document.getElementById('hudAlloc');
+
+            let mousePos = null;
+
+            function numOr(val, fallback) {
+                const n = parseFloat(val);
+                return Number.isFinite(n) ? n : fallback;
+            }
+
+            function normCDF(x) {
+                const t = 1 / (1 + 0.2316419 * Math.abs(x));
+                const d = 0.39894228 * Math.exp(-x * x / 2);
+                const p = d * t * (0.31938153 + t * (-0.35656378 + t * (1.78147794 + t * (-1.82125598 + t * 1.33027443))));
+                return x > 0 ? 1 - p : p;
+            }
+
+            // Black-Scholes ATM European Call (% of spot) with sigma = 22%, dividend yield q = 2%
+            function bsAtmCallPct(r, T) {
+                const sigma = 0.22;
+                const q = 0.02;
+                const sqrtT = Math.sqrt(T);
+                const d1 = ((r - q + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+                const d2 = d1 - sigma * sqrtT;
+                return 100 * (Math.exp(-q * T) * normCDF(d1) - Math.exp(-r * T) * normCDF(d2));
+            }
 
             function getInputs() {
-                const r = (parseFloat(sliderRate.value) || 0) / 100;
-                const s = (parseFloat(sliderSpread.value) || 0) / 10000;
-                const T = parseFloat(sliderMaturity.value) || 3;
-                const fee = (parseFloat(sliderFee.value) || 2.0) / 100;
+                const r = numOr(sliderRate.value, 4.0) / 100;
+                const s = numOr(sliderSpread.value, 75) / 10000;
+                const T = numOr(sliderMaturity.value, 3);
+                const fee = numOr(sliderFee.value, 2.0) / 100;
                 return { r, s, T, fee };
             }
 
@@ -1652,15 +1739,16 @@
                 kpiZcbCost.textContent = '$' + zcbCost.toFixed(2);
                 kpiFeeCost.textContent = '$' + feeCost.toFixed(2);
                 kpiOptionBudget.textContent = '$' + optionBudget.toFixed(2);
+                if (kpiPartLabel) kpiPartLabel.textContent = T + 'Y Call Participation:';
 
-                // Estimated ATM Call cost model: approx 4% per sqrt(T) in normalized units
-                const estimatedCallCost = 6.5 * Math.sqrt(T);
-                const participation = (optionBudget / estimatedCallCost) * 100;
+                // Rate-sensitive Black-Scholes ATM Call proxy (sigma = 22%, q = 2%)
+                const estimatedCallCost = bsAtmCallPct(r, T);
+                const participation = estimatedCallCost > 0 ? (optionBudget / estimatedCallCost) * 100 : 0;
                 kpiParticipation.textContent = Math.min(250, participation).toFixed(1) + '%';
 
                 // Render Visual Budget Stack Bar Chart
                 const barWidth = 90;
-                const barX = (w / 2) - (barWidth / 2);
+                const barX = Math.max(24, (w * 0.34) - (barWidth / 2));
                 const paddingTop = 45;
                 const paddingBottom = 45;
                 const barHeight = h - paddingTop - paddingBottom;
@@ -1706,27 +1794,68 @@
 
                 // ZCB Callout
                 ctx.fillStyle = '#d4af37';
-                ctx.fillText(`Zero-Coupon Bond: $${zcbCost.toFixed(1)} (${(zcbCost).toFixed(1)}%)`, barX + barWidth + 16, zcbY + (zcbHeight / 2) + 4);
+                ctx.fillText(`Zero-Coupon Bond: $${zcbCost.toFixed(1)} (${zcbCost.toFixed(1)}%)`, barX + barWidth + 16, zcbY + (zcbHeight / 2) + 4);
 
                 // Option Budget Callout
                 ctx.fillStyle = '#34d399';
-                ctx.fillText(`Option Budget: $${optionBudget.toFixed(1)} (${(optionBudget).toFixed(1)}%)`, barX + barWidth + 16, optY + (optHeight / 2) + 4);
+                ctx.fillText(`Option Budget: $${optionBudget.toFixed(1)} (${optionBudget.toFixed(1)}%)`, barX + barWidth + 16, optY + (optHeight / 2) + 4);
 
                 // Fee Callout
                 ctx.fillStyle = '#fb7185';
-                ctx.fillText(`Desk & Dist. Margin: $${feeCost.toFixed(1)} (${(feeCost).toFixed(1)}%)`, barX + barWidth + 16, feeY + (feeHeight / 2) + 4);
+                ctx.fillText(`Desk & Dist. Margin: $${feeCost.toFixed(1)} (${feeCost.toFixed(1)}%)`, barX + barWidth + 16, feeY + (feeHeight / 2) + 4);
 
                 // Top 100% Par Marker
                 ctx.font = '12px "Cinzel", serif';
                 ctx.fillStyle = '#f3e5ab';
                 ctx.textAlign = 'center';
-                ctx.fillText('100.00% PAR ISSUE PRICE', w / 2, paddingTop - 16);
+                ctx.fillText('100.00% PAR ISSUE PRICE', barX + barWidth / 2, paddingTop - 16);
+
+                // Hover Crosshair & HUD
+                if (mousePos && mousePos.y >= paddingTop && mousePos.y <= paddingTop + barHeight) {
+                    ctx.beginPath();
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.moveTo(barX - 10, mousePos.y);
+                    ctx.lineTo(barX + barWidth + 10, mousePos.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    let bName = 'Zero-Coupon Bond', bVal = `$${zcbCost.toFixed(2)} (${zcbCost.toFixed(1)}%)`, bCol = '#d4af37';
+                    if (mousePos.y < feeY + feeHeight) {
+                        bName = 'Structuring & Dist. Fee';
+                        bVal = `$${feeCost.toFixed(2)} (${feeCost.toFixed(1)}%)`;
+                        bCol = '#fb7185';
+                    } else if (mousePos.y < zcbY) {
+                        bName = 'Net Option Budget';
+                        bVal = `$${optionBudget.toFixed(2)} (${optionBudget.toFixed(1)}%)`;
+                        bCol = '#34d399';
+                    }
+                    if (hud) {
+                        hud.style.display = 'block';
+                        hudBucket.textContent = bName;
+                        hudBucket.style.color = bCol;
+                        hudAlloc.textContent = bVal;
+                    }
+                } else if (hud) {
+                    hud.style.display = 'none';
+                }
             }
 
             window.drawBudgetCanvas = draw;
 
             [sliderRate, sliderSpread, sliderMaturity, sliderFee].forEach(s => {
                 s.addEventListener('input', draw);
+            });
+
+            canvas.addEventListener('mousemove', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+                draw();
+            });
+
+            canvas.addEventListener('mouseleave', function() {
+                mousePos = null;
+                draw();
             });
 
             btnReset.addEventListener('click', function() {

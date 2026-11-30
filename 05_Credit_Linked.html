@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 05: Credit-Linked Notes &amp; Tranches — Structured Products Academy</title>
+    <meta name="description" content="Master credit-linked structured products: Single-Name CLNs, First-to-Default (FtD) baskets, Synthetic CDO tranches, Gaussian Copula correlation sensitivity, wrong-way risk, and ISDA credit event auctions.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        /* ==========================================================================
+           DARK LUXURY EMERALD & GOLD DESIGN SYSTEM
+           Swiss Private Wealth • Institutional Structuring Desk • Haute Finance
+           ========================================================================== */
+        :root {
+            --bg: #040907;
+            --bg-alt: #07120e;
+            --bg-card: #0b1a14;
+            --surface: #0f221a;
+            --surface-2: #142c22;
+            --surface-3: #1a382b;
+            --surface-hover: #1f4233;
+
+            /* Metallic Burnished Gold Accents */
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-bright: #dfb743;
+            --gold-dark: #997819;
+            --gold-dim: rgba(212, 175, 55, 0.12);
+            --gold-glow: rgba(212, 175, 55, 0.22);
+            --gold-strong-glow: rgba(212, 175, 55, 0.40);
+            --border-gold: rgba(212, 175, 55, 0.25);
+            --border-gold-subtle: rgba(212, 175, 55, 0.14);
+
+            /* Imperial Deep Emerald */
+            --emerald: #10b981;
+            --emerald-light: #34d399;
+            --emerald-dark: #059669;
+            --emerald-dim: rgba(16, 185, 129, 0.12);
+            --emerald-glow: rgba(16, 185, 129, 0.25);
+
+            /* Downside Risk / Credit Default Crimson */
+            --crimson: #e11d48;
+            --crimson-light: #fb7185;
+            --crimson-dim: rgba(225, 29, 72, 0.15);
+
+            /* Typography & Hairlines */
+            --text-primary: #f8faf9;
+            --text-secondary: #9cb3a8;
+            --text-muted: #647d71;
+            --text-gold: #e5c86c;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hairline: rgba(212, 175, 55, 0.18);
+
+            /* Typography Stacks */
+            --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+            --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+            /* Radii & Transitions */
+            --radius-xs: 4px;
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.65;
+            font-weight: 400;
+        }
+
+        /* Ambient Canvas */
+        .ambient-canvas-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .ambient-canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Layout Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 28px 100px;
+        }
+
+        /* Navigation Bar */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 18px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 24px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-family: var(--font-body);
+            font-size: 0.84rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: var(--transition);
+            padding: 6px 14px;
+            border-radius: var(--radius-xs);
+            border: 1px solid transparent;
+        }
+
+        .back-link:hover {
+            color: var(--gold-light);
+            background: var(--surface);
+            border-color: var(--border-gold);
+            transform: translateX(-3px);
+        }
+
+        .back-link svg {
+            width: 15px;
+            height: 15px;
+            stroke-width: 2;
+            transition: transform 0.2s ease;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+
+        .nav-progress-cluster {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .module-badge {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            color: var(--gold);
+            background: var(--gold-dim);
+            border: 1px solid var(--border-gold);
+            padding: 5px 14px;
+            border-radius: var(--radius-xs);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .module-progress-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .dot.active {
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold);
+            border-color: var(--gold-light);
+        }
+
+        /* Header */
+        .module-header {
+            text-align: center;
+            padding: 24px 0 32px;
+        }
+
+        .module-kicker {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.24em;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .module-header h1 {
+            font-family: var(--font-display);
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .module-header h1 span.gold-highlight {
+            background: linear-gradient(135deg, #ffffff 0%, #f3e5ab 45%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-header .subtitle {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 720px;
+            margin: 0 auto;
+            font-weight: 350;
+            line-height: 1.65;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 36px;
+            overflow-x: auto;
+            padding-bottom: 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: var(--transition);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .nav-tab:hover {
+            color: var(--gold-light);
+        }
+
+        .nav-tab.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+            text-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Content */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 32px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-hairline);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card h2 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h3 {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin: 24px 0 12px;
+            letter-spacing: 0.03em;
+        }
+
+        .card p, .card li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-weight: 350;
+        }
+
+        .card ul, .card ol {
+            padding-left: 20px;
+            margin: 12px 0;
+        }
+
+        .card li {
+            margin-bottom: 8px;
+        }
+
+        .card li strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Formula Blocks */
+        .formula-block {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+            padding: 18px 22px;
+            margin: 20px 0;
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .formula-label {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        /* Grids & Boxes */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 820px) {
+            .two-col-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-box {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 20px;
+        }
+
+        .feature-box-title {
+            font-family: var(--font-display);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 22px 0;
+            border-radius: var(--radius-xs);
+            border: 1px solid var(--border-hairline);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        th {
+            background: var(--surface-2);
+            font-family: var(--font-display);
+            color: var(--gold-light);
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-gold);
+            white-space: nowrap;
+            letter-spacing: 0.05em;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 350;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(212, 175, 55, 0.03);
+            color: var(--text-primary);
+        }
+
+        /* Alert Boxes */
+        .alert-box {
+            background: var(--surface);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+            padding: 16px 20px;
+            margin: 20px 0;
+            font-size: 0.88rem;
+        }
+
+        .alert-box.tip {
+            border-left-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.06);
+        }
+
+        .alert-box.warning {
+            border-left-color: var(--crimson);
+            background: rgba(225, 29, 72, 0.06);
+        }
+
+        .alert-title {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 6px;
+        }
+
+        .alert-box.tip .alert-title { color: var(--emerald-light); }
+        .alert-box.warning .alert-title { color: var(--crimson-light); }
+        .alert-box .alert-title { color: var(--gold); }
+
+        /* ==========================================================================
+           INTERACTIVE CREDIT & TRANCHE LOSS SIMULATOR (CANVAS ENGINE)
+           ========================================================================== */
+        .sim-container {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 28px;
+            align-items: stretch;
+            margin: 24px 0;
+        }
+
+        @media (max-width: 960px) {
+            .sim-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-card {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 18px;
+            position: relative;
+        }
+
+        .mode-tabs-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .mode-tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            padding: 7px 14px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .mode-tab-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+        }
+
+        .mode-tab-btn.active {
+            background: var(--gold);
+            color: #040907;
+            border-color: var(--gold);
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 390px;
+        }
+
+        .canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .canvas-hud {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(7, 18, 14, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 8px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        .canvas-hud-line {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .canvas-hud-line:last-child { margin-bottom: 0; }
+        .canvas-hud-line span.label { color: var(--text-muted); }
+        .canvas-hud-line span.val { color: var(--gold); font-weight: 600; }
+
+        .sim-controls {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .slider-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-badge {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--gold);
+            background: var(--surface);
+            border: 1px solid var(--border-gold-subtle);
+            padding: 2px 8px;
+            border-radius: var(--radius-xs);
+            font-weight: 600;
+        }
+
+        .control-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            background: var(--surface-2);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .control-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--gold-glow);
+            transition: transform 0.15s ease;
+            border: 1.5px solid #040907;
+        }
+
+        .control-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--gold-light);
+        }
+
+        .kpi-panel {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 16px;
+        }
+
+        .kpi-title {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--gold);
+            letter-spacing: 0.14em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .kpi-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+        }
+
+        .kpi-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .kpi-row .lbl { color: var(--text-secondary); }
+        .kpi-row .val { font-family: var(--font-mono); font-weight: 600; }
+        .val.gold { color: var(--gold); }
+        .val.emerald { color: var(--emerald-light); }
+        .val.crimson { color: var(--crimson-light); }
+
+        .btn-reset {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .btn-reset:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+            background: var(--surface);
+        }
+
+        /* ==========================================================================
+           TERM SHEET WALKTHROUGH & INTERVIEW DRILLS
+           ========================================================================== */
+        .termsheet-box {
+            background: var(--surface);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 24px;
+            margin: 20px 0;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .termsheet-header {
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .termsheet-field {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 650px) {
+            .termsheet-field {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .termsheet-field .key {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        .termsheet-field .val {
+            color: var(--text-primary);
+        }
+
+        /* Q&A Accordion Cards */
+        .qa-card {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            margin-bottom: 14px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .qa-card:hover {
+            border-color: var(--border-gold);
+        }
+
+        .qa-question {
+            padding: 18px 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .qa-question:hover {
+            color: var(--gold-light);
+        }
+
+        .qa-chevron {
+            font-size: 0.75rem;
+            color: var(--gold);
+            transition: transform 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .qa-card.open .qa-chevron {
+            transform: rotate(180deg);
+        }
+
+        .qa-answer {
+            display: none;
+            padding: 0 22px 20px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            border-top: 1px solid var(--border-hairline);
+            padding-top: 14px;
+        }
+
+        .qa-card.open .qa-answer {
+            display: block;
+        }
+
+        /* Footer Navigation */
+        .module-nav-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-hairline);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .module-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--gold);
+            text-decoration: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            padding: 10px 20px;
+            border-radius: var(--radius-xs);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+
+        .module-nav-btn:hover {
+            background: var(--surface);
+            color: var(--gold-light);
+            box-shadow: 0 0 16px var(--gold-glow);
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        /* Mobile Responsive (<= 700px) */
+        @media (max-width: 700px) {
+            .main-container { padding: 0 16px 60px; }
+            .top-nav { flex-wrap: wrap; gap: 10px; padding: 16px 0; }
+            .module-header h1 { font-size: 2rem; }
+            .module-header .subtitle { font-size: 0.92rem; }
+            .card { padding: 20px 16px; }
+            .nav-tabs { gap: 2px; margin-bottom: 24px; }
+            .nav-tab { padding: 10px 12px; font-size: 0.7rem; }
+            .canvas-wrapper { height: 320px; }
+            .sim-controls { padding: 16px; }
+            .formula-block { padding: 14px 12px; font-size: 0.9rem; }
+            .termsheet-box { padding: 16px; }
+            .qa-question { padding: 14px 16px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Luxury Gold Constellation Background -->
+    <div class="ambient-canvas-wrapper">
+        <canvas id="ambientCanvas"></canvas>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <a href="index.html" class="back-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Academy Catalog
+            </a>
+            <div class="nav-progress-cluster">
+                <span class="module-badge">Module 05 / 10</span>
+                <div class="module-progress-dots">
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Module Header -->
+        <header class="module-header">
+            <span class="module-kicker">Product Catalog • Credit Derivatives</span>
+            <h1>Credit-Linked Notes &amp; <span class="gold-highlight">Tranches</span></h1>
+            <p class="subtitle">
+                Funded credit engineering: Single-name CLNs, First-to-Default (FtD) baskets, bespoke synthetic CDO tranches, Gaussian Copula correlation smiles, and wrong-way risk.
+            </p>
+        </header>
+
+        <!-- Standardized 5-Section Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="tab-pitch">1. Client Pitch &amp; Taxonomy</button>
+            <button class="nav-tab" data-tab="tab-payoffs">2. Payoff Formulas &amp; Simulator</button>
+            <button class="nav-tab" data-tab="tab-decomp">3. Financial Engineering &amp; Copula</button>
+            <button class="nav-tab" data-tab="tab-greeks">4. Desk Greeks &amp; Correlation</button>
+            <button class="nav-tab" data-tab="tab-termsheet">5. Term Sheet &amp; Interview Q&amp;A</button>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 1: CLIENT PITCH & TAXONOMY
+             ========================================================================== -->
+        <div class="tab-panel active" id="tab-pitch">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Institutional Credit Structuring Ecosystem</h2>
+                    <span class="module-badge">Funded Credit Yield</span>
+                </div>
+                <p>
+                    Credit-linked structured products transform unfunded over-the-counter credit derivatives (Single-Name CDS, Index CDS, and Bespoke Tranches) into <strong>funded debt securities</strong>. The note investor acts economically as a <strong>Credit Protection Seller</strong>: earning enhanced fixed or floating coupons in exchange for absorbing principal losses upon default.
+                </p>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">
+                            <span>🛡️</span> Why Investors Buy Credit-Linked Notes
+                        </div>
+                        <ul>
+                            <li><strong>Funded Access Without ISDA:</strong> Many private banks, insurers, and UCITS funds cannot trade unfunded OTC CDS. A CLN delivers CDS carry inside a clean, standard Euroclearable ISIN.</li>
+                            <li><strong>Yield Stacking (Bank + Reference Credit):</strong> On an uncollateralized CLN, the investor earns the risk-free rate, the issuing bank's funding spread, <em>plus</em> the reference entity's CDS spread.</li>
+                            <li><strong>Custom Risk Attachment:</strong> Via First-to-Default baskets or CDO tranches, investors tailor exact leverage or subordination ($0-3\%$ high-yield equity vs. $7-15\%$ senior safety).</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">
+                            <span>⚖️</span> The Credit Structuring Trade-Off
+                        </div>
+                        <ul>
+                            <li><strong>Binary Principal-at-Risk:</strong> As long as no credit event occurs, the investor earns steady coupons and receives $100\%$ par at maturity. Upon a Credit Event, coupons halt and principal drops immediately to Recovery Rate $R$ (or zero in Zero-Recovery CLNs).</li>
+                            <li><strong>Double-Default Exposure (EMTN CLNs):</strong> Unless wrapped in a collateralized SPV, the investor is exposed to <em>both</em> the Reference Entity and the Issuing Bank defaulting.</li>
+                            <li><strong>Illiquid Secondary Market:</strong> Bespoke FtD baskets and correlation tranches carry wide bid/ask spreads ($1\% - 3\%$) during credit stress.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>The Credit-Linked Product Catalog</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product Structure</th>
+                                <th>Underlying Credit</th>
+                                <th>Loss Trigger &amp; Redemption</th>
+                                <th>Spread Source</th>
+                                <th>Investor Profile</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong style="color: var(--gold-light);">Single-Name CLN</strong></td>
+                                <td>1 Corporate or Sovereign CDS (e.g., Ford, Italy)</td>
+                                <td>Default of reference entity $\implies$ pays Recovery $R$</td>
+                                <td>Issuer Funding + Reference CDS Spread</td>
+                                <td>Fixed income funds seeking currency/tenor flexibility not available in cash bonds</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--emerald-light);">First-to-Default (FtD) Basket CLN</strong></td>
+                                <td>3 to 5 corporate names</td>
+                                <td>First default across basket stops coupons and pays $R_1$</td>
+                                <td>Sum of spreads minus correlation discount ($\partial s / \partial \rho < 0$)</td>
+                                <td>Yield-hungry private banks comfortable with single-name credit research</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: #60a5fa;">Synthetic CDO Tranche Note</strong></td>
+                                <td>125-name index (CDX / iTraxx) or bespoke portfolio</td>
+                                <td>Losses absorb $[A, D]$ tranche slice only if portfolio loss exceeds $A$</td>
+                                <td>Concentrated leverage (Equity) or subordination cushion (Senior)</td>
+                                <td>Hedge funds &amp; insurers trading correlation and systemic tail risk</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--crimson-light);">Zero-Recovery / Leveraged CLN</strong></td>
+                                <td>Single name or index</td>
+                                <td>Pays $0\%$ upon default (maximizes upfront coupon by forfeiting recovery)</td>
+                                <td>Full default hazard rate $\lambda \approx s / (1 - R)$</td>
+                                <td>High-conviction credit funds pricing zero recovery scenarios</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--gold);">Principal-Protected Credit Note</strong></td>
+                                <td>Credit index or basket</td>
+                                <td>$100\%$ par protected at maturity; only coupon stream stops/scales on default</td>
+                                <td>Reduced coupon (funded via ZCB interest budget)</td>
+                                <td>Conservative wealth clients seeking default-contingent income only</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert-box warning">
+                    <div class="alert-title">Joint Default &amp; Wrong-Way Risk (WWR)</div>
+                    Never buy an <strong>uncollateralized EMTN CLN</strong> issued by Bank $A$ referencing Bank $B$ in the same banking sector or sovereign jurisdiction! If a banking crisis hits, Bank $B$'s default probability surges precisely when Issuer Bank $A$'s creditworthiness collapses (<strong>Wrong-Way Risk</strong>). Institutional investors solve this using <strong>collateralized SPV Repacks</strong> holding sovereign T-Bills/Bunds.
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 2: PAYOFF FORMULAS & INTERACTIVE SIMULATOR
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-payoffs">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Payoff Formulations &amp; Credit Lab</h2>
+                    <span class="module-badge">Default &amp; Tranche Mechanics</span>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">1. Single-Name CLN Cashflows</div>
+                        $$\text{Redemption} = \begin{cases} 100\% \text{ at } T & \text{if } \tau_{\text{ref}} > T \text{ (Survived)} \\ R_{\text{auction}} \text{ at } \tau_{\text{ref}} & \text{if } \tau_{\text{ref}} \le T \text{ (Credit Event)} \end{cases}$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">Coupon $= \text{SOFR} + s_{\text{issuer}} + s_{\text{CDS}}$ paid quarterly until $\min(\tau_{\text{ref}}, T)$.</p>
+                    </div>
+
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">2. First-to-Default (FtD) Basket Trigger</div>
+                        $$\tau_{\text{FtD}} = \min_{i \in \{1, \dots, N\}} \tau_i \implies P(\tau_{\text{FtD}} \le T) = 1 - P(\text{All } N \text{ Survive})$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">Bound: $\max_i s_i \le s_{\text{FtD}} \le \sum_{i=1}^N s_i$, decreasing strictly with correlation $\rho$.</p>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">3. Portfolio &amp; Tranche Loss Waterfall $[A, D]$</div>
+                        $$L_T = \frac{1}{N}\sum_{i=1}^N (1 - R_i)\,\mathbb{I}_{\{\tau_i \le T\}}, \quad \ell_{[A,D]} = \frac{\max\big(0,\; \min(L_T, D) - A\big)}{D - A}$$
+                    </div>
+
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">4. Credit Triangle (Hazard Rate Mapping)</div>
+                        $$s_{\text{CDS}} \approx \lambda \cdot (1 - R), \qquad S(t) = \mathbb{P}(\tau > t) = e^{-\lambda t}$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">Maps flat CDS spread $s_{\text{CDS}}$ and Recovery $R$ to constant default intensity $\lambda$.</p>
+                    </div>
+                </div>
+
+                <!-- Interactive Credit & Tranche Simulator -->
+                <div class="sim-container">
+                    <div class="canvas-card">
+                        <div class="mode-tabs-row">
+                            <button class="mode-tab-btn active" data-mode="cln">Single-Name CLN</button>
+                            <button class="mode-tab-btn" data-mode="ftd">First-to-Default (FtD)</button>
+                            <button class="mode-tab-btn" data-mode="waterfall">CDO Tranche Waterfall</button>
+                            <button class="mode-tab-btn" data-mode="corr">Tranche Corr. Smile</button>
+                        </div>
+                        <div class="canvas-wrapper">
+                            <canvas id="creditCanvas"></canvas>
+                            <div class="canvas-hud" id="creditHud">
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudL1">X:</span>
+                                    <span class="val" id="hudV1">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudL2">Y1:</span>
+                                    <span class="val" id="hudV2">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudL3">Y2:</span>
+                                    <span class="val" id="hudV3">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sim-controls">
+                        <div class="slider-group" id="controlsPanel">
+                            <!-- Single-Name CLN Controls -->
+                            <div class="slider-item" data-modes="cln">
+                                <div class="slider-header">
+                                    <span>5Y Reference CDS Spread (bps)</span>
+                                    <span class="slider-badge" id="valClnSpread">180 bps</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderClnSpread" min="40" max="600" step="10" value="180">
+                            </div>
+                            <div class="slider-item" data-modes="cln">
+                                <div class="slider-header">
+                                    <span>Default Year ($\tau_{\text{ref}}$, 6 = Survived)</span>
+                                    <span class="slider-badge" id="valClnDefYr">Survived (5Y)</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderClnDefYr" min="1" max="6" step="1" value="6">
+                            </div>
+                            <div class="slider-item" data-modes="cln">
+                                <div class="slider-header">
+                                    <span>Recovery Rate ($R$)</span>
+                                    <span class="slider-badge" id="valClnRec">40%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderClnRec" min="10" max="70" step="5" value="40">
+                            </div>
+
+                            <!-- FtD Controls -->
+                            <div class="slider-item" data-modes="ftd" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Basket Names ($N$)</span>
+                                    <span class="slider-badge" id="valFtdNames">5 Names</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderFtdNames" min="2" max="8" step="1" value="5">
+                            </div>
+                            <div class="slider-item" data-modes="ftd" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Avg. Single-Name CDS (bps)</span>
+                                    <span class="slider-badge" id="valFtdSpread">120 bps</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderFtdSpread" min="40" max="300" step="10" value="120">
+                            </div>
+                            <div class="slider-item" data-modes="ftd" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Default Correlation ($\rho$)</span>
+                                    <span class="slider-badge" id="valFtdRho">0.35</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderFtdRho" min="0.00" max="0.95" step="0.05" value="0.35">
+                            </div>
+
+                            <!-- Tranche Waterfall Controls -->
+                            <div class="slider-item" data-modes="waterfall" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Defaults in 125-Name Index ($k$)</span>
+                                    <span class="slider-badge" id="valWfDefaults">10 Defaults</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderWfDefaults" min="0" max="45" step="1" value="10">
+                            </div>
+                            <div class="slider-item" data-modes="waterfall" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Recovery Rate ($R$)</span>
+                                    <span class="slider-badge" id="valWfRec">40%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderWfRec" min="15" max="65" step="5" value="40">
+                            </div>
+
+                            <!-- Tranche Correlation Smile Controls -->
+                            <div class="slider-item" data-modes="corr" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Index Avg. 5Y CDS Spread (bps)</span>
+                                    <span class="slider-badge" id="valCorrSpread">85 bps</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderCorrSpread" min="40" max="200" step="5" value="85">
+                            </div>
+                            <div class="slider-item" data-modes="corr" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Selected Correlation ($\rho$)</span>
+                                    <span class="slider-badge" id="valCorrRho">0.30</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderCorrRho" min="0.05" max="0.90" step="0.05" value="0.30">
+                            </div>
+                        </div>
+
+                        <div class="kpi-panel">
+                            <div class="kpi-title" id="kpiTitle">5Y Single-Name CLN Outcome</div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL1">Coupon (SOFR 4% + Issuer 0.5% + CDS):</span>
+                                <span class="val gold" id="kpiV1">6.30% p.a.</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL2">Principal Redemption:</span>
+                                <span class="val emerald" id="kpiV2">100.0% Par</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL3">Cumulative Cashflow:</span>
+                                <span class="val emerald" id="kpiV3">131.5%</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL4">5Y Implied Survival Prob:</span>
+                                <span class="val gold" id="kpiV4">86.1%</span>
+                            </div>
+                        </div>
+
+                        <button class="btn-reset" id="btnResetSim">
+                            <span>↺</span> Reset Parameters
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 3: FINANCIAL ENGINEERING & GAUSSIAN COPULA
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-decomp">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Financial Engineering &amp; Correlation Modeling</h2>
+                    <span class="module-badge">Credit Replication</span>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">1. Single-Name CLN Replication</div>
+                        <div class="formula-block" style="text-align: left; padding: 12px 16px;">
+                            $$\text{CLN}_{\text{EMTN}} = \text{Issuer FRN} + \text{Short CDS Protection}$$
+                        </div>
+                        <ul>
+                            <li>At inception, investor pays $100\%$ par to the issuer/SPV.</li>
+                            <li>In an <strong>SPV Repackaged CLN</strong>, the $100\%$ cash buys AAA T-Bills/Gilts as collateral (eliminating issuer bank default risk), while the SPV sells a CDS to the arranging desk and passes the CDS spread + repo yield to the client.</li>
+                            <li>If a Credit Event occurs, the SPV liquidates the collateral, pays $(1 - R)$ to the swap counterparty (the desk), and returns the remaining $R\%$ recovery to the noteholder.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">2. Hazard Rates &amp; Risky Annuity ($\text{RPV01}$)</div>
+                        <div class="formula-block" style="text-align: left; padding: 12px 16px;">
+                            $$\text{PV}_{\text{Fee Leg}} = s \cdot \text{RPV01} = s \sum_{k=1}^M \Delta t_k \, D(0, t_k)\, S(t_k)$$
+                        </div>
+                        <ul>
+                            <li>Future CLN coupons are discounted by <em>both</em> the risk-free curve $D(0, t_k)$ and survival probability $S(t_k) = e^{-\int_0^{t_k}\lambda(u)\,du}$.</li>
+                            <li>The fair CDS spread equates expected premium payments to expected default loss:
+                                $$s_{\text{fair}} = \frac{(1 - R)\int_0^T D(0, t)\,\lambda(t)\,S(t)\,dt}{\text{RPV01}}$$
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>The 1-Factor Gaussian Copula (FtD &amp; CDO Tranche Pricing)</h3>
+                <p>
+                    Individual CDS curves give each entity's marginal default probability $p_i(t) = 1 - S_i(t)$, but pricing an FtD basket or CDO tranche requires modeling <strong>joint defaults</strong>. In the industry-standard <strong>1-Factor Gaussian Copula</strong> (Li, 2000), each firm $i$'s normalized asset return is driven by a common macroeconomic factor $M$ and an idiosyncratic shock $\varepsilon_i$:
+                </p>
+
+                <div class="formula-block">
+                    <div class="formula-label">Latent Asset Factor &amp; Conditional Default Probability</div>
+                    $$Z_i = \sqrt{\rho}\, M + \sqrt{1 - \rho}\, \varepsilon_i \quad (M, \varepsilon_i \stackrel{\text{iid}}{\sim} \mathcal{N}(0, 1))$$
+                    $$p_i(T \mid M) = \mathbb{P}\!\left(Z_i \le \Phi^{-1}(p_i(T)) \;\middle|\; M\right) = \Phi\!\left(\frac{\Phi^{-1}(p_i(T)) - \sqrt{\rho}\, M}{\sqrt{1 - \rho}}\right)$$
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">Conditional Independence Magic</div>
+                        <p>
+                            Once the systemic macro factor $M$ is fixed, all $N$ names default <strong>independently</strong> with probability $p_i(T \mid M)$. Thus:
+                        </p>
+                        <ul style="margin-top: 8px;">
+                            <li><strong>FtD Survival:</strong> $S_{\text{FtD}}(T) = \int_{-\infty}^{\infty} \prod_{i=1}^N \big(1 - p_i(T \mid M)\big)\,\phi(M)\,dM$.</li>
+                            <li><strong>CDO Tranche Loss:</strong> Integrated quickly over $M$ via binomial convolution or the Vasicek Large Homogeneous Portfolio approximation (used live in Tab 2!).</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">Base Correlation Skew &amp; 2008 Collapse</div>
+                        <p>
+                            Because real defaults exhibit fat tails and systemic contagion, a single flat correlation $\rho$ cannot match all market CDO tranches simultaneously. Desks quote a <strong>Base Correlation Curve</strong> (increasing implied $\rho$ for higher detachment points $D$, e.g. $0-3\%$ vs $0-7\%$ vs $0-15\%$). During 2008, extreme correlation shifts broke simple compound-correlation pricing across senior tranches.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 4: DESK GREEKS & CORRELATION RISK
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-greeks">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Trading Desk Greeks &amp; Correlation Signs</h2>
+                    <span class="module-badge">Credit Risk Book</span>
+                </div>
+
+                <p>
+                    In credit structuring, the <strong>Investor (CLN/Tranche buyer) is the Protection Seller</strong>, while the <strong>Structuring Desk is the Protection Buyer</strong>. Keeping correlation and spread signs strictly aligned between investor and desk is essential in credit interviews:
+                </p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Investor Position (Protection Seller)</th>
+                                <th>Desk Position (Protection Buyer)</th>
+                                <th>Investor Corr. Risk ($\frac{\partial V_{\text{inv}}}{\partial \rho}$)</th>
+                                <th>Desk Corr. Risk ($\frac{\partial V_{\text{desk}}}{\partial \rho}$)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong style="color: var(--gold-light);">First-to-Default (FtD) Basket</strong></td>
+                                <td>Sells FtD protection (hurt by any 1 default)</td>
+                                <td>Buys FtD protection</td>
+                                <td><span style="color: var(--emerald-light); font-weight:600;">Long Correlation ($> 0$)</span> — clustered defaults reduce $P(\text{FtD})$</td>
+                                <td><span style="color: var(--crimson-light); font-weight:600;">Short Correlation ($< 0$)</span> — exact mirror of Equity Worst-Of</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--emerald-light);">Equity Tranche ($0 - 3\%$)</strong></td>
+                                <td>Sells first-loss protection</td>
+                                <td>Buys first-loss protection</td>
+                                <td><span style="color: var(--emerald-light); font-weight:600;">Long Correlation ($> 0$)</span> — higher $\rho$ boosts 0-default probability</td>
+                                <td><span style="color: var(--crimson-light); font-weight:600;">Short Correlation ($< 0$)</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: #60a5fa;">Mezzanine Tranche ($3 - 7\%$)</strong></td>
+                                <td>Sells intermediate loss slice</td>
+                                <td>Buys mezzanine protection</td>
+                                <td><strong>Near-Zero / Non-Monotonic</strong> (crosses over near expected loss)</td>
+                                <td><strong>Near-Zero / Non-Monotonic</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--crimson-light);">Senior Tranche ($7 - 15\%+$)</strong></td>
+                                <td>Sells catastrophic tail protection</td>
+                                <td>Buys catastrophic tail protection</td>
+                                <td><span style="color: var(--crimson-light); font-weight:600;">Short Correlation ($< 0$)</span> — needs systemic crash ($\uparrow \rho$) to breach $7\%$</td>
+                                <td><span style="color: var(--emerald-light); font-weight:600;">Long Correlation ($> 0$)</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">1. CS01 (Credit Spread Sensitivity)</div>
+                        <ul>
+                            <li><strong>Investor CS01:</strong> Long credit spread ($\text{MTM}$ drops if reference CDS widens: $\Delta V \approx -\text{Notional} \times \text{RPV01} \times \Delta s$).</li>
+                            <li><strong>Desk Hedging:</strong> The desk dynamically hedges single-name CLNs by <strong>selling protection</strong> in liquid single-name CDS or index CDS (`CDX.IG` / `iTraxx Main`) to neutralize net $\text{CS01}$.</li>
+                            <li><strong>Convexity:</strong> As spreads widen, risky $\text{RPV01}$ shrinks — giving the protection buyer (desk) positive spread convexity and the CLN investor negative spread convexity.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">2. Jump-to-Default (JtD) &amp; CTD Option</div>
+                        <ul>
+                            <li><strong>Jump-to-Default Risk:</strong> CS01 only measures smooth $1\text{ bp}$ spread shifts. If an entity suffers an overnight fraud (e.g., Wirecard) and defaults before spreads adjust, an unhedged position jumps instantaneously by $(1 - R) \times \text{Notional}$.</li>
+                            <li><strong>Cheapest-to-Deliver (CTD) Option:</strong> Upon default, the Protection Buyer (the desk) selects which eligible pari-passu bond/loan to deliver or price in the ISDA auction — always choosing the lowest-priced obligation, which minimizes realized recovery $R$.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="alert-box tip">
+                    <div class="alert-title">How Desks Hedge Correlation Books (Index vs. Single-Name Delta)</div>
+                    A correlation trader hedging an Equity or Senior tranche computes <strong>Name-by-Name CS01</strong> (typically hedged with single-name CDS or index CDS) and <strong>Implied Correlation Delta</strong>. Because bespoke correlation cannot be hedged cleanly in cash bonds, desks trade liquid standardized `iTraxx` / `CDX` tranches against bespoke tranches and manage residual correlation skew via Base Correlation reserves.
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 5: TERM SHEET & INTERVIEW Q&A
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-termsheet">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Institutional First-to-Default CLN Term Sheet</h2>
+                    <span class="module-badge">Illustrative Specimen</span>
+                </div>
+
+                <p>
+                    Below is an illustrative indicative term sheet (hypothetical terms for educational purposes) for a 5-Year 5-Name First-to-Default Credit-Linked Note:
+                </p>
+
+                <div class="termsheet-box">
+                    <div class="termsheet-header">
+                        <span>SPV / EMTN INDICATIVE TERM SHEET — 5Y FIRST-TO-DEFAULT CLN</span>
+                        <span style="color: var(--gold-light);">STATUS: ILLUSTRATIVE — HYPOTHETICAL TERMS</span>
+                    </div>
+
+                    <div class="termsheet-field">
+                        <span class="key">Issuer / Wrapper:</span>
+                        <span class="val">Repackaging SPV S.A. (Collateralized by AAA T-Bills) / Senior Secured</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">ISIN Code:</span>
+                        <span class="val">XS0000000005 (Illustrative Example)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Specified Currency / Par:</span>
+                        <span class="val">USD / USD 100,000 per Note (Issue Price: 100.00%)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Reference Portfolio ($N = 5$):</span>
+                        <span class="val">Equal-Weighted Investment Grade Basket of 5 Global Industrials</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Tenor / Maturity:</span>
+                        <span class="val">5 Years (Quarterly Interest Payment Dates)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Coupon (If No Credit Event):</span>
+                        <span class="val">Compound SOFR + 360 bps p.a. (Paid Quarterly; halts upon First Credit Event)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Credit Event Trigger:</span>
+                        <span class="val">First-to-Default across any of the 5 Entities (ISDA Determinations Committee)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Applicable Credit Events:</span>
+                        <span class="val">Bankruptcy, Failure to Pay, Restructuring (Mod-R / Mod-Mod-R per region)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Settlement Upon Default:</span>
+                        <span class="val">Cash Settlement at ISDA Auction Final Price ($R_{\text{auction}} \times \text{Notional}$)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Day Count / Business Day:</span>
+                        <span class="val">ACT/360 · Modified Following (New York &amp; London)</span>
+                    </div>
+                </div>
+
+                <h3>Credit Structuring Interview Flashcards</h3>
+                <p>
+                    Click any card below to reveal the institutional structuring desk answer:
+                </p>
+
+                <!-- Q1 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q1: "Decompose a Funded Single-Name CLN. Why can its coupon exceed the underlying corporate bond yield?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Decomposition:</strong> An uncollateralized EMTN CLN equals an <strong>Issuer Floating Rate Note</strong> plus a <strong>Short CDS Protection position</strong> on the reference entity.</li>
+                            <li><strong>Why the extra spread?</strong> In an EMTN CLN, the investor carries <em>joint credit risk</em> (both the Reference Entity and the Issuing Bank). Thus, the CLN pays $\text{SOFR} + s_{\text{issuer}} + s_{\text{CDS}}$ (plus any positive CDS-cash basis). Even in a collateralized SPV CLN, synthetic CDS liquidity and zero-funding basis can allow higher carry than illiquid cash bonds.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q2: "Explain why a 5-name First-to-Default (FtD) spread increases when default correlation drops toward zero."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>If correlation $\rho = 1.0$, all 5 entities move in lockstep — if one defaults, they all default together. So the probability of <em>at least one</em> default equals the probability of a single name defaulting ($s_{\text{FtD}} \approx s_{\text{worst}}$).</li>
+                            <li>If correlation $\rho = 0.0$ (independent), defaults occur separately. The probability that <em>at least one</em> of 5 names defaults is roughly $5\times$ higher ($P(\text{FtD}) \approx \sum p_i \implies s_{\text{FtD}} \approx \sum s_i$).</li>
+                            <li>Therefore, <strong>$\partial s_{\text{FtD}} / \partial \rho < 0$</strong>: the FtD investor (protection seller) is <strong>long correlation</strong>, and the desk (protection buyer) is <strong>short correlation</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q3: "Compare correlation sensitivity for an investor who sells protection via an Equity Tranche (0–3%) vs. a Senior Tranche (7–15%)."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Equity Tranche Investor (0–3%):</strong> Hurt by the very first 1–2 idiosyncratic defaults and capped at $3\%$ loss. Higher correlation clusters defaults into "all survive or all crash," increasing the chance of zero defaults. Thus, the Equity investor is <strong>Long Correlation</strong> (fair equity spread <em>falls</em> as $\rho$ rises).</li>
+                            <li><strong>Senior Tranche Investor (7–15%):</strong> Completely insulated from 1–5 idiosyncratic defaults; only loses money in a systemic wave where $> 7\%$ of the portfolio defaults simultaneously (which requires high correlation!). Thus, the Senior investor is <strong>Short Correlation</strong> (fair senior spread <em>rises</em> as $\rho$ rises).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q4: "What is Wrong-Way Risk in an uncollateralized EMTN CLN, and how does an SPV Repack solve it?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Wrong-Way Risk (WWR):</strong> Occurs when the creditworthiness of the Reference Entity is positively correlated with the creditworthiness of the Issuing Bank (e.g., an Italian bank issuing a CLN on Italian sovereign debt or another European bank). During a crisis, both deteriorate simultaneously, leaving the investor exposed to double default.</li>
+                            <li><strong>SPV Solution:</strong> A bankruptcy-remote Special Purpose Vehicle invests the principal in segregated AAA sovereign collateral (T-Bills/Bunds) held by a custodian, severing principal exposure from the arranging bank's balance sheet.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q5: "Why did the 2008 crisis expose the limitations of the standard 1-Factor Gaussian Copula model?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>The Gaussian Copula exhibits <strong>zero tail dependence</strong>: extreme joint systemic defaults have vanishingly low probability compared to reality.</li>
+                            <li>It also collapses dynamic default clustering into a single static correlation parameter $\rho$ over maturity $T$, requiring unnatural "Base Correlation" patches where implied correlations exceeded $100\%$ or failed to calibrate senior tranches during systemic market stress.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q6 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q6: "Explain how an ISDA Credit Event Auction determines the redemption recovery on a defaulted CLN."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>Following an ISDA Determinations Committee ruling that a Credit Event occurred, dealers submit physical bond/loan bids and offers and net open physical settlement requests in a two-stage Dutch auction administered by Creditex/Markit.</li>
+                            <li>The clearing price establishes the uniform <strong>Auction Final Price ($R_{\text{auction}}$)</strong> across all cash-settled CDS and CLN contracts (reflecting the Cheapest-to-Deliver eligible obligation), allowing thousands of CLNs to cash-settle cleanly without a physical bond squeeze.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Navigation Footer -->
+        <div class="module-nav-footer">
+            <a href="04_FX_Linked.html" class="module-nav-btn">
+                ← Module 04: FX-Linked
+            </a>
+            <div style="font-family: var(--font-display); font-size: 0.8rem; color: var(--gold-light); letter-spacing: 0.08em; text-transform: uppercase;">
+                Next: Module 06 — Commodity-Linked Structures
+            </div>
+            <a href="06_Commodity_Linked.html" class="module-nav-btn">
+                Module 06 →
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Structured Products Academy · Module 05: Credit-Linked Notes &amp; Tranches · Built for S&amp;T &amp; Financial Engineering
+        </footer>
+
+    </div>
+
+    <!-- ==========================================================================
+         SCRIPTS: AMBIENT CANVAS, TAB CONTROLLER, CREDIT COPULA ENGINE, KATEX
+         ========================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        /* ===== 1. Ambient Luxury Gold Constellation Background ===== */
+        (function() {
+            const canvas = document.getElementById('ambientCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            let particles = [];
+            const count = 35;
+
+            function resize() {
+                const dpr = window.devicePixelRatio || 1;
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                ctx.scale(dpr, dpr);
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3,
+                        radius: Math.random() * 1.5 + 1.0,
+                        isGold: Math.random() > 0.35
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, w, h);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > w) p.vx *= -1;
+                    if (p.y < 0 || p.y > h) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.isGold ? 'rgba(212, 175, 55, 0.45)' : 'rgba(16, 185, 129, 0.40)';
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            const alpha = (1 - dist / 150) * 0.14;
+                            ctx.strokeStyle = p.isGold ? `rgba(212, 175, 55, ${alpha})` : `rgba(16, 185, 129, ${alpha})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                initParticles();
+            });
+
+            resize();
+            initParticles();
+            animate();
+        })();
+
+        /* ===== 2. Tab Navigation Controller ===== */
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+                this.classList.add('active');
+                const targetId = this.getAttribute('data-tab');
+                const targetPanel = document.getElementById(targetId);
+                if (targetPanel) {
+                    targetPanel.classList.add('active');
+                    if (targetId === 'tab-payoffs' && window.drawCreditCanvas) {
+                        setTimeout(window.drawCreditCanvas, 50);
+                    }
+                    if (window.renderMathInElement) {
+                        renderMathInElement(targetPanel, {
+                            delimiters: [
+                                { left: '$$', right: '$$', display: true },
+                                { left: '$', right: '$', display: false }
+                            ],
+                            throwOnError: false
+                        });
+                    }
+                }
+            });
+        });
+
+        /* ===== 3. Q&A Accordion Toggle ===== */
+        function toggleQA(card) {
+            card.classList.toggle('open');
+        }
+
+        /* ===== 4. Interactive Credit & Gaussian Copula Simulator ===== */
+        (function() {
+            const canvas = document.getElementById('creditCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const hud = document.getElementById('creditHud');
+            const hudL1 = document.getElementById('hudL1'); const hudV1 = document.getElementById('hudV1');
+            const hudL2 = document.getElementById('hudL2'); const hudV2 = document.getElementById('hudV2');
+            const hudL3 = document.getElementById('hudL3'); const hudV3 = document.getElementById('hudV3');
+
+            // Sliders
+            const sliderClnSpread = document.getElementById('sliderClnSpread');
+            const sliderClnDefYr = document.getElementById('sliderClnDefYr');
+            const sliderClnRec = document.getElementById('sliderClnRec');
+            const sliderFtdNames = document.getElementById('sliderFtdNames');
+            const sliderFtdSpread = document.getElementById('sliderFtdSpread');
+            const sliderFtdRho = document.getElementById('sliderFtdRho');
+            const sliderWfDefaults = document.getElementById('sliderWfDefaults');
+            const sliderWfRec = document.getElementById('sliderWfRec');
+            const sliderCorrSpread = document.getElementById('sliderCorrSpread');
+            const sliderCorrRho = document.getElementById('sliderCorrRho');
+
+            // Badges
+            const valClnSpread = document.getElementById('valClnSpread');
+            const valClnDefYr = document.getElementById('valClnDefYr');
+            const valClnRec = document.getElementById('valClnRec');
+            const valFtdNames = document.getElementById('valFtdNames');
+            const valFtdSpread = document.getElementById('valFtdSpread');
+            const valFtdRho = document.getElementById('valFtdRho');
+            const valWfDefaults = document.getElementById('valWfDefaults');
+            const valWfRec = document.getElementById('valWfRec');
+            const valCorrSpread = document.getElementById('valCorrSpread');
+            const valCorrRho = document.getElementById('valCorrRho');
+
+            // KPIs
+            const kpiTitle = document.getElementById('kpiTitle');
+            const kpiL1 = document.getElementById('kpiL1'); const kpiV1 = document.getElementById('kpiV1');
+            const kpiL2 = document.getElementById('kpiL2'); const kpiV2 = document.getElementById('kpiV2');
+            const kpiL3 = document.getElementById('kpiL3'); const kpiV3 = document.getElementById('kpiV3');
+            const kpiL4 = document.getElementById('kpiL4'); const kpiV4 = document.getElementById('kpiV4');
+            const btnReset = document.getElementById('btnResetSim');
+
+            let currentMode = 'cln'; // 'cln', 'ftd', 'waterfall', 'corr'
+            let mousePos = null;
+
+            function numOr(val, fallback) {
+                const n = parseFloat(val);
+                return Number.isFinite(n) ? n : fallback;
+            }
+
+            // Standard Normal CDF & Inverse CDF (Acklam rational approximation)
+            function normCDF(x) {
+                const t = 1 / (1 + 0.2316419 * Math.abs(x));
+                const d = 0.39894228 * Math.exp(-x * x / 2);
+                const p = d * t * (0.31938153 + t * (-0.35656378 + t * (1.78147794 + t * (-1.82125598 + t * 1.33027443))));
+                return x > 0 ? 1 - p : p;
+            }
+
+            function normPDF(x) {
+                return 0.3989422804014327 * Math.exp(-0.5 * x * x);
+            }
+
+            function normInv(p) {
+                const c = Math.min(0.999999, Math.max(0.000001, p));
+                const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+                const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+                const d = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+                const e = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+                const pLow = 0.02425, pHigh = 1 - pLow;
+                let q, r;
+                if (c < pLow) {
+                    q = Math.sqrt(-2 * Math.log(c));
+                    return (((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+d[4])*q+d[5]) / ((((e[0]*q+e[1])*q+e[2])*q+e[3])*q+1);
+                } else if (c <= pHigh) {
+                    q = c - 0.5; r = q * q;
+                    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+                } else {
+                    q = Math.sqrt(-2 * Math.log(1 - c));
+                    return -(((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+d[4])*q+d[5]) / ((((e[0]*q+e[1])*q+e[2])*q+e[3])*q+1);
+                }
+            }
+
+            // 1-Factor Gaussian Copula FtD 5Y Spread (bps)
+            function calcFtdSpreadBps(nNames, singleBps, rho, rec) {
+                const T = 5.0;
+                const lambda = (singleBps / 10000) / (1 - rec);
+                const p5 = 1 - Math.exp(-lambda * T);
+                if (rho <= 0.001) {
+                    const pFtd = 1 - Math.pow(1 - p5, nNames);
+                    const lamFtd = -Math.log(Math.max(1e-6, 1 - pFtd)) / T;
+                    return lamFtd * (1 - rec) * 10000;
+                }
+                if (rho >= 0.999) {
+                    return singleBps;
+                }
+                const thresh = normInv(p5);
+                const sRho = Math.sqrt(rho);
+                const s1Rho = Math.sqrt(1 - rho);
+                const steps = 60, a = -5.0, b = 5.0, dm = (b - a) / steps;
+                let survSum = 0;
+                for (let k = 0; k < steps; k++) {
+                    const m = a + (k + 0.5) * dm;
+                    const pCond = normCDF((thresh - sRho * m) / s1Rho);
+                    survSum += Math.pow(1 - pCond, nNames) * normPDF(m) * dm;
+                }
+                const pFtd = Math.min(0.9999, Math.max(0, 1 - survSum));
+                const lamFtd = -Math.log(Math.max(1e-6, 1 - pFtd)) / T;
+                return lamFtd * (1 - rec) * 10000;
+            }
+
+            // 1-Factor Gaussian Copula Vasicek LHP CDO Tranche Spread (bps)
+            function calcTrancheSpreadBps(singleBps, rho, att, det, rec = 0.40) {
+                const T = 5.0;
+                const lambda = (singleBps / 10000) / (1 - rec);
+                const p5 = 1 - Math.exp(-lambda * T);
+                const thresh = normInv(p5);
+                const sRho = Math.sqrt(Math.max(0.001, rho));
+                const s1Rho = Math.sqrt(Math.max(0.001, 1 - rho));
+                const steps = 65, a = -5.0, b = 5.0, dm = (b - a) / steps;
+                let expLoss = 0;
+                for (let k = 0; k < steps; k++) {
+                    const m = a + (k + 0.5) * dm;
+                    const pCond = normCDF((thresh - sRho * m) / s1Rho);
+                    const portLoss = (1 - rec) * pCond;
+                    const trLoss = Math.max(0, Math.min(portLoss, det) - att) / (det - att);
+                    expLoss += trLoss * normPDF(m) * dm;
+                }
+                // Approx annual spread (bps) accounting for risky duration decay
+                const riskyDur = T * Math.max(0.25, 1 - 0.5 * expLoss);
+                return (expLoss / riskyDur) * 10000;
+            }
+
+            function getParams() {
+                return {
+                    clnSpread: numOr(sliderClnSpread.value, 180),
+                    clnDefYr: numOr(sliderClnDefYr.value, 6),
+                    clnRec: numOr(sliderClnRec.value, 40) / 100,
+                    ftdNames: numOr(sliderFtdNames.value, 5),
+                    ftdSpread: numOr(sliderFtdSpread.value, 120),
+                    ftdRho: numOr(sliderFtdRho.value, 0.35),
+                    wfDefaults: numOr(sliderWfDefaults.value, 10),
+                    wfRec: numOr(sliderWfRec.value, 40) / 100,
+                    corrSpread: numOr(sliderCorrSpread.value, 85),
+                    corrRho: numOr(sliderCorrRho.value, 0.30)
+                };
+            }
+
+            function drawCln(w, h, p) {
+                const pad = { left: 56, right: 26, top: 30, bottom: 38 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                const sofr = 4.0, issuer = 0.5;
+                const totalCpn = sofr + issuer + p.clnSpread / 100;
+                const years = 5;
+                const cashflows = [];
+                let cumul = 0;
+
+                for (let y = 1; y <= years; y++) {
+                    if (p.clnDefYr <= y) {
+                        if (p.clnDefYr === y) {
+                            const recCash = p.clnRec * 100;
+                            cashflows.push({ year: y, cpn: 0, prin: recCash, status: 'Default' });
+                            cumul += recCash;
+                        } else {
+                            cashflows.push({ year: y, cpn: 0, prin: 0, status: 'Terminated' });
+                        }
+                    } else {
+                        const prin = (y === years) ? 100 : 0;
+                        cashflows.push({ year: y, cpn: totalCpn, prin, status: y === years ? 'Matured' : 'Coupon' });
+                        cumul += totalCpn + prin;
+                    }
+                }
+
+                const maxCF = 120;
+                const toX = idx => pad.left + ((idx + 0.5) / years) * plotW;
+                const toY = v => pad.top + plotH - (Math.min(maxCF, v) / maxCF) * plotH;
+
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'right';
+                [0, 25, 50, 75, 100].forEach(v => {
+                    const y = toY(v);
+                    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+                    ctx.fillText(v + '%', pad.left - 8, y + 3);
+                });
+
+                ctx.fillStyle = '#d4af37'; ctx.font = '11px "Cinzel", serif'; ctx.textAlign = 'left';
+                ctx.fillText('ANNUAL CLN CASHFLOWS (% OF PAR)', pad.left + 6, pad.top + 14);
+
+                const barW = Math.max(24, (plotW / years) * 0.45);
+                for (let i = 0; i < years; i++) {
+                    const cf = cashflows[i];
+                    const x = toX(i);
+                    ctx.fillStyle = '#647d71'; ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+                    ctx.fillText('Year ' + cf.year, x, pad.top + plotH + 16);
+
+                    const total = cf.cpn + cf.prin;
+                    if (total > 0) {
+                        const yTop = toY(total);
+                        const bH = (pad.top + plotH) - yTop;
+                        ctx.fillStyle = cf.status === 'Default' ? 'rgba(225, 29, 72, 0.45)' : 'rgba(16, 185, 129, 0.45)';
+                        ctx.fillRect(x - barW / 2, yTop, barW, bH);
+                        ctx.strokeStyle = cf.status === 'Default' ? '#fb7185' : '#34d399';
+                        ctx.lineWidth = 1.4;
+                        ctx.strokeRect(x - barW / 2, yTop, barW, bH);
+
+                        ctx.fillStyle = '#f8faf9';
+                        ctx.fillText(total.toFixed(1) + '%', x, yTop - 6);
+                    }
+                }
+
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const idx = Math.max(0, Math.min(years - 1, Math.floor(((mousePos.x - pad.left) / plotW) * years)));
+                    const cf = cashflows[idx];
+                    const hx = toX(idx);
+                    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = `Year ${cf.year}:`; hudV1.textContent = cf.status;
+                    hudL2.textContent = 'Coupon:'; hudV2.textContent = cf.cpn.toFixed(2) + '%';
+                    hudL3.textContent = 'Principal:'; hudV3.textContent = cf.prin.toFixed(1) + '%';
+                    hudV3.style.color = cf.status === 'Default' ? '#fb7185' : '#34d399';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                const lam = (p.clnSpread / 10000) / (1 - p.clnRec);
+                const surv5Y = Math.exp(-lam * 5) * 100;
+                kpiTitle.textContent = '5Y Single-Name CLN Outcome';
+                kpiL1.textContent = 'Annual Coupon (SOFR 4%+0.5%+CDS):'; kpiV1.textContent = `${totalCpn.toFixed(2)}% p.a.`; kpiV1.className = 'val gold';
+                kpiL2.textContent = 'Principal Redemption:';
+                kpiV2.textContent = p.clnDefYr <= 5 ? `${(p.clnRec * 100).toFixed(0)}% Recovery (Yr ${p.clnDefYr})` : '100.0% Par';
+                kpiV2.className = p.clnDefYr <= 5 ? 'val crimson' : 'val emerald';
+                kpiL3.textContent = 'Total Cash Received:'; kpiV3.textContent = `${cumul.toFixed(1)}%`;
+                kpiV3.className = cumul >= 100 ? 'val emerald' : 'val crimson';
+                kpiL4.textContent = '5Y Implied Survival Prob:'; kpiV4.textContent = `${surv5Y.toFixed(1)}%`; kpiV4.className = 'val gold';
+            }
+
+            function drawFtd(w, h, p) {
+                const pad = { left: 60, right: 26, top: 30, bottom: 40 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                const maxIndep = p.ftdNames * p.ftdSpread;
+                const minY = 0, maxY = Math.max(300, Math.ceil(maxIndep / 100) * 100 + 50);
+                const toX = r => pad.left + (r / 0.95) * plotW;
+                const toY = s => pad.top + plotH - ((s - minY) / (maxY - minY)) * plotH;
+                const fromX = cx => ((cx - pad.left) / plotW) * 0.95;
+
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'center';
+                [0.0, 0.2, 0.4, 0.6, 0.8].forEach(rv => {
+                    const cx = toX(rv);
+                    ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + plotH); ctx.stroke();
+                    ctx.fillText(rv.toFixed(1), cx, pad.top + plotH + 16);
+                });
+                ctx.textAlign = 'right';
+                const stepY = Math.max(100, Math.round(maxY / 5 / 50) * 50);
+                for (let sy = 0; sy <= maxY; sy += stepY) {
+                    const cy = toY(sy);
+                    ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(pad.left + plotW, cy); ctx.stroke();
+                    ctx.fillText(sy + ' bps', pad.left - 8, cy + 3);
+                }
+
+                // Single name lower bound
+                const ySingle = toY(p.ftdSpread);
+                ctx.setLineDash([4, 4]); ctx.strokeStyle = '#34d399';
+                ctx.beginPath(); ctx.moveTo(pad.left, ySingle); ctx.lineTo(pad.left + plotW, ySingle); ctx.stroke();
+                ctx.fillStyle = '#34d399'; ctx.textAlign = 'left';
+                ctx.fillText(`ρ=1.0 Lower Bound (${p.ftdSpread} bps)`, pad.left + 8, ySingle - 5);
+
+                // Sum of spreads upper bound
+                const ySum = toY(maxIndep);
+                ctx.strokeStyle = '#fb7185';
+                ctx.beginPath(); ctx.moveTo(pad.left, ySum); ctx.lineTo(pad.left + plotW, ySum); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText(`ρ=0.0 Sum Bound (~${maxIndep} bps)`, pad.left + 8, ySum + 13);
+
+                // Gaussian Copula Curve
+                ctx.beginPath(); ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2.8;
+                for (let r = 0; r <= 0.951; r += 0.025) {
+                    const sp = calcFtdSpreadBps(p.ftdNames, p.ftdSpread, r, 0.40);
+                    const cx = toX(r), cy = toY(sp);
+                    if (r === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+                }
+                ctx.stroke();
+
+                const curSp = calcFtdSpreadBps(p.ftdNames, p.ftdSpread, p.ftdRho, 0.40);
+                const curX = toX(p.ftdRho), curY = toY(curSp);
+                ctx.beginPath(); ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#10b981'; ctx.fill();
+                ctx.strokeStyle = '#f3e5ab'; ctx.lineWidth = 2; ctx.stroke();
+
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const hr = Math.max(0, Math.min(0.95, fromX(mousePos.x)));
+                    const hs = calcFtdSpreadBps(p.ftdNames, p.ftdSpread, hr, 0.40);
+                    const hx = toX(hr);
+                    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = 'Correlation ρ:'; hudV1.textContent = hr.toFixed(2);
+                    hudL2.textContent = 'Fair FtD Spread:'; hudV2.textContent = Math.round(hs) + ' bps';
+                    hudL3.textContent = 'Pickup vs Single:'; hudV3.textContent = (hs / p.ftdSpread).toFixed(2) + 'x';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                const pFtd5Y = (1 - Math.exp(-(curSp / 10000 / 0.60) * 5)) * 100;
+                kpiTitle.textContent = `${p.ftdNames}-Name FtD Copula Output`;
+                kpiL1.textContent = 'Fair FtD Basket Spread:'; kpiV1.textContent = `${Math.round(curSp)} bps`; kpiV1.className = 'val gold';
+                kpiL2.textContent = 'Spread Multiplier:'; kpiV2.textContent = `${(curSp / p.ftdSpread).toFixed(2)}x Single Name`; kpiV2.className = 'val emerald';
+                kpiL3.textContent = '5Y Joint Default Prob:'; kpiV3.textContent = `${pFtd5Y.toFixed(1)}%`; kpiV3.className = 'val crimson';
+                kpiL4.textContent = 'Desk Correlation Sign:'; kpiV4.textContent = 'Short ρ (∂s/∂ρ < 0)'; kpiV4.className = 'val gold';
+            }
+
+            function drawWaterfall(w, h, p) {
+                const portLossPct = (p.wfDefaults / 125) * (1 - p.wfRec) * 100;
+                const tranches = [
+                    { name: 'Equity [0–3%]', att: 0, det: 3, col: '#fb7185' },
+                    { name: 'Mezzanine [3–7%]', att: 3, det: 7, col: '#d4af37' },
+                    { name: 'Jr Senior [7–15%]', att: 7, det: 15, col: '#34d399' },
+                    { name: 'Senior [15–30%]', att: 15, det: 30, col: '#60a5fa' }
+                ];
+
+                const pad = { left: 135, right: 40, top: 44, bottom: 38 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                ctx.fillStyle = '#d4af37'; ctx.font = '11px "Cinzel", serif'; ctx.textAlign = 'left';
+                ctx.fillText(`PORTFOLIO LOSS = ${portLossPct.toFixed(2)}% (${p.wfDefaults}/125 DEFAULTS @ ${(p.wfRec*100).toFixed(0)}% REC)`, pad.left, 24);
+
+                const rowH = plotH / tranches.length;
+                const barH = Math.min(38, rowH * 0.56);
+
+                const trLosses = tranches.map(tr => {
+                    const lossRatio = Math.max(0, Math.min(portLossPct, tr.det) - tr.att) / (tr.det - tr.att);
+                    return { ...tr, lossPct: lossRatio * 100 };
+                });
+
+                trLosses.forEach((tr, idx) => {
+                    const cy = pad.top + idx * rowH + (rowH - barH) / 2;
+
+                    ctx.fillStyle = '#f8faf9'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'right';
+                    ctx.fillText(tr.name, pad.left - 14, cy + barH / 2 + 4);
+
+                    // Background track (100% notional)
+                    ctx.fillStyle = '#0f221a';
+                    ctx.fillRect(pad.left, cy, plotW, barH);
+                    ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+                    ctx.strokeRect(pad.left, cy, plotW, barH);
+
+                    // Wiped out loss fill
+                    const fillW = (tr.lossPct / 100) * plotW;
+                    if (fillW > 0) {
+                        ctx.fillStyle = 'rgba(225, 29, 72, 0.55)';
+                        ctx.fillRect(pad.left, cy, fillW, barH);
+                        ctx.strokeStyle = '#fb7185';
+                        ctx.strokeRect(pad.left, cy, fillW, barH);
+                    }
+
+                    // Text inside bar
+                    ctx.fillStyle = tr.lossPct >= 100 ? '#fb7185' : '#f8faf9';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`Loss: ${tr.lossPct.toFixed(1)}% · Rem: ${(100 - tr.lossPct).toFixed(1)}%`, pad.left + 10, cy + barH / 2 + 4);
+                });
+
+                if (mousePos && mousePos.y >= pad.top && mousePos.y <= pad.top + plotH) {
+                    const idx = Math.max(0, Math.min(trLosses.length - 1, Math.floor((mousePos.y - pad.top) / rowH)));
+                    const tr = trLosses[idx];
+                    hud.style.display = 'block';
+                    hudL1.textContent = 'Tranche:'; hudV1.textContent = tr.name;
+                    hudL2.textContent = 'Tranche Loss:'; hudV2.textContent = tr.lossPct.toFixed(1) + '%';
+                    hudL3.textContent = 'Remaining Par:'; hudV3.textContent = (100 - tr.lossPct).toFixed(1) + '%';
+                    hudV3.style.color = tr.lossPct > 0 ? '#fb7185' : '#34d399';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                kpiTitle.textContent = 'Tranche Waterfall Status';
+                kpiL1.textContent = 'Index Portfolio Loss:'; kpiV1.textContent = `${portLossPct.toFixed(2)}%`; kpiV1.className = 'val gold';
+                kpiL2.textContent = 'Equity [0–3%] Loss:'; kpiV2.textContent = `${trLosses[0].lossPct.toFixed(1)}%`; kpiV2.className = trLosses[0].lossPct > 0 ? 'val crimson' : 'val emerald';
+                kpiL3.textContent = 'Mezz [3–7%] Loss:'; kpiV3.textContent = `${trLosses[1].lossPct.toFixed(1)}%`; kpiV3.className = trLosses[1].lossPct > 0 ? 'val crimson' : 'val emerald';
+                kpiL4.textContent = 'Jr Senior [7–15%] Loss:'; kpiV4.textContent = `${trLosses[2].lossPct.toFixed(1)}%`; kpiV4.className = trLosses[2].lossPct > 0 ? 'val crimson' : 'val emerald';
+            }
+
+            function drawCorrSmile(w, h, p) {
+                const pad = { left: 62, right: 26, top: 32, bottom: 40 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                const minR = 0.05, maxR = 0.90;
+                const maxS = 2400;
+                const toX = r => pad.left + ((r - minR) / (maxR - minR)) * plotW;
+                const toY = s => pad.top + plotH - (Math.min(maxS, s) / maxS) * plotH;
+                const fromX = cx => minR + ((cx - pad.left) / plotW) * (maxR - minR);
+
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'center';
+                [0.1, 0.3, 0.5, 0.7, 0.9].forEach(rv => {
+                    const cx = toX(rv);
+                    ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + plotH); ctx.stroke();
+                    ctx.fillText(rv.toFixed(1), cx, pad.top + plotH + 16);
+                });
+                ctx.textAlign = 'right';
+                [0, 600, 1200, 1800, 2400].forEach(sv => {
+                    const cy = toY(sv);
+                    ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(pad.left + plotW, cy); ctx.stroke();
+                    ctx.fillText(sv + ' bps', pad.left - 8, cy + 3);
+                });
+
+                const curves = [
+                    { label: 'Equity [0–3%]', att: 0.00, det: 0.03, color: '#fb7185' },
+                    { label: 'Mezz [3–7%]', att: 0.03, det: 0.07, color: '#d4af37' },
+                    { label: 'Senior [7–15%]', att: 0.07, det: 0.15, color: '#34d399' }
+                ];
+
+                curves.forEach(c => {
+                    ctx.beginPath();
+                    ctx.strokeStyle = c.color;
+                    ctx.lineWidth = 2.4;
+                    for (let r = minR; r <= maxR + 0.001; r += 0.025) {
+                        const sp = calcTrancheSpreadBps(p.corrSpread, r, c.att, c.det, 0.40);
+                        const cx = toX(r), cy = toY(sp);
+                        if (r === minR) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+                    }
+                    ctx.stroke();
+                });
+
+                // Legend top-left
+                ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+                curves.forEach((c, idx) => {
+                    ctx.fillStyle = c.color;
+                    ctx.fillText(`— ${c.label}`, pad.left + 8, pad.top + 14 + idx * 14);
+                });
+
+                // Current rho line & dots
+                const curX = toX(p.corrRho);
+                ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                ctx.beginPath(); ctx.moveTo(curX, pad.top); ctx.lineTo(curX, pad.top + plotH); ctx.stroke();
+                ctx.setLineDash([]);
+
+                const sEq = calcTrancheSpreadBps(p.corrSpread, p.corrRho, 0.00, 0.03, 0.40);
+                const sMz = calcTrancheSpreadBps(p.corrSpread, p.corrRho, 0.03, 0.07, 0.40);
+                const sSr = calcTrancheSpreadBps(p.corrSpread, p.corrRho, 0.07, 0.15, 0.40);
+
+                [sEq, sMz, sSr].forEach((sp, i) => {
+                    ctx.beginPath(); ctx.arc(curX, toY(sp), 5, 0, Math.PI * 2);
+                    ctx.fillStyle = curves[i].color; ctx.fill();
+                    ctx.strokeStyle = '#040907'; ctx.lineWidth = 1.5; ctx.stroke();
+                });
+
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const hr = Math.max(minR, Math.min(maxR, fromX(mousePos.x)));
+                    const hEq = calcTrancheSpreadBps(p.corrSpread, hr, 0.00, 0.03, 0.40);
+                    const hMz = calcTrancheSpreadBps(p.corrSpread, hr, 0.03, 0.07, 0.40);
+                    const hSr = calcTrancheSpreadBps(p.corrSpread, hr, 0.07, 0.15, 0.40);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = `Corr ρ=${hr.toFixed(2)} | Eq:`; hudV1.textContent = Math.round(hEq) + ' bps';
+                    hudL2.textContent = 'Mezz [3–7%]:'; hudV2.textContent = Math.round(hMz) + ' bps';
+                    hudL3.textContent = 'Senior [7–15%]:'; hudV3.textContent = Math.round(hSr) + ' bps';
+                    hudV3.style.color = '#34d399';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                kpiTitle.textContent = `Copula Tranche Spreads (ρ = ${p.corrRho.toFixed(2)})`;
+                kpiL1.textContent = 'Equity [0–3%] (Inv. Long ρ):'; kpiV1.textContent = `${Math.round(sEq)} bps`; kpiV1.className = 'val crimson';
+                kpiL2.textContent = 'Mezzanine [3–7%]:'; kpiV2.textContent = `${Math.round(sMz)} bps`; kpiV2.className = 'val gold';
+                kpiL3.textContent = 'Senior [7–15%] (Inv. Short ρ):'; kpiV3.textContent = `${Math.round(sSr)} bps`; kpiV3.className = 'val emerald';
+                kpiL4.textContent = 'Index Expected Loss:'; kpiV4.textContent = `${((1 - Math.exp(-(p.corrSpread/10000/0.6)*5))*0.6*100).toFixed(2)}%`; kpiV4.className = 'val gold';
+            }
+
+            function draw() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const w = rect.width;
+                const h = rect.height;
+
+                if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+                    canvas.width = w * dpr;
+                    canvas.height = h * dpr;
+                    ctx.scale(dpr, dpr);
+                }
+
+                ctx.clearRect(0, 0, w, h);
+                const p = getParams();
+
+                valClnSpread.textContent = p.clnSpread + ' bps';
+                valClnDefYr.textContent = p.clnDefYr <= 5 ? `Default Year ${p.clnDefYr}` : 'Survived (5Y)';
+                valClnRec.textContent = Math.round(p.clnRec * 100) + '%';
+                valFtdNames.textContent = p.ftdNames + ' Names';
+                valFtdSpread.textContent = p.ftdSpread + ' bps';
+                valFtdRho.textContent = p.ftdRho.toFixed(2);
+                valWfDefaults.textContent = p.wfDefaults + ' Defaults';
+                valWfRec.textContent = Math.round(p.wfRec * 100) + '%';
+                valCorrSpread.textContent = p.corrSpread + ' bps';
+                valCorrRho.textContent = p.corrRho.toFixed(2);
+
+                if (currentMode === 'cln') drawCln(w, h, p);
+                else if (currentMode === 'ftd') drawFtd(w, h, p);
+                else if (currentMode === 'waterfall') drawWaterfall(w, h, p);
+                else if (currentMode === 'corr') drawCorrSmile(w, h, p);
+            }
+
+            window.drawCreditCanvas = draw;
+
+            document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.mode-tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMode = this.getAttribute('data-mode');
+                    document.querySelectorAll('#controlsPanel .slider-item').forEach(item => {
+                        const modes = item.getAttribute('data-modes').split(' ');
+                        item.style.display = modes.includes(currentMode) ? 'flex' : 'none';
+                    });
+                    draw();
+                });
+            });
+
+            [
+                sliderClnSpread, sliderClnDefYr, sliderClnRec,
+                sliderFtdNames, sliderFtdSpread, sliderFtdRho,
+                sliderWfDefaults, sliderWfRec,
+                sliderCorrSpread, sliderCorrRho
+            ].forEach(s => {
+                if (s) s.addEventListener('input', draw);
+            });
+
+            btnReset.addEventListener('click', function() {
+                sliderClnSpread.value = 180; sliderClnDefYr.value = 6; sliderClnRec.value = 40;
+                sliderFtdNames.value = 5; sliderFtdSpread.value = 120; sliderFtdRho.value = 0.35;
+                sliderWfDefaults.value = 10; sliderWfRec.value = 40;
+                sliderCorrSpread.value = 85; sliderCorrRho.value = 0.30;
+                draw();
+            });
+
+            canvas.addEventListener('mousemove', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+                draw();
+            });
+
+            canvas.addEventListener('mouseleave', function() {
+                mousePos = null;
+                draw();
+            });
+
+            window.addEventListener('resize', draw);
+            draw();
+        })();
+
+        /* ===== 5. Initial KaTeX Rendering ===== */
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>

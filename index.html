@@ -592,6 +592,9 @@
         .diff-advanced { background: rgba(212, 175, 55, 0.12); color: #f3e5ab; border: 1px solid rgba(212, 175, 55, 0.25); }
         .diff-math { background: rgba(225, 29, 72, 0.12); color: #fb7185; border: 1px solid rgba(225, 29, 72, 0.25); }
         .diff-interview { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+        .diff-planned { background: rgba(100, 125, 113, 0.15); color: #9cb3a8; border: 1px solid rgba(100, 125, 113, 0.30); }
+        .module-card.planned { opacity: 0.78; }
+        .module-card.planned:hover { opacity: 1; }
 
         .module-title {
             font-family: var(--font-display);
@@ -996,11 +999,11 @@
         }
 
         .concept-label {
-            font-family: var(--font-display);
+            font-family: var(--font-body);
             font-size: 0.98rem;
-            font-weight: 700;
+            font-weight: 600;
             color: var(--text-primary);
-            letter-spacing: 0.04em;
+            letter-spacing: 0.01em;
             margin-bottom: 6px;
         }
 
@@ -1284,13 +1287,12 @@
         }
 
         .spotlight-q {
-            font-family: var(--font-display);
-            font-size: 0.98rem;
-            font-weight: 700;
+            font-family: var(--font-body);
+            font-size: 0.96rem;
+            font-weight: 600;
             color: var(--text-primary);
             margin-bottom: 10px;
-            line-height: 1.4;
-            letter-spacing: 0.02em;
+            line-height: 1.45;
         }
 
         .spotlight-a {
@@ -1359,14 +1361,20 @@
 
         /* Mobile Optimization */
         @media (max-width: 768px) {
+            .main-container { padding: 0 16px 60px; }
+            .top-nav { flex-wrap: wrap; gap: 10px; }
             .hero h1 { font-size: 2.3rem; }
             .hero .subtitle { font-size: 0.95rem; }
             .module-grid { grid-template-columns: 1fr; }
             .taxonomy-strip { grid-template-columns: 1fr 1fr; }
-            .stats-bar { gap: 20px; padding: 14px 24px; }
+            .stats-bar { gap: 18px; padding: 14px 20px; }
             .stat-divider { display: none; }
-            .equation-pane { padding: 22px; }
-            .simulator-section { padding: 24px 18px; }
+            .equation-pane { padding: 20px; }
+            .simulator-section { padding: 22px 16px; }
+            .eq-latex-display { font-size: 0.95rem; padding: 12px 14px; }
+        }
+        @media (max-width: 520px) {
+            .taxonomy-strip { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -1382,7 +1390,7 @@
 
         <!-- Top Navigation -->
         <nav class="top-nav">
-            <a href="../Host_Page/index.html" class="back-link">
+            <a href="https://FredericBANDEIRA.github.io/" class="back-link">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <path d="M19 12H5M12 19l-7-7 7-7"/>
                 </svg>
@@ -1421,7 +1429,7 @@
             <div class="stats-bar">
                 <div class="stat-item">
                     <div class="stat-value">10</div>
-                    <div class="stat-label">Modules</div>
+                    <div class="stat-label">Planned Modules</div>
                 </div>
                 <div class="stat-divider"></div>
                 <div class="stat-item">
@@ -1430,13 +1438,13 @@
                 </div>
                 <div class="stat-divider"></div>
                 <div class="stat-item">
-                    <div class="stat-value">40+</div>
-                    <div class="stat-label">Traded Payoffs</div>
+                    <div class="stat-value">5-Part</div>
+                    <div class="stat-label">Desk Sheet Format</div>
                 </div>
                 <div class="stat-divider"></div>
                 <div class="stat-item">
-                    <div class="stat-value">100%</div>
-                    <div class="stat-label">Desk Ready</div>
+                    <div class="stat-value">12+</div>
+                    <div class="stat-label">Interview Drills</div>
                 </div>
             </div>
 
@@ -1484,7 +1492,7 @@
             <div class="sim-header">
                 <div class="sim-title-group">
                     <h2>Institutional Payoff Lab</h2>
-                    <p>Simulate terminal payoff profiles and observe barrier breach economics across product architectures.</p>
+                    <p>Simulate European terminal payoff profiles at maturity and observe barrier breach economics across product architectures.</p>
                 </div>
                 <div class="sim-product-tabs">
                     <button class="sim-tab-btn active" data-product="brc">Barrier Rev. Conv.</button>
@@ -1521,26 +1529,42 @@
                     <div class="control-group">
                         <div class="control-item">
                             <div class="control-label-row">
-                                <span>Underlying Price (\% of Spot)</span>
+                                <span>Underlying Price (% of Spot)</span>
                                 <span class="control-val-badge" id="valSpot">100%</span>
                             </div>
                             <input type="range" class="control-slider" id="sliderSpot" min="40" max="160" step="1" value="100">
                         </div>
 
-                        <div class="control-item">
+                        <div class="control-item" id="ctrlBarrier">
                             <div class="control-label-row">
-                                <span>Downside Barrier (\% Initial)</span>
+                                <span>European Barrier (% Initial)</span>
                                 <span class="control-val-badge" id="valBarrier">65%</span>
                             </div>
                             <input type="range" class="control-slider" id="sliderBarrier" min="40" max="95" step="1" value="65">
                         </div>
 
-                        <div class="control-item">
+                        <div class="control-item" id="ctrlCoupon">
                             <div class="control-label-row">
                                 <span>Coupon Yield (% p.a.)</span>
                                 <span class="control-val-badge" id="valCoupon">8.5%</span>
                             </div>
                             <input type="range" class="control-slider" id="sliderCoupon" min="2" max="18" step="0.5" value="8.5">
+                        </div>
+
+                        <div class="control-item" id="ctrlBonus" style="display: none;">
+                            <div class="control-label-row">
+                                <span>Bonus Level (% Initial)</span>
+                                <span class="control-val-badge" id="valBonus">115%</span>
+                            </div>
+                            <input type="range" class="control-slider" id="sliderBonus" min="105" max="140" step="1" value="115">
+                        </div>
+
+                        <div class="control-item" id="ctrlPart" style="display: none;">
+                            <div class="control-label-row">
+                                <span>Upside Participation (%)</span>
+                                <span class="control-val-badge" id="valPart">85%</span>
+                            </div>
+                            <input type="range" class="control-slider" id="sliderPart" min="40" max="150" step="5" value="85">
                         </div>
                     </div>
 
@@ -1697,12 +1721,13 @@
                 </a>
 
                 <!-- Module 6 -->
-                <a href="06_Commodity_Linked.html" class="module-card" data-category="credit">
+                <a href="06_Commodity_Linked.html" class="module-card planned" data-category="credit">
                     <div class="module-number">06</div>
                     <div class="module-info">
                         <div class="module-meta-row">
                             <span class="asset-badge">Commodities</span>
                             <span class="difficulty diff-foundational">Intermediate</span>
+                            <span class="difficulty diff-planned">Coming Soon</span>
                         </div>
                         <h3 class="module-title">Commodity-Linked Structures</h3>
                         <p class="module-desc">
@@ -1719,12 +1744,13 @@
                 </a>
 
                 <!-- Module 7 -->
-                <a href="07_Exotic_Payoffs.html" class="module-card" data-category="exotics">
+                <a href="07_Exotic_Payoffs.html" class="module-card planned" data-category="exotics">
                     <div class="module-number">07</div>
                     <div class="module-info">
                         <div class="module-meta-row">
                             <span class="asset-badge">Exotics</span>
                             <span class="difficulty diff-math">Math-Heavy</span>
+                            <span class="difficulty diff-planned">Coming Soon</span>
                         </div>
                         <h3 class="module-title">Exotic Payoff Building Blocks</h3>
                         <p class="module-desc">
@@ -1741,12 +1767,13 @@
                 </a>
 
                 <!-- Module 8 -->
-                <a href="08_Risk_Sensitivities.html" class="module-card" data-category="exotics">
+                <a href="08_Risk_Sensitivities.html" class="module-card planned" data-category="exotics">
                     <div class="module-number">08</div>
                     <div class="module-info">
                         <div class="module-meta-row">
                             <span class="asset-badge">Risk Management</span>
                             <span class="difficulty diff-math">Math-Heavy</span>
+                            <span class="difficulty diff-planned">Coming Soon</span>
                         </div>
                         <h3 class="module-title">Risk Sensitivities &amp; Barrier Greeks</h3>
                         <p class="module-desc">
@@ -1763,12 +1790,13 @@
                 </a>
 
                 <!-- Module 9 -->
-                <a href="09_Lifecycle.html" class="module-card" data-category="exotics">
+                <a href="09_Lifecycle.html" class="module-card planned" data-category="exotics">
                     <div class="module-number">09</div>
                     <div class="module-info">
                         <div class="module-meta-row">
                             <span class="asset-badge">Desk Execution</span>
                             <span class="difficulty diff-foundational">Desk Mechanics</span>
+                            <span class="difficulty diff-planned">Coming Soon</span>
                         </div>
                         <h3 class="module-title">Secondary Market &amp; Lifecycle</h3>
                         <p class="module-desc">
@@ -1785,12 +1813,13 @@
                 </a>
 
                 <!-- Module 10 -->
-                <a href="10_Structuring_Interview.html" class="module-card" data-category="equity rates credit exotics">
+                <a href="10_Structuring_Interview.html" class="module-card planned" data-category="equity rates credit exotics">
                     <div class="module-number">10</div>
                     <div class="module-info">
                         <div class="module-meta-row">
                             <span class="asset-badge">Interview Deck</span>
                             <span class="difficulty diff-interview">Interview Ready</span>
+                            <span class="difficulty diff-planned">Coming Soon</span>
                         </div>
                         <h3 class="module-title">Structuring &amp; Sales Interview Prep</h3>
                         <p class="module-desc">
@@ -1914,7 +1943,7 @@
                                 <h3>The Master Pricing Identity</h3>
                             </div>
                             <div class="eq-latex-display">
-                                $$\text{Price}_{\text{Structured Note}} = \text{ZCB}(0, T) \times \left(1 + \text{Funding Spread}\right) + \sum_{i=1}^M w_i \cdot \text{Option}_i(S, K_i, T) + \text{Issuer Margin}$$
+                                $$\text{Price}_{\text{Structured Note}} = \text{ZCB}(0, T;\, r + s) + \sum_{i=1}^M w_i \cdot \text{Option}_i(S, K_i, T) + \text{Issuer Margin}$$
                             </div>
                         </div>
                         <button class="eq-close-btn" onclick="closeEquationDrawer()">✕</button>
@@ -1924,8 +1953,8 @@
                             <div class="eq-col-title">Component Anatomy</div>
                             <div class="eq-col-content">
                                 <ul>
-                                    <li><strong>$\text{ZCB}(0, T)$:</strong> Zero-Coupon Bond discounting par redemption ($100\%$) over maturity $T$ at the issuer's funding rate.</li>
-                                    <li><strong>Funding Spread:</strong> The desk's funding margin (e.g., SOFR $+ 75\text{ bps}$). Higher issuer credit spread leaves more budget to buy derivative options.</li>
+                                    <li><strong>$\text{ZCB}(0, T;\, r + s)$:</strong> Zero-Coupon Bond discounting par redemption ($100\%$) over maturity $T$ at the issuer's funding rate ($r + s$).</li>
+                                    <li><strong>Funding Spread ($s$):</strong> The bank's unsecured funding margin over benchmark (e.g., SOFR $+ 75\text{ bps}$). Higher issuer spread lowers the ZCB cost and expands the option budget.</li>
                                     <li><strong>$\sum w_i \cdot \text{Option}_i$:</strong> The derivative engine (calls, put spreads, digitals, barrier options) generating the desired payoff profile.</li>
                                     <li><strong>Issuer Margin:</strong> Structuring desk + distributor commission (typically $1.0\% - 3.5\%$ upfront).</li>
                                 </ul>
@@ -1946,7 +1975,7 @@
                             <div class="eq-col-content">
                                 <ul>
                                     <li><em>"Why did structured products flourish in high-rate environments?"</em></li>
-                                    <li><strong>Answer:</strong> When risk-free rates are $5\%$, a 3-year ZCB costs $\approx \$86.38$. The bank has $\$13.62$ of option budget to buy exotic calls or offer generous guaranteed coupons, compared to only $\$2.90$ in a $1\%$ rate world.</li>
+                                    <li><strong>Answer:</strong> When funding rates are $5\%$, a 3-year ZCB costs $\approx \$86.38$, leaving $\$13.62$ gross ($\approx \$11.62$ net after a $2\%$ fee) to buy exotic calls or offer guaranteed coupons — compared to only $\$2.94$ gross ($\approx \$0.94$ net) in a $1\%$ rate world ($\text{ZCB} \approx \$97.06$).</li>
                                 </ul>
                             </div>
                         </div>
@@ -2030,8 +2059,8 @@
                             <div class="eq-col-title">Trading Desk Hedging Dynamics</div>
                             <div class="eq-col-content">
                                 <ul>
-                                    <li><strong>Duration Uncertainty:</strong> Effective duration depends on whether the product calls. As spot rises, duration collapses towards the next observation date.</li>
-                                    <li><strong>Gamma Sign Flip:</strong> Positive gamma far from barriers turns into violent negative gamma as spot hovers near the barrier close to maturity.</li>
+                                    <li><strong>Duration Uncertainty:</strong> Effective duration depends on whether the product calls. As spot rises toward the call level, expected duration collapses toward the next observation date.</li>
+                                    <li><strong>Nonlinear Gamma Profile:</strong> The desk is long the client's down-and-in put and short the call/coupon digitals. Near barriers — especially close to observation dates or maturity — gamma changes sign abruptly and spikes, forcing rapid dynamic delta re-hedging.</li>
                                     <li><strong>Autocall Recycling:</strong> High autocall redemptions force retail wealth desks to immediately reinvest into new issuance, driving continuous primary supply.</li>
                                 </ul>
                             </div>
@@ -2077,9 +2106,9 @@
                             <div class="eq-col-title">Exotic Desk Correlation Book</div>
                             <div class="eq-col-content">
                                 <ul>
-                                    <li><strong>Desk is Long Correlation:</strong> The client is short worst-of put $\implies$ client is short correlation. The desk is long correlation ($\partial V / \partial \rho > 0$).</li>
+                                    <li><strong>Desk is Short Correlation:</strong> Since $\partial(\text{Worst-Of Put})/\partial \rho < 0$, the client (who sold the put) is <em>long</em> correlation, and the desk (which bought the put) is structurally <strong>short correlation</strong> ($\partial V_{\text{desk}} / \partial \rho < 0$).</li>
                                     <li><strong>Correlation Smile:</strong> Exotic desks must mark cross-asset implied correlations with a skew, reflecting that correlations spike towards $+1$ during systemic crashes.</li>
-                                    <li><strong>Dispersion Trading:</strong> Desks hedge worst-of correlation risk by trading dispersion (long single-stock options vs short index options).</li>
+                                    <li><strong>Reverse Dispersion Hedging:</strong> Because desks are short correlation, they hedge by <em>buying</em> correlation — going long index volatility vs. short single-stock volatility.</li>
                                 </ul>
                             </div>
                         </div>
@@ -2228,7 +2257,7 @@
                     <span class="spotlight-tag">Desk Greek Risk</span>
                     <div class="spotlight-q">"Why are exotics desks short correlation?"</div>
                     <div class="spotlight-a">
-                        Retail clients sell worst-of puts to maximize coupons. Therefore, the structuring desk is long worst-of options and structurally short cross-asset correlation. Desks must dynamically hedge via basket dispersion trades.
+                        Retail clients sell worst-of puts to maximize coupons. Because a worst-of put loses value when correlation rises, the desk (long the put) is structurally <strong>short correlation</strong> and must buy correlation back via reverse dispersion trades (long index vol / short single-stock vol).
                     </div>
                 </div>
             </div>
@@ -2251,7 +2280,7 @@
 
         <!-- Footer -->
         <footer class="footer">
-            Structured Products Academy · Part of <a href="../Host_Page/index.html">Market Finance Mastery</a> suite · Built for Global Markets S&amp;T &amp; Structuring
+            Structured Products Academy · Part of <a href="https://FredericBANDEIRA.github.io/">Market Finance Mastery</a> suite · Built for Global Markets S&amp;T &amp; Structuring
         </footer>
 
     </div>
@@ -2358,11 +2387,20 @@
             const sliderSpot = document.getElementById('sliderSpot');
             const sliderBarrier = document.getElementById('sliderBarrier');
             const sliderCoupon = document.getElementById('sliderCoupon');
+            const sliderBonus = document.getElementById('sliderBonus');
+            const sliderPart = document.getElementById('sliderPart');
+
+            const ctrlBarrier = document.getElementById('ctrlBarrier');
+            const ctrlCoupon = document.getElementById('ctrlCoupon');
+            const ctrlBonus = document.getElementById('ctrlBonus');
+            const ctrlPart = document.getElementById('ctrlPart');
 
             // Display badges
             const valSpot = document.getElementById('valSpot');
             const valBarrier = document.getElementById('valBarrier');
             const valCoupon = document.getElementById('valCoupon');
+            const valBonus = document.getElementById('valBonus');
+            const valPart = document.getElementById('valPart');
 
             // KPI elements
             const statBarrierStatus = document.getElementById('statBarrierStatus');
@@ -2373,45 +2411,37 @@
             let currentProduct = 'brc'; // 'brc', 'autocall', 'cap_prot', 'bonus'
             let mousePos = null;
 
+            function numOr(val, fallback) {
+                const n = parseFloat(val);
+                return Number.isFinite(n) ? n : fallback;
+            }
+
             function getParams() {
                 return {
-                    spot: parseFloat(sliderSpot.value) || 100,
-                    barrier: parseFloat(sliderBarrier.value) || 65,
-                    coupon: parseFloat(sliderCoupon.value) || 8.5
+                    spot: numOr(sliderSpot.value, 100),
+                    barrier: numOr(sliderBarrier.value, 65),
+                    coupon: numOr(sliderCoupon.value, 8.5),
+                    bonus: numOr(sliderBonus.value, 115),
+                    part: numOr(sliderPart.value, 85)
                 };
             }
 
             function calcPayoff(st, p, productType) {
-                const S0 = 100;
                 const B = p.barrier;
                 const C = p.coupon;
 
                 if (productType === 'brc') {
-                    if (st >= B) {
-                        return 100 + C;
-                    } else {
-                        return st + C;
-                    }
+                    // European BRC: guaranteed coupon + par if st >= B, else st
+                    return (st >= B ? 100 : st) + C;
                 } else if (productType === 'autocall') {
-                    if (st >= 100) {
-                        return 100 + C;
-                    } else if (st >= B) {
-                        return 100 + C;
-                    } else {
-                        return st;
-                    }
+                    // European Phoenix at maturity: coupon & par paid if st >= B, else st (coupon forfeited)
+                    return st >= B ? 100 + C : st;
                 } else if (productType === 'cap_prot') {
                     const strike = 100;
-                    const participation = 0.85;
-                    const upside = Math.max(0, (st - strike) * participation);
-                    return 100 + upside;
+                    const participation = p.part / 100;
+                    return 100 + Math.max(0, (st - strike) * participation);
                 } else if (productType === 'bonus') {
-                    const bonusLevel = 100 + C * 1.5;
-                    if (st >= B) {
-                        return Math.max(st, bonusLevel);
-                    } else {
-                        return st;
-                    }
+                    return st >= B ? Math.max(st, p.bonus) : st;
                 }
                 return 100;
             }
@@ -2616,11 +2646,15 @@
 
             function updateKPIs(spot, payoff, p) {
                 valSpot.textContent = spot + '%';
-                valBarrier.textContent = p.barrier + '%';
+                valBarrier.textContent = currentProduct === 'cap_prot' ? 'N/A (100% Prot.)' : p.barrier + '%';
                 valCoupon.textContent = p.coupon.toFixed(1) + '%';
+                valBonus.textContent = p.bonus + '%';
+                valPart.textContent = p.part + '%';
 
-                const isBreached = (currentProduct !== 'cap_prot') && (spot < p.barrier);
-                if (isBreached) {
+                if (currentProduct === 'cap_prot') {
+                    statBarrierStatus.textContent = 'N/A (100% Principal Prot.)';
+                    statBarrierStatus.className = 'val profit';
+                } else if (spot < p.barrier) {
                     statBarrierStatus.textContent = `BREACHED (< ${p.barrier}%)`;
                     statBarrierStatus.className = 'val loss';
                 } else {
@@ -2628,13 +2662,22 @@
                     statBarrierStatus.className = 'val profit';
                 }
 
+                let principalRedemption = payoff;
+                if (currentProduct === 'brc') {
+                    principalRedemption = payoff - p.coupon;
+                } else if (currentProduct === 'autocall') {
+                    principalRedemption = spot >= p.barrier ? 100 : payoff;
+                } else if (currentProduct === 'cap_prot') {
+                    principalRedemption = 100;
+                }
+
                 const ret = payoff - 100;
-                statPrincipal.textContent = (payoff - (currentProduct === 'brc' ? p.coupon : 0)).toFixed(1) + '%';
+                statPrincipal.textContent = principalRedemption.toFixed(1) + '%';
                 statReturn.textContent = (ret >= 0 ? '+' : '') + ret.toFixed(1) + '%';
                 statReturn.className = 'val ' + (ret >= 0 ? 'profit' : 'loss');
             }
 
-            [sliderSpot, sliderBarrier, sliderCoupon].forEach(s => {
+            [sliderSpot, sliderBarrier, sliderCoupon, sliderBonus, sliderPart].forEach(s => {
                 s.addEventListener('input', draw);
             });
 
@@ -2644,13 +2687,11 @@
                     this.classList.add('active');
                     currentProduct = this.getAttribute('data-product');
 
-                    if (currentProduct === 'cap_prot') {
-                        sliderBarrier.disabled = true;
-                        valBarrier.textContent = 'N/A (100% Prot)';
-                    } else {
-                        sliderBarrier.disabled = false;
-                        valBarrier.textContent = sliderBarrier.value + '%';
-                    }
+                    ctrlBarrier.style.display = currentProduct === 'cap_prot' ? 'none' : 'flex';
+                    ctrlCoupon.style.display = (currentProduct === 'brc' || currentProduct === 'autocall') ? 'flex' : 'none';
+                    ctrlBonus.style.display = currentProduct === 'bonus' ? 'flex' : 'none';
+                    ctrlPart.style.display = currentProduct === 'cap_prot' ? 'flex' : 'none';
+                    sliderBarrier.disabled = (currentProduct === 'cap_prot');
                     draw();
                 });
             });
@@ -2659,6 +2700,8 @@
                 sliderSpot.value = 100;
                 sliderBarrier.value = 65;
                 sliderCoupon.value = 8.5;
+                sliderBonus.value = 115;
+                sliderPart.value = 85;
                 draw();
             });
 

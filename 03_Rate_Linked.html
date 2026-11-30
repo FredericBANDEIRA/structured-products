@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 03: Rate-Linked &amp; Curve Structures — Structured Products Academy</title>
+    <meta name="description" content="Master rate-linked structured notes: CMS spread steepeners and flatteners, daily range accruals, callable structures, snowballs, TARNs, CMS convexity adjustments, and curve correlation.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        /* ==========================================================================
+           DARK LUXURY EMERALD & GOLD DESIGN SYSTEM
+           Swiss Private Wealth • Institutional Structuring Desk • Haute Finance
+           ========================================================================== */
+        :root {
+            --bg: #040907;
+            --bg-alt: #07120e;
+            --bg-card: #0b1a14;
+            --surface: #0f221a;
+            --surface-2: #142c22;
+            --surface-3: #1a382b;
+            --surface-hover: #1f4233;
+
+            /* Metallic Burnished Gold Accents */
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-bright: #dfb743;
+            --gold-dark: #997819;
+            --gold-dim: rgba(212, 175, 55, 0.12);
+            --gold-glow: rgba(212, 175, 55, 0.22);
+            --gold-strong-glow: rgba(212, 175, 55, 0.40);
+            --border-gold: rgba(212, 175, 55, 0.25);
+            --border-gold-subtle: rgba(212, 175, 55, 0.14);
+
+            /* Imperial Deep Emerald */
+            --emerald: #10b981;
+            --emerald-light: #34d399;
+            --emerald-dark: #059669;
+            --emerald-dim: rgba(16, 185, 129, 0.12);
+            --emerald-glow: rgba(16, 185, 129, 0.25);
+
+            /* Downside Risk / Barrier Crimson */
+            --crimson: #e11d48;
+            --crimson-light: #fb7185;
+            --crimson-dim: rgba(225, 29, 72, 0.15);
+
+            /* Typography & Hairlines */
+            --text-primary: #f8faf9;
+            --text-secondary: #9cb3a8;
+            --text-muted: #647d71;
+            --text-gold: #e5c86c;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hairline: rgba(212, 175, 55, 0.18);
+
+            /* Typography Stacks */
+            --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+            --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+            /* Radii & Transitions */
+            --radius-xs: 4px;
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.65;
+            font-weight: 400;
+        }
+
+        /* Ambient Canvas */
+        .ambient-canvas-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .ambient-canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Layout Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 28px 100px;
+        }
+
+        /* Navigation Bar */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 18px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 24px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-family: var(--font-body);
+            font-size: 0.84rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: var(--transition);
+            padding: 6px 14px;
+            border-radius: var(--radius-xs);
+            border: 1px solid transparent;
+        }
+
+        .back-link:hover {
+            color: var(--gold-light);
+            background: var(--surface);
+            border-color: var(--border-gold);
+            transform: translateX(-3px);
+        }
+
+        .back-link svg {
+            width: 15px;
+            height: 15px;
+            stroke-width: 2;
+            transition: transform 0.2s ease;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+
+        .nav-progress-cluster {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .module-badge {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            color: var(--gold);
+            background: var(--gold-dim);
+            border: 1px solid var(--border-gold);
+            padding: 5px 14px;
+            border-radius: var(--radius-xs);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .module-progress-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .dot.active {
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold);
+            border-color: var(--gold-light);
+        }
+
+        /* Header */
+        .module-header {
+            text-align: center;
+            padding: 24px 0 32px;
+        }
+
+        .module-kicker {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.24em;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .module-header h1 {
+            font-family: var(--font-display);
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .module-header h1 span.gold-highlight {
+            background: linear-gradient(135deg, #ffffff 0%, #f3e5ab 45%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-header .subtitle {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 720px;
+            margin: 0 auto;
+            font-weight: 350;
+            line-height: 1.65;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 36px;
+            overflow-x: auto;
+            padding-bottom: 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: var(--transition);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .nav-tab:hover {
+            color: var(--gold-light);
+        }
+
+        .nav-tab.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+            text-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Content */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 32px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-hairline);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card h2 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h3 {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin: 24px 0 12px;
+            letter-spacing: 0.03em;
+        }
+
+        .card p, .card li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-weight: 350;
+        }
+
+        .card ul, .card ol {
+            padding-left: 20px;
+            margin: 12px 0;
+        }
+
+        .card li {
+            margin-bottom: 8px;
+        }
+
+        .card li strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Formula Blocks */
+        .formula-block {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+            padding: 18px 22px;
+            margin: 20px 0;
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .formula-label {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        /* Grids & Boxes */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 820px) {
+            .two-col-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-box {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 20px;
+        }
+
+        .feature-box-title {
+            font-family: var(--font-display);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 22px 0;
+            border-radius: var(--radius-xs);
+            border: 1px solid var(--border-hairline);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        th {
+            background: var(--surface-2);
+            font-family: var(--font-display);
+            color: var(--gold-light);
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-gold);
+            white-space: nowrap;
+            letter-spacing: 0.05em;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 350;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(212, 175, 55, 0.03);
+            color: var(--text-primary);
+        }
+
+        /* Alert Boxes */
+        .alert-box {
+            background: var(--surface);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+            padding: 16px 20px;
+            margin: 20px 0;
+            font-size: 0.88rem;
+        }
+
+        .alert-box.tip {
+            border-left-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.06);
+        }
+
+        .alert-box.warning {
+            border-left-color: var(--crimson);
+            background: rgba(225, 29, 72, 0.06);
+        }
+
+        .alert-title {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 6px;
+        }
+
+        .alert-box.tip .alert-title { color: var(--emerald-light); }
+        .alert-box.warning .alert-title { color: var(--crimson-light); }
+        .alert-box .alert-title { color: var(--gold); }
+
+        /* ==========================================================================
+           INTERACTIVE RATE PATH & ACCRUAL SIMULATOR (CANVAS ENGINE)
+           ========================================================================== */
+        .sim-container {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 28px;
+            align-items: stretch;
+            margin: 24px 0;
+        }
+
+        @media (max-width: 960px) {
+            .sim-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-card {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 18px;
+            position: relative;
+        }
+
+        .mode-tabs-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .mode-tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            padding: 7px 14px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .mode-tab-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+        }
+
+        .mode-tab-btn.active {
+            background: var(--gold);
+            color: #040907;
+            border-color: var(--gold);
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .scenario-selector-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .scenario-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 5px 10px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .scenario-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+        }
+
+        .scenario-btn.active {
+            background: var(--emerald-dim);
+            color: var(--emerald-light);
+            border-color: var(--emerald);
+            font-weight: 600;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 390px;
+        }
+
+        .canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .canvas-hud {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(7, 18, 14, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 8px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        .canvas-hud-line {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .canvas-hud-line:last-child { margin-bottom: 0; }
+        .canvas-hud-line span.label { color: var(--text-muted); }
+        .canvas-hud-line span.val { color: var(--gold); font-weight: 600; }
+
+        .sim-controls {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .slider-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-badge {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--gold);
+            background: var(--surface);
+            border: 1px solid var(--border-gold-subtle);
+            padding: 2px 8px;
+            border-radius: var(--radius-xs);
+            font-weight: 600;
+        }
+
+        .control-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            background: var(--surface-2);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .control-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--gold-glow);
+            transition: transform 0.15s ease;
+            border: 1.5px solid #040907;
+        }
+
+        .control-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--gold-light);
+        }
+
+        .kpi-panel {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 16px;
+        }
+
+        .kpi-title {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--gold);
+            letter-spacing: 0.14em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .kpi-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+        }
+
+        .kpi-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .kpi-row .lbl { color: var(--text-secondary); }
+        .kpi-row .val { font-family: var(--font-mono); font-weight: 600; }
+        .val.gold { color: var(--gold); }
+        .val.emerald { color: var(--emerald-light); }
+        .val.crimson { color: var(--crimson-light); }
+
+        .btn-reset {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .btn-reset:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+            background: var(--surface);
+        }
+
+        /* ==========================================================================
+           TERM SHEET WALKTHROUGH & INTERVIEW DRILLS
+           ========================================================================== */
+        .termsheet-box {
+            background: var(--surface);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 24px;
+            margin: 20px 0;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .termsheet-header {
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .termsheet-field {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 650px) {
+            .termsheet-field {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .termsheet-field .key {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        .termsheet-field .val {
+            color: var(--text-primary);
+        }
+
+        /* Q&A Accordion Cards */
+        .qa-card {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            margin-bottom: 14px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .qa-card:hover {
+            border-color: var(--border-gold);
+        }
+
+        .qa-question {
+            padding: 18px 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .qa-question:hover {
+            color: var(--gold-light);
+        }
+
+        .qa-chevron {
+            font-size: 0.75rem;
+            color: var(--gold);
+            transition: transform 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .qa-card.open .qa-chevron {
+            transform: rotate(180deg);
+        }
+
+        .qa-answer {
+            display: none;
+            padding: 0 22px 20px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            border-top: 1px solid var(--border-hairline);
+            padding-top: 14px;
+        }
+
+        .qa-card.open .qa-answer {
+            display: block;
+        }
+
+        /* Footer Navigation */
+        .module-nav-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-hairline);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .module-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--gold);
+            text-decoration: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            padding: 10px 20px;
+            border-radius: var(--radius-xs);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+
+        .module-nav-btn:hover {
+            background: var(--surface);
+            color: var(--gold-light);
+            box-shadow: 0 0 16px var(--gold-glow);
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        /* Mobile Responsive (<= 700px) */
+        @media (max-width: 700px) {
+            .main-container { padding: 0 16px 60px; }
+            .top-nav { flex-wrap: wrap; gap: 10px; padding: 16px 0; }
+            .module-header h1 { font-size: 2rem; }
+            .module-header .subtitle { font-size: 0.92rem; }
+            .card { padding: 20px 16px; }
+            .nav-tabs { gap: 2px; margin-bottom: 24px; }
+            .nav-tab { padding: 10px 12px; font-size: 0.7rem; }
+            .canvas-wrapper { height: 320px; }
+            .sim-controls { padding: 16px; }
+            .formula-block { padding: 14px 12px; font-size: 0.9rem; }
+            .termsheet-box { padding: 16px; }
+            .qa-question { padding: 14px 16px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Luxury Gold Constellation Background -->
+    <div class="ambient-canvas-wrapper">
+        <canvas id="ambientCanvas"></canvas>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <a href="index.html" class="back-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Academy Catalog
+            </a>
+            <div class="nav-progress-cluster">
+                <span class="module-badge">Module 03 / 10</span>
+                <div class="module-progress-dots">
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Module Header -->
+        <header class="module-header">
+            <span class="module-kicker">Product Catalog • Interest Rate Derivatives</span>
+            <h1>Rate-Linked &amp; <span class="gold-highlight">Curve Structures</span></h1>
+            <p class="subtitle">
+                Principal-protected yield engineering across the swap curve: CMS steepeners, daily range accruals, Bermudan callable notes, snowballs, and Target Redemption Notes (TARNs).
+            </p>
+        </header>
+
+        <!-- Standardized 5-Section Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="tab-pitch">1. Client Pitch &amp; Taxonomy</button>
+            <button class="nav-tab" data-tab="tab-payoffs">2. Payoff Formulas &amp; Simulator</button>
+            <button class="nav-tab" data-tab="tab-decomp">3. Financial Engineering &amp; CMS</button>
+            <button class="nav-tab" data-tab="tab-greeks">4. Desk Greeks &amp; Curve Risk</button>
+            <button class="nav-tab" data-tab="tab-termsheet">5. Term Sheet &amp; Interview Q&amp;A</button>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 1: CLIENT PITCH & TAXONOMY
+             ========================================================================== -->
+        <div class="tab-panel active" id="tab-pitch">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Institutional Rates Structuring Ecosystem</h2>
+                    <span class="module-badge">Principal-Protected Yield</span>
+                </div>
+                <p>
+                    Whereas equity-linked notes rely predominantly on selling downside equity puts for yield, <strong>Rate-Linked Structured Products</strong> are typically <strong>100% principal-protected at maturity</strong> (subject to issuer credit). Instead of risking equity principal, investors trade <strong>coupon uncertainty</strong> and <strong>duration uncertainty</strong> for enhanced yields above vanilla sovereign or corporate bonds.
+                </p>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">
+                            <span>🏛️</span> Target Client Base &amp; Mandates
+                        </div>
+                        <ul>
+                            <li><strong>Insurers &amp; Pension Funds:</strong> Seeking capital-efficient yield pickup on long-dated fixed income allocations while maintaining par principal protection on the balance sheet.</li>
+                            <li><strong>Corporate Treasuries &amp; Private Banks:</strong> Expressing macro views on central bank policy paths (rate cuts, range-bound short rates) in a clean EMTN note without OTC ISDA margining.</li>
+                            <li><strong>Asian &amp; European Institutional Buyers:</strong> Major buyers of Callable Range Accruals, CMS Steepeners, and TARNs during steep-curve or low-volatility regimes.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">
+                            <span>⚖️</span> The Rates Trade-Off
+                        </div>
+                        <ul>
+                            <li><strong>Coupon Risk vs. Principal Risk:</strong> If rates breach the accrual corridor or the yield curve inverts, the investor still receives $100\%$ par at maturity — but annual coupons can drop to <strong>$0.00\%$</strong>.</li>
+                            <li><strong>Extension Risk (Callability):</strong> When the issuer holds a Bermudan call right, the bank calls the note precisely when rates fall (reinvestment risk) and leaves it outstanding to maturity when rates surge (duration extension).</li>
+                            <li><strong>Year 1–2 "Teaser" Coupons:</strong> Desks routinely attach an unconditional fixed coupon in Year 1 to market an attractive headline yield while subsidizing it via sold Bermudan optionality.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>The Rate-Linked Product Catalog</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product Structure</th>
+                                <th>Reference Metric</th>
+                                <th>Coupon Formula / Trigger</th>
+                                <th>Macro View Expressed</th>
+                                <th>Key Investor Risk</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong style="color: var(--gold-light);">CMS Spread Steepener</strong></td>
+                                <td>$\text{CMS}_{10\text{Y}} - \text{CMS}_{2\text{Y}}$ (or $\text{30Y}-\text{2Y}$)</td>
+                                <td>$L \times (\text{CMS}_{10\text{Y}} - \text{CMS}_{2\text{Y}}) + m$, floored at $0\%$</td>
+                                <td>Yield curve steepening (central bank easing / term premium rise)</td>
+                                <td>Curve inversion pins coupon at $0\%$ for years</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--emerald-light);">Daily Range Accrual</strong></td>
+                                <td>Daily fixing of $\text{SOFR}$, $\text{€STR}$, or $10\text{Y CMS}$</td>
+                                <td>$C_{\max} \times \frac{n_{\text{in}}}{N}$, accruing each day $R_d \in [L, U]$</td>
+                                <td>Range-bound rates &amp; low realized volatility</td>
+                                <td>Rate breakout above $U$ or below $L$ halts daily accrual</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: #60a5fa;">Callable Range Accrual</strong></td>
+                                <td>Corridor rate + often a curve spread check</td>
+                                <td>Enhanced $C_{\max}$ paid for days inside range; issuer callable</td>
+                                <td>Range-bound rates; willing to sell callability for extra yield</td>
+                                <td>Called away when rates stabilize; extends if rates breach</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--crimson-light);">Snowball / Snowbear</strong></td>
+                                <td>Path-dependent prior coupon $C_{t-1}$ + spot rate</td>
+                                <td>Snowball: $\max(0,\, C_{t-1} + K_t - R_t)$</td>
+                                <td>High-conviction view that rates will stay below strike $K_t$</td>
+                                <td>Path-dependent "zero trap": one rate spike wipes out future base</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--gold);">TARN (Target Redemption Note)</strong></td>
+                                <td>Inverse floater or range accrual coupon</td>
+                                <td>Pays coupon until $\sum C_j \Delta t_j \ge \text{Target Cap}$, then redeems par</td>
+                                <td>Rates stay low enough to hit target quickly (high IRR)</td>
+                                <td>If rates spike, coupons fall and maturity stretches to max tenor</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert-box warning">
+                    <div class="alert-title">The 2022–2024 Curve Inversion Lesson</div>
+                    Between 2022 and 2024, rapid Fed and ECB rate hikes inverted the $2\text{Y} - 10\text{Y}$ swap curve by $-50\text{ to }-100\text{ bps}$ while short rates surged past $4\% - 5\%$. Investors holding legacy <strong>CMS Steepeners</strong> and <strong>Range Accruals</strong> saw their coupons drop to $0\%$ while issuers declined to call the notes — turning "5% income notes" into <strong>zero-coupon bonds locked in at 5% discount rates</strong>.
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 2: PAYOFF FORMULAS & INTERACTIVE SIMULATOR
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-payoffs">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Payoff Formulations &amp; Accrual Simulator</h2>
+                    <span class="module-badge">Quantitative Mechanics</span>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">1. CMS Spread Steepener</div>
+                        $$C_t = \min\Big(\text{Cap},\; \max\big(\text{Floor},\; L \cdot (\text{CMS}_{10\text{Y}}(t) - \text{CMS}_{2\text{Y}}(t)) + m\big)\Big)$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">Typical leverage $L \in [3\times, 5\times]$; standard floor $= 0.00\%$.</p>
+                    </div>
+
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">2. Daily Range Accrual</div>
+                        $$C_t = C_{\max} \times \frac{1}{N_t}\sum_{d=1}^{N_t} \mathbb{I}_{\{L \le R_d \le U\}}$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">Dual range accruals multiply two indicators: corridor on short rate AND $\text{CMS}_{10\text{Y}} - \text{CMS}_{2\text{Y}} \ge 0$.</p>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">3. Snowball vs. Snowbear</div>
+                        $$\text{Snowball: } C_t = \max\big(0,\; C_{t-1} + K_t - R_t\big)$$
+                        $$\text{Snowbear: } C_t = \max\big(0,\; C_{t-1} + R_t - K_t\big)$$
+                    </div>
+
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">4. TARN Cumulative Trigger</div>
+                        $$\text{If } \sum_{j=1}^{k} C_j \Delta t_j \ge \text{Target} \implies \text{Redeem } 100\% \text{ at } t_k$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">Final coupon is typically <em>capped</em> (exact target) or <em>uncapped</em> (full payment on knock-out).</p>
+                    </div>
+                </div>
+
+                <!-- Interactive Rate Path & Accrual Lab -->
+                <div class="sim-container">
+                    <div class="canvas-card">
+                        <div class="mode-tabs-row">
+                            <button class="mode-tab-btn active" data-mode="range">Range Accrual</button>
+                            <button class="mode-tab-btn" data-mode="steepener">CMS Steepener</button>
+                            <button class="mode-tab-btn" data-mode="snowball">Snowball Note</button>
+                            <button class="mode-tab-btn" data-mode="tarn">TARN Inverse</button>
+                        </div>
+                        <div class="scenario-selector-row">
+                            <button class="scenario-btn active" data-scenario="range-bound">Range-Bound Rates</button>
+                            <button class="scenario-btn" data-scenario="hiking-invert">Hiking &amp; Curve Inversion</button>
+                            <button class="scenario-btn" data-scenario="easing-steepen">Easing &amp; Bull Steepening</button>
+                            <button class="scenario-btn" data-scenario="volatile">Volatile Swings</button>
+                        </div>
+                        <div class="canvas-wrapper">
+                            <canvas id="rateCanvas"></canvas>
+                            <div class="canvas-hud" id="rateHud">
+                                <div class="canvas-hud-line">
+                                    <span class="label">Quarter:</span>
+                                    <span class="val" id="hudQuarter">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudMetricLabel">Ref. Rate:</span>
+                                    <span class="val" id="hudMetricVal">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label">Ann. Coupon:</span>
+                                    <span class="val" id="hudCoupon">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label">Cumul. Paid:</span>
+                                    <span class="val" id="hudCumul">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sim-controls">
+                        <div class="slider-group" id="controlsPanel">
+                            <!-- Range Accrual Controls -->
+                            <div class="slider-item" data-modes="range">
+                                <div class="slider-header">
+                                    <span>Max Coupon $C_{\max}$ (% p.a.)</span>
+                                    <span class="slider-badge" id="valMaxCpn">6.50%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderMaxCpn" min="2.0" max="12.0" step="0.25" value="6.50">
+                            </div>
+                            <div class="slider-item" data-modes="range">
+                                <div class="slider-header">
+                                    <span>Lower Corridor Bound $L$ (%)</span>
+                                    <span class="slider-badge" id="valLowBound">2.25%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderLowBound" min="0.0" max="4.5" step="0.25" value="2.25">
+                            </div>
+                            <div class="slider-item" data-modes="range">
+                                <div class="slider-header">
+                                    <span>Upper Corridor Bound $U$ (%)</span>
+                                    <span class="slider-badge" id="valHighBound">4.50%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderHighBound" min="2.5" max="7.5" step="0.25" value="4.50">
+                            </div>
+
+                            <!-- CMS Steepener Controls -->
+                            <div class="slider-item" data-modes="steepener" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Leverage Factor ($L$)</span>
+                                    <span class="slider-badge" id="valLeverage">4.0x</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderLeverage" min="1.0" max="6.0" step="0.5" value="4.0">
+                            </div>
+                            <div class="slider-item" data-modes="steepener" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Fixed Margin ($m$) (%)</span>
+                                    <span class="slider-badge" id="valMargin">0.50%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderMargin" min="0.0" max="2.5" step="0.25" value="0.50">
+                            </div>
+                            <div class="slider-item" data-modes="steepener" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Annual Coupon Cap (%)</span>
+                                    <span class="slider-badge" id="valCap">8.50%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderCap" min="4.0" max="14.0" step="0.5" value="8.50">
+                            </div>
+
+                            <!-- Snowball Controls -->
+                            <div class="slider-item" data-modes="snowball" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Initial Coupon $C_0$ (% p.a.)</span>
+                                    <span class="slider-badge" id="valSnowC0">5.00%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderSnowC0" min="1.0" max="8.0" step="0.25" value="5.00">
+                            </div>
+                            <div class="slider-item" data-modes="snowball" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Snowball Strike $K$ (%)</span>
+                                    <span class="slider-badge" id="valSnowK">3.75%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderSnowK" min="1.5" max="6.0" step="0.25" value="3.75">
+                            </div>
+
+                            <!-- TARN Controls -->
+                            <div class="slider-item" data-modes="tarn" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Target Redemption Cap (%)</span>
+                                    <span class="slider-badge" id="valTarnTarget">14.0%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderTarnTarget" min="6.0" max="24.0" step="0.5" value="14.0">
+                            </div>
+                            <div class="slider-item" data-modes="tarn" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Inverse Base Rate (%)</span>
+                                    <span class="slider-badge" id="valTarnBase">9.50%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderTarnBase" min="5.0" max="14.0" step="0.25" value="9.50">
+                            </div>
+                            <div class="slider-item" data-modes="tarn" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Inverse Multiplier ($M$)</span>
+                                    <span class="slider-badge" id="valTarnMult">1.5x</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderTarnMult" min="1.0" max="3.0" step="0.25" value="1.5">
+                            </div>
+                        </div>
+
+                        <div class="kpi-panel">
+                            <div class="kpi-title">3-Year Quarterly Lifecycle (12Q)</div>
+                            <div class="kpi-row">
+                                <span class="lbl">Redemption Status:</span>
+                                <span class="val gold" id="kpiStatus">Matured at Q12 (3.0Y)</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl">Avg. Annualized Coupon:</span>
+                                <span class="val emerald" id="kpiAvgCpn">6.50% p.a.</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl">Cumulative Coupon Paid:</span>
+                                <span class="val gold" id="kpiCumul">19.50%</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl">Principal Redemption:</span>
+                                <span class="val emerald">100.0% Par</span>
+                            </div>
+                        </div>
+
+                        <button class="btn-reset" id="btnResetSim">
+                            <span>↺</span> Reset Parameters
+                        </button>
+                    </div>
+                </div>
+
+                <div class="alert-box tip">
+                    <div class="alert-title">Why TARN Duration Fluctuates</div>
+                    Switch to <strong>TARN Inverse</strong> ($C_t = \max(0, \text{Base} - M \cdot R_t)$) and toggle between <em>Easing &amp; Bull Steepening</em> and <em>Hiking &amp; Curve Inversion</em>. When rates fall, coupons swell and the note knocks out early at par; when rates jump, coupons drop to zero and the investor stays locked in until final maturity ($Q_{12}$).
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 3: FINANCIAL ENGINEERING & CMS CONVEXITY
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-decomp">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Financial Engineering &amp; CMS Replication</h2>
+                    <span class="module-badge">Rates Desk Mechanics</span>
+                </div>
+
+                <p>
+                    In rates structuring, a note is decomposed into a <strong>Par Floating Rate Note ($\text{FRN}$)</strong> (or $\text{ZCB}$) plus a <strong>Structured Interest Rate Swap</strong> where the bank swaps standard $\text{SOFR}$/$\text{€STR}$ funding for the exotic coupon stream.
+                </p>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">1. Range Accrual = Strip of Digital Spreads</div>
+                        <div class="formula-block" style="text-align: left; padding: 12px 16px;">
+                            $$\mathbb{I}_{\{L \le R_d \le U\}} = \text{Digital Caplet}(L) - \text{Digital Caplet}(U)$$
+                        </div>
+                        <ul>
+                            <li>A 3-year quarterly range accrual contains roughly <strong>750+ daily digital options</strong> (one per business day $d$).</li>
+                            <li>Because pure digital payoffs have infinite gamma at the strike, desks replicate each digital caplet using a tight <strong>call spread</strong> (e.g., $\pm 10\text{ bps}$ around $L$ and $U$).</li>
+                            <li>The corridor width $U - L$ directly governs cost: tighter corridors mean cheaper digitals, enabling a higher headline $C_{\max}$.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">2. Callable Notes = Sold Bermudan Swaption</div>
+                        <div class="formula-block" style="text-align: left; padding: 12px 16px;">
+                            $$\text{Callable Note} = \text{Non-Callable Note} - \text{Bermudan Swaption}$$
+                        </div>
+                        <ul>
+                            <li>The investor grants the issuer the right to redeem at $100\%$ par on any coupon date after an initial lockout period (e.g., 1Y non-call).</li>
+                            <li><strong>Client sells the Bermudan Swaption</strong> to the bank; the option premium collected boosts the headline coupon by $80 - 200\text{ bps}$ p.a.</li>
+                            <li>Priced via multi-factor short-rate lattices or Libor/SOFR Market Models (LMM) to capture mean reversion and Bermudan exercise boundaries.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>The CMS Convexity Adjustment (Why $\mathbb{E}^{\mathbb{Q}}[\text{CMS}] > F_{\text{swap}}$)</h3>
+                <p>
+                    A standard $10\text{Y}$ interest rate swap pays the swap rate across 20 semi-annual annuity dates, naturally matching the annuity numéraire. A <strong>CMS note</strong>, however, takes that $10\text{Y}$ swap rate fixing and pays it as a <em>single cashflow</em> on a single coupon date $T_p$ — a natural mismatch of payment timing and swap tenor.
+                </p>
+
+                <div class="formula-block">
+                    <div class="formula-label">CMS Forward Expectation &amp; Convexity Approximation</div>
+                    $$\mathbb{E}^{T_p}[\text{CMS}_{10\text{Y}}(T)] \approx F_{\text{swap}} + \underbrace{\frac{1}{2} \, F_{\text{swap}}^2 \, \sigma_{\text{swaption}}^2 \, T \, \left(-\frac{A''(F)}{A'(F)}\right)}_{\text{Positive Convexity Adjustment} \; > \; 0}$$
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">Intuition via Jensen's Inequality</div>
+                        <p>
+                            When swap yields rise, the present value of the swap annuity falls; when yields fall, the annuity value rises disproportionately (bond prices are <strong>convex</strong> in yield). Because a CMS coupon is paid in cash on a single date without this annuity dampening, the hedge portfolio holds extra positive convexity in the CMS rate — driving the risk-neutral expected fixing <strong>above</strong> the vanilla forward swap rate.
+                        </p>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">Static Replication with Swaptions</div>
+                        <p>
+                            Under Carr-Madan static replication (implemented on desks via the <strong>SABR</strong> or <strong>linear swap rate</strong> model), a CMS payment is replicated by a linear swap plus an infinite strip of out-of-the-money payer and receiver swaptions. Consequently, CMS notes carry explicit <strong>swaption smile and far-OTM wing sensitivity</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="alert-box tip">
+                    <div class="alert-title">Net Impact on CMS Spread Steepeners</div>
+                    In a $\text{CMS}_{10\text{Y}} - \text{CMS}_{2\text{Y}}$ note, both legs require positive convexity adjustments, though the longer-duration $10\text{Y}$ annuity exhibits stronger convexity than the $2\text{Y}$ leg:
+                    $$\text{Forward Spread}_{\text{CMS}} = (F_{10\text{Y}} + \text{CA}_{10\text{Y}}) - (F_{2\text{Y}} + \text{CA}_{2\text{Y}})$$
+                    Thus, rising swaption volatility generally widens the forward CMS spread!
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 4: DESK GREEKS & CURVE RISK
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-greeks">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Trading Desk Greeks &amp; Curve Dynamics</h2>
+                    <span class="module-badge">Rates Risk Book</span>
+                </div>
+
+                <p>
+                    Just as with equity notes, keeping <strong>client side vs. desk side</strong> strictly clear is essential. Below is the exact risk profile of a structuring desk that has sold rate-linked notes to clients and hedged the embedded structured swap.
+                </p>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">1. Curve DV01 &amp; Steepener Delta</div>
+                        <ul>
+                            <li><strong>Client on a Steepener:</strong> Long the $10\text{Y} - 2\text{Y}$ spread (gains if $10\text{Y}$ rises relative to $2\text{Y}$).</li>
+                            <li><strong>Desk Hedging Book:</strong> Holds the mirror short spread ($-L \cdot (\text{CMS}_{10\text{Y}} - \text{CMS}_{2\text{Y}})$), hedged via $2\text{Y}$ and $10\text{Y}$ forward-starting swaps.</li>
+                            <li><strong>Pinning at Cap/Floor:</strong> Because coupons are floored at $0\%$ and capped at $C_{\max}$, the note behaves like a leveraged <strong>CMS Spread Call Spread</strong>: delta vanishes when deeply inverted or well above the cap.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">2. Extension Risk &amp; Bermudan Convexity</div>
+                        <ul>
+                            <li><strong>Desk Holds the Bermudan Call:</strong> On a Callable Range Accrual or Callable Steepener, the desk owns the call option ($\partial V_{\text{desk}} / \partial \sigma_{\text{Bermudan}} > 0$).</li>
+                            <li><strong>Client Extension Trap:</strong> When rates spike out of the range or the curve inverts, the desk refuses to exercise its call. The note's expected duration stretches from $1\text{Y}$ to $5 - 10\text{Y}$ precisely as discount rates jump — mirroring negative convexity in MBS.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">3. Volatility &amp; CMS Smile Vega</div>
+                        <ul>
+                            <li><strong>Range Accrual Vega:</strong> The client bets rates remain within $[L, U]$ (<strong>client is short vega</strong>). The desk buys the range digital strip $\implies$ <strong>desk is net long vega</strong> inside the corridor (though gamma changes sign across $L$ and $U$).</li>
+                            <li><strong>CMS Convexity Vega:</strong> Because $\text{CA} \propto \sigma_{\text{swaption}}^2$, any surge in long-dated swaption vol pushes expected $\text{CMS}_{10\text{Y}}$ higher, shifting steepener coupons and requiring dynamic swaption wing hedges.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">4. Curve Correlation Risk ($\rho_{10\text{Y}, 2\text{Y}}$)</div>
+                        <ul>
+                            <li>A capped/floored CMS steepener contains embedded <strong>CMS Spread Options</strong> whose variance is:
+                                $$\sigma_{\text{spread}}^2 = \sigma_{10\text{Y}}^2 + \sigma_{2\text{Y}}^2 - 2\rho_{10\text{Y}, 2\text{Y}}\,\sigma_{10\text{Y}}\sigma_{2\text{Y}}$$
+                            </li>
+                            <li><strong>Spread Option Vega vs. Correlation:</strong> Lower correlation between $2\text{Y}$ and $10\text{Y}$ rates <em>increases</em> spread volatility and raises the value of the $0\%$ floor (and cap). Desks mark implied curve correlation across tenors (e.g., $0.75 - 0.90$) and hedge via swaption books.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="alert-box warning">
+                    <div class="alert-title">The Snowball Ratchet &amp; Negative Convexity Hazard</div>
+                    In a non-callable Snowball ($C_t = \max(0,\, C_{t-1} + K - R_t)$), if rates fall steadily below strike $K$, the coupon grows cumulatively each period without resetting. That produces explosive <strong>negative convexity</strong> for the issuer if rates rally — which is why virtually all Snowballs carry an early issuer Bermudan call or TARN target cap!
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 5: TERM SHEET & INTERVIEW Q&A
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-termsheet">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Institutional CMS Steepener Term Sheet</h2>
+                    <span class="module-badge">Illustrative Specimen</span>
+                </div>
+
+                <p>
+                    Below is an illustrative indicative term sheet (hypothetical terms for educational purposes) for a benchmark 5-Year Callable EUR CMS 10Y–2Y Steepener EMTN:
+                </p>
+
+                <div class="termsheet-box">
+                    <div class="termsheet-header">
+                        <span>EMTN INDICATIVE TERM SHEET — 5Y CALLABLE CMS STEEPENER</span>
+                        <span style="color: var(--gold-light);">STATUS: ILLUSTRATIVE — HYPOTHETICAL TERMS</span>
+                    </div>
+
+                    <div class="termsheet-field">
+                        <span class="key">Issuer:</span>
+                        <span class="val">Tier-1 European Investment Bank S.A. (Senior Unsecured)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">ISIN Code:</span>
+                        <span class="val">XS0000000003 (Illustrative Example)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Nominal / Protection:</span>
+                        <span class="val">EUR 1,000 per Note · 100% Principal Protected at Maturity (Subject to Issuer Credit)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Maturity / Tenor:</span>
+                        <span class="val">5 Years (20 Quarterly Coupon Periods)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Year 1 Fixed Coupon:</span>
+                        <span class="val">6.00% p.a. (Paid Quarterly during Quarters 1–4, unconditional)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Years 2–5 Coupon ($Q_5 - Q_{20}$):</span>
+                        <span class="val">$\max\big(0.00\%,\; \min(8.50\%,\; 4.00 \times (\text{EUR CMS}_{10\text{Y}} - \text{EUR CMS}_{2\text{Y}}) + 0.50\%)\big)$</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">CMS Fixing Convention:</span>
+                        <span class="val">11:00 AM CET (ICESWAP2 Page), 2 TARGET2 Business Days prior to each period start</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Issuer Callability:</span>
+                        <span class="val">Callable at 100% Par by Issuer on any Quarterly Payment Date from Year 1 ($Q_4$) onward</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Day Count / Business Day:</span>
+                        <span class="val">30/360 Unadjusted · Modified Following (TARGET2 Clearing)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Governing Law / Risk:</span>
+                        <span class="val">English Law (Senior Preferred EMTN — Subject to BRRD Bail-In)</span>
+                    </div>
+                </div>
+
+                <h3>Rates Structuring Interview Flashcards</h3>
+                <p>
+                    Click any card below to reveal the institutional structuring desk answer:
+                </p>
+
+                <!-- Q1 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q1: "Decompose a 5-Year Fixed Range Accrual note. What is the client's view on interest rate volatility?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Decomposition:</strong> A 100% principal-protected Zero-Coupon Bond (or Par FRN + swap) plus a strip of <strong>daily digital range options</strong> (each day $d$ replicated as $\text{Digital Caplet}(K=L) - \text{Digital Caplet}(K=U)$, practically hedged via tight call spreads). If callable, subtract a <strong>Bermudan Swaption</strong> sold by the client to the bank.</li>
+                            <li><strong>Volatility View:</strong> The client bets rates stay confined inside $[L, U]$ — meaning the client is <strong>short rate volatility (short vega)</strong> and monetizes calm rate regimes for an enhanced coupon above vanilla bonds.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q2: "What is the CMS convexity adjustment, and why is expected CMS higher than the forward swap rate?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Timing / Annuity Mismatch:</strong> A standard swap pays its swap rate across multiple future periods weighted by the swap annuity $A(S)$, whereas a CMS note pays the $N$-year swap rate as a single cash payment on one date.</li>
+                            <li><strong>Convexity Mechanism:</strong> Because bond/annuity values are convex in yields, changing the valuation measure from the annuity numéraire to a single-date zero-coupon bond numéraire introduces a positive drift proportional to $\sigma_{\text{swaption}}^2 \cdot T$. By Jensen's inequality, $\mathbb{E}^{T_p}[\text{CMS}] > F_{\text{swap}}$.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q3: "Explain 'extension risk' in a Callable CMS Steepener or TARN when central banks hike rates aggressively."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Callable Steepener:</strong> Aggressive rate hikes flatten or invert the $2\text{Y} - 10\text{Y}$ curve, pinning the steepener coupon at its $0\%$ floor. Because the bank now enjoys zero-coupon funding while market rates sit at $5\%$, the bank <em>never</em> exercises its Bermudan call. The client's expected 1–2 year investment suddenly extends to full maturity (5–10 years) at $0\%$ interest.</li>
+                            <li><strong>TARN:</strong> In an inverse-floater TARN, surging rates shrink coupons toward $0\%$, delaying the cumulative target cap and extending the note's weighted average life to final maturity.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q4: "In a CMS 10Y–2Y spread option, how does a drop in correlation between the 2Y and 10Y swap rates affect the option price?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        The spread variance is $\sigma_{\text{spread}}^2 = \sigma_{10\text{Y}}^2 + \sigma_{2\text{Y}}^2 - 2\rho\,\sigma_{10\text{Y}}\sigma_{2\text{Y}}$.
+                        <ul>
+                            <li>When correlation $\rho$ <strong>drops</strong>, the $-2\rho\sigma_{10}\sigma_2$ subtraction shrinks, so <strong>spread volatility $\sigma_{\text{spread}}$ rises</strong>.</li>
+                            <li>Higher spread volatility increases the value of both the embedded $0\%$ floor (put on the spread) and the cap (call on the spread), making a plain capped/floored spread option more sensitive to curve decorrelation.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q5: "Why are Snowball notes almost always structured as Issuer-Callable?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>A Snowball coupon formula $C_t = \max(0,\, C_{t-1} + K_t - R_t)$ accumulates past outperformance: if rates fall $100\text{ bps}$ below strike $K$, the coupon steps up by $+100\text{ bps}$ <em>every single period</em> and never resets back down while $R_t \le K$.</li>
+                            <li>Without an issuer Bermudan call (or TARN cap), a prolonged rate-cutting cycle causes coupons to compound geometrically, exposing the issuer to unbounded negative convexity and runaway liability costs. Calling at par caps the issuer's tail loss and provides the option premium used to offer a high initial $C_0$.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q6 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q6: "How does a rates desk practically hedge the discontinuous payoff of a daily digital range accrual?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>A knife-edge digital $\mathbb{I}_{\{R_d \ge L\}}$ has infinite gamma at $R_d = L$ as fixing approaches.</li>
+                            <li>Desks conservatively over-hedge by replacing each digital with a <strong>tight vanilla call/put spread</strong> (e.g., $\frac{1}{\Delta K}[\text{Caplet}(L - \Delta K) - \text{Caplet}(L)]$ with $\Delta K = 5 - 10\text{ bps}$), which pays $1$ above $L$, slopes linearly to $0$ over $L - \Delta K$, and keeps delta/gamma finite and hedgeable using liquid cap/floor and swaption markets.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Navigation Footer -->
+        <div class="module-nav-footer">
+            <a href="02_Equity_Linked.html" class="module-nav-btn">
+                ← Module 02: Equity-Linked
+            </a>
+            <div style="font-family: var(--font-display); font-size: 0.8rem; color: var(--gold-light); letter-spacing: 0.08em; text-transform: uppercase;">
+                Next: Module 04 — FX-Linked &amp; Hybrid Structures
+            </div>
+            <a href="04_FX_Linked.html" class="module-nav-btn">
+                Module 04 →
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Structured Products Academy · Module 03: Rate-Linked &amp; Curve Structures · Built for S&amp;T &amp; Financial Engineering
+        </footer>
+
+    </div>
+
+    <!-- ==========================================================================
+         SCRIPTS: AMBIENT CANVAS, TAB CONTROLLER, RATE SIMULATOR ENGINE, KATEX
+         ========================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        /* ===== 1. Ambient Luxury Gold Constellation Background ===== */
+        (function() {
+            const canvas = document.getElementById('ambientCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            let particles = [];
+            const count = 35;
+
+            function resize() {
+                const dpr = window.devicePixelRatio || 1;
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                ctx.scale(dpr, dpr);
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3,
+                        radius: Math.random() * 1.5 + 1.0,
+                        isGold: Math.random() > 0.35
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, w, h);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > w) p.vx *= -1;
+                    if (p.y < 0 || p.y > h) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.isGold ? 'rgba(212, 175, 55, 0.45)' : 'rgba(16, 185, 129, 0.40)';
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            const alpha = (1 - dist / 150) * 0.14;
+                            ctx.strokeStyle = p.isGold ? `rgba(212, 175, 55, ${alpha})` : `rgba(16, 185, 129, ${alpha})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                initParticles();
+            });
+
+            resize();
+            initParticles();
+            animate();
+        })();
+
+        /* ===== 2. Tab Navigation Controller ===== */
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+                this.classList.add('active');
+                const targetId = this.getAttribute('data-tab');
+                const targetPanel = document.getElementById(targetId);
+                if (targetPanel) {
+                    targetPanel.classList.add('active');
+                    if (targetId === 'tab-payoffs' && window.drawRateCanvas) {
+                        setTimeout(window.drawRateCanvas, 50);
+                    }
+                    if (window.renderMathInElement) {
+                        renderMathInElement(targetPanel, {
+                            delimiters: [
+                                { left: '$$', right: '$$', display: true },
+                                { left: '$', right: '$', display: false }
+                            ],
+                            throwOnError: false
+                        });
+                    }
+                }
+            });
+        });
+
+        /* ===== 3. Q&A Accordion Toggle ===== */
+        function toggleQA(card) {
+            card.classList.toggle('open');
+        }
+
+        /* ===== 4. Interactive Rate Path & Accrual Simulator ===== */
+        (function() {
+            const canvas = document.getElementById('rateCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const hud = document.getElementById('rateHud');
+            const hudQuarter = document.getElementById('hudQuarter');
+            const hudMetricLabel = document.getElementById('hudMetricLabel');
+            const hudMetricVal = document.getElementById('hudMetricVal');
+            const hudCoupon = document.getElementById('hudCoupon');
+            const hudCumul = document.getElementById('hudCumul');
+
+            // Sliders
+            const sliderMaxCpn = document.getElementById('sliderMaxCpn');
+            const sliderLowBound = document.getElementById('sliderLowBound');
+            const sliderHighBound = document.getElementById('sliderHighBound');
+            const sliderLeverage = document.getElementById('sliderLeverage');
+            const sliderMargin = document.getElementById('sliderMargin');
+            const sliderCap = document.getElementById('sliderCap');
+            const sliderSnowC0 = document.getElementById('sliderSnowC0');
+            const sliderSnowK = document.getElementById('sliderSnowK');
+            const sliderTarnTarget = document.getElementById('sliderTarnTarget');
+            const sliderTarnBase = document.getElementById('sliderTarnBase');
+            const sliderTarnMult = document.getElementById('sliderTarnMult');
+
+            // Value badges
+            const valMaxCpn = document.getElementById('valMaxCpn');
+            const valLowBound = document.getElementById('valLowBound');
+            const valHighBound = document.getElementById('valHighBound');
+            const valLeverage = document.getElementById('valLeverage');
+            const valMargin = document.getElementById('valMargin');
+            const valCap = document.getElementById('valCap');
+            const valSnowC0 = document.getElementById('valSnowC0');
+            const valSnowK = document.getElementById('valSnowK');
+            const valTarnTarget = document.getElementById('valTarnTarget');
+            const valTarnBase = document.getElementById('valTarnBase');
+            const valTarnMult = document.getElementById('valTarnMult');
+
+            // KPIs
+            const kpiStatus = document.getElementById('kpiStatus');
+            const kpiAvgCpn = document.getElementById('kpiAvgCpn');
+            const kpiCumul = document.getElementById('kpiCumul');
+            const btnReset = document.getElementById('btnResetSim');
+
+            let currentMode = 'range'; // 'range', 'steepener', 'snowball', 'tarn'
+            let currentScenario = 'range-bound';
+            let mousePos = null;
+
+            // 12 Quarterly paths (Q1 to Q12): short rate R (%) and 10Y-2Y curve spread S (%)
+            const scenarios = {
+                'range-bound': {
+                    rate:   [3.40, 3.55, 3.30, 3.45, 3.60, 3.50, 3.35, 3.40, 3.55, 3.65, 3.45, 3.35],
+                    spread: [0.95, 1.05, 1.15, 1.10, 1.00, 1.15, 1.25, 1.20, 1.10, 1.05, 1.15, 1.25]
+                },
+                'hiking-invert': {
+                    rate:   [3.50, 4.10, 4.75, 5.20, 5.45, 5.50, 5.40, 5.25, 5.10, 4.95, 4.80, 4.65],
+                    spread: [0.60, 0.20, -0.25, -0.60, -0.80, -0.75, -0.55, -0.40, -0.25, -0.10, 0.05, 0.20]
+                },
+                'easing-steepen': {
+                    rate:   [4.25, 3.90, 3.45, 3.00, 2.65, 2.40, 2.25, 2.15, 2.10, 2.15, 2.20, 2.25],
+                    spread: [0.15, 0.45, 0.85, 1.25, 1.55, 1.75, 1.90, 1.95, 2.00, 1.90, 1.85, 1.80]
+                },
+                'volatile': {
+                    rate:   [3.20, 4.40, 5.10, 4.30, 2.90, 2.10, 2.80, 4.20, 4.95, 3.80, 2.75, 3.10],
+                    spread: [0.80, 0.10, -0.45, 0.30, 1.35, 1.85, 1.40, 0.25, -0.35, 0.75, 1.50, 1.20]
+                }
+            };
+
+            function numOr(val, fallback) {
+                const n = parseFloat(val);
+                return Number.isFinite(n) ? n : fallback;
+            }
+
+            function getParams() {
+                let low = numOr(sliderLowBound.value, 2.25);
+                let high = numOr(sliderHighBound.value, 4.50);
+                if (low > high) {
+                    high = low;
+                    sliderHighBound.value = high;
+                }
+                return {
+                    maxCpn: numOr(sliderMaxCpn.value, 6.50),
+                    low,
+                    high,
+                    lev: numOr(sliderLeverage.value, 4.0),
+                    margin: numOr(sliderMargin.value, 0.50),
+                    cap: numOr(sliderCap.value, 8.50),
+                    snowC0: numOr(sliderSnowC0.value, 5.00),
+                    snowK: numOr(sliderSnowK.value, 3.75),
+                    tarnTarget: numOr(sliderTarnTarget.value, 14.0),
+                    tarnBase: numOr(sliderTarnBase.value, 9.50),
+                    tarnMult: numOr(sliderTarnMult.value, 1.5)
+                };
+            }
+
+            function simulate(p) {
+                const sc = scenarios[currentScenario];
+                const quarters = 12;
+                const couponsAnn = [];
+                const cumulArr = [];
+                const metrics = currentMode === 'steepener' ? sc.spread : sc.rate;
+
+                let cumul = 0;
+                let prevSnow = p.snowC0;
+                let redeemedQ = -1;
+
+                for (let i = 0; i < quarters; i++) {
+                    if (redeemedQ !== -1) {
+                        couponsAnn.push(0);
+                        cumulArr.push(cumul);
+                        continue;
+                    }
+
+                    const val = metrics[i];
+                    let annCpn = 0;
+
+                    if (currentMode === 'range') {
+                        // Smooth accrual approximation around boundary (realistic step inside corridor)
+                        const inRange = (val >= p.low && val <= p.high);
+                        annCpn = inRange ? p.maxCpn : 0;
+                    } else if (currentMode === 'steepener') {
+                        annCpn = Math.min(p.cap, Math.max(0, p.lev * val + p.margin));
+                    } else if (currentMode === 'snowball') {
+                        const base = (i === 0) ? p.snowC0 : prevSnow;
+                        annCpn = Math.max(0, base + p.snowK - val);
+                        annCpn = Math.min(18.0, annCpn);
+                        prevSnow = annCpn;
+                    } else if (currentMode === 'tarn') {
+                        annCpn = Math.max(0, p.tarnBase - p.tarnMult * val);
+                    }
+
+                    let qPaid = annCpn * 0.25; // Quarterly accrual (0.25Y)
+                    if (currentMode === 'tarn' && (cumul + qPaid >= p.tarnTarget)) {
+                        qPaid = Math.max(0, p.tarnTarget - cumul); // Exact target cap
+                        annCpn = qPaid / 0.25;
+                        cumul += qPaid;
+                        couponsAnn.push(annCpn);
+                        cumulArr.push(cumul);
+                        redeemedQ = i + 1;
+                        continue;
+                    }
+
+                    cumul += qPaid;
+                    couponsAnn.push(annCpn);
+                    cumulArr.push(cumul);
+                }
+
+                const activePeriods = redeemedQ !== -1 ? redeemedQ : quarters;
+                const avgAnn = cumul / (activePeriods * 0.25);
+
+                return { metrics, couponsAnn, cumulArr, redeemedQ, activePeriods, cumul, avgAnn };
+            }
+
+            function draw() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const w = rect.width;
+                const h = rect.height;
+
+                if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+                    canvas.width = w * dpr;
+                    canvas.height = h * dpr;
+                    ctx.scale(dpr, dpr);
+                }
+
+                ctx.clearRect(0, 0, w, h);
+
+                const p = getParams();
+
+                // Sync badges
+                valMaxCpn.textContent = p.maxCpn.toFixed(2) + '%';
+                valLowBound.textContent = p.low.toFixed(2) + '%';
+                valHighBound.textContent = p.high.toFixed(2) + '%';
+                valLeverage.textContent = p.lev.toFixed(1) + 'x';
+                valMargin.textContent = p.margin.toFixed(2) + '%';
+                valCap.textContent = p.cap.toFixed(2) + '%';
+                valSnowC0.textContent = p.snowC0.toFixed(2) + '%';
+                valSnowK.textContent = p.snowK.toFixed(2) + '%';
+                valTarnTarget.textContent = p.tarnTarget.toFixed(1) + '%';
+                valTarnBase.textContent = p.tarnBase.toFixed(2) + '%';
+                valTarnMult.textContent = p.tarnMult.toFixed(2) + 'x';
+
+                const res = simulate(p);
+
+                // Split canvas vertically: Top 55% = Reference Rate / Spread, Bottom 45% = Quarterly Annualized Coupon Bars
+                const pad = { left: 52, right: 26, top: 26, bottom: 32 };
+                const plotW = w - pad.left - pad.right;
+                const topH = (h - pad.top - pad.bottom) * 0.52;
+                const gapH = 26;
+                const botTop = pad.top + topH + gapH;
+                const botH = (h - pad.top - pad.bottom) - topH - gapH;
+
+                const quarters = 12;
+                function toX(idx) {
+                    return pad.left + ((idx + 0.5) / quarters) * plotW;
+                }
+
+                // Y scale for Top Panel
+                const minR = currentMode === 'steepener' ? -1.2 : 1.0;
+                const maxR = currentMode === 'steepener' ? 2.5 : 6.5;
+                function toTopY(val) {
+                    return pad.top + topH - ((val - minR) / (maxR - minR)) * topH;
+                }
+
+                // Y scale for Bottom Panel (Annualized Coupon 0 to 16%)
+                const maxC = currentMode === 'snowball' ? 18 : 14;
+                function toBotY(cpn) {
+                    return botTop + botH - (Math.min(maxC, cpn) / maxC) * botH;
+                }
+
+                // Draw Top Panel Grid
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.lineWidth = 1;
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'right';
+
+                const rSteps = currentMode === 'steepener' ? [-1, 0, 1, 2] : [1.5, 3.0, 4.5, 6.0];
+                rSteps.forEach(rv => {
+                    const y = toTopY(rv);
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, y);
+                    ctx.lineTo(pad.left + plotW, y);
+                    ctx.stroke();
+                    ctx.fillText(rv.toFixed(1) + '%', pad.left - 8, y + 3);
+                });
+
+                // Mode-specific reference zones on Top Panel
+                if (currentMode === 'range') {
+                    const yU = toTopY(p.high);
+                    const yL = toTopY(p.low);
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.11)';
+                    ctx.fillRect(pad.left, yU, plotW, yL - yU);
+
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, yU); ctx.lineTo(pad.left + plotW, yU);
+                    ctx.moveTo(pad.left, yL); ctx.lineTo(pad.left + plotW, yL);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`Corridor [${p.low.toFixed(2)}% – ${p.high.toFixed(2)}%]`, pad.left + 6, Math.max(pad.top + 12, yU - 5));
+                } else if (currentMode === 'steepener') {
+                    const y0 = toTopY(0);
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = '#e11d48';
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, y0); ctx.lineTo(pad.left + plotW, y0);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('0.0% Inversion Threshold (CMS10Y - CMS2Y)', pad.left + 6, y0 - 5);
+                } else if (currentMode === 'snowball') {
+                    const yK = toTopY(p.snowK);
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = '#d4af37';
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, yK); ctx.lineTo(pad.left + plotW, yK);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#f3e5ab';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`Snowball Strike K = ${p.snowK.toFixed(2)}%`, pad.left + 6, yK - 5);
+                }
+
+                // Draw Top Panel Reference Rate Line
+                ctx.beginPath();
+                ctx.strokeStyle = '#f3e5ab';
+                ctx.lineWidth = 2.2;
+                for (let i = 0; i < res.activePeriods; i++) {
+                    const x = toX(i);
+                    const y = toTopY(res.metrics[i]);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                for (let i = 0; i < res.activePeriods; i++) {
+                    const x = toX(i);
+                    const y = toTopY(res.metrics[i]);
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = res.couponsAnn[i] > 0 ? '#10b981' : '#e11d48';
+                    ctx.fill();
+                    ctx.strokeStyle = '#040907';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                }
+
+                // Bottom Panel Header & Baseline
+                ctx.fillStyle = '#d4af37';
+                ctx.font = '10px "Cinzel", serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('ANNUALIZED QUARTERLY COUPON PAID (% P.A.)', pad.left, botTop - 8);
+
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.16)';
+                ctx.beginPath();
+                ctx.moveTo(pad.left, botTop + botH);
+                ctx.lineTo(pad.left + plotW, botTop + botH);
+                ctx.stroke();
+
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'right';
+                [0, Math.round(maxC / 2), maxC].forEach(cv => {
+                    const y = toBotY(cv);
+                    ctx.fillText(cv + '%', pad.left - 8, y + 3);
+                });
+
+                // Draw Bottom Panel Bars + X Labels
+                const barW = Math.max(10, (plotW / quarters) * 0.56);
+                for (let i = 0; i < quarters; i++) {
+                    const x = toX(i);
+                    ctx.fillStyle = '#647d71';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Q' + (i + 1), x, botTop + botH + 16);
+
+                    if (i < res.activePeriods) {
+                        const cpn = res.couponsAnn[i];
+                        const yTop = toBotY(cpn);
+                        const bH = (botTop + botH) - yTop;
+
+                        if (bH > 0.5) {
+                            ctx.fillStyle = (res.redeemedQ === i + 1) ? 'rgba(212, 175, 55, 0.75)' : 'rgba(16, 185, 129, 0.45)';
+                            ctx.fillRect(x - barW / 2, yTop, barW, bH);
+                            ctx.strokeStyle = (res.redeemedQ === i + 1) ? '#f3e5ab' : '#34d399';
+                            ctx.lineWidth = 1.2;
+                            ctx.strokeRect(x - barW / 2, yTop, barW, bH);
+                        } else {
+                            ctx.fillStyle = '#e11d48';
+                            ctx.fillRect(x - barW / 2, botTop + botH - 2, barW, 2);
+                        }
+                    }
+                }
+
+                // Hover Crosshair & HUD
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const rawIdx = Math.floor(((mousePos.x - pad.left) / plotW) * quarters);
+                    const idx = Math.max(0, Math.min(res.activePeriods - 1, rawIdx));
+                    const hx = toX(idx);
+
+                    ctx.beginPath();
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.moveTo(hx, pad.top);
+                    ctx.lineTo(hx, botTop + botH);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    if (hud) {
+                        hud.style.display = 'block';
+                        hudQuarter.textContent = `Q${idx + 1} (${((idx + 1) * 0.25).toFixed(2)}Y)`;
+                        hudMetricLabel.textContent = currentMode === 'steepener' ? '10Y-2Y Spread:' : 'Ref. Rate:';
+                        hudMetricVal.textContent = res.metrics[idx].toFixed(2) + '%';
+                        hudCoupon.textContent = res.couponsAnn[idx].toFixed(2) + '% p.a.';
+                        hudCoupon.style.color = res.couponsAnn[idx] > 0 ? '#34d399' : '#fb7185';
+                        hudCumul.textContent = res.cumulArr[idx].toFixed(2) + '%';
+                    }
+                } else if (hud) {
+                    hud.style.display = 'none';
+                }
+
+                // Update KPI Panel
+                if (res.redeemedQ !== -1) {
+                    kpiStatus.textContent = `TARN Hit Target at Q${res.redeemedQ} (${(res.redeemedQ * 0.25).toFixed(2)}Y)`;
+                    kpiStatus.className = 'val gold';
+                } else {
+                    kpiStatus.textContent = 'Matured at Q12 (3.00Y)';
+                    kpiStatus.className = 'val emerald';
+                }
+                kpiAvgCpn.textContent = res.avgAnn.toFixed(2) + '% p.a.';
+                kpiAvgCpn.className = res.avgAnn > 0 ? 'val emerald' : 'val crimson';
+                kpiCumul.textContent = res.cumul.toFixed(2) + '%';
+            }
+
+            window.drawRateCanvas = draw;
+
+            // Mode switching
+            document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.mode-tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMode = this.getAttribute('data-mode');
+
+                    document.querySelectorAll('#controlsPanel .slider-item').forEach(item => {
+                        const modes = item.getAttribute('data-modes').split(' ');
+                        item.style.display = modes.includes(currentMode) ? 'flex' : 'none';
+                    });
+                    draw();
+                });
+            });
+
+            // Scenario switching
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentScenario = this.getAttribute('data-scenario');
+                    draw();
+                });
+            });
+
+            // Sliders
+            [
+                sliderMaxCpn, sliderLowBound, sliderHighBound,
+                sliderLeverage, sliderMargin, sliderCap,
+                sliderSnowC0, sliderSnowK,
+                sliderTarnTarget, sliderTarnBase, sliderTarnMult
+            ].forEach(s => {
+                if (s) s.addEventListener('input', draw);
+            });
+
+            btnReset.addEventListener('click', function() {
+                sliderMaxCpn.value = 6.50;
+                sliderLowBound.value = 2.25;
+                sliderHighBound.value = 4.50;
+                sliderLeverage.value = 4.0;
+                sliderMargin.value = 0.50;
+                sliderCap.value = 8.50;
+                sliderSnowC0.value = 5.00;
+                sliderSnowK.value = 3.75;
+                sliderTarnTarget.value = 14.0;
+                sliderTarnBase.value = 9.50;
+                sliderTarnMult.value = 1.5;
+                draw();
+            });
+
+            canvas.addEventListener('mousemove', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+                draw();
+            });
+
+            canvas.addEventListener('mouseleave', function() {
+                mousePos = null;
+                draw();
+            });
+
+            window.addEventListener('resize', draw);
+            draw();
+        })();
+
+        /* ===== 5. Initial KaTeX Rendering ===== */
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>

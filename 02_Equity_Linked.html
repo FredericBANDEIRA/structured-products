@@ -525,6 +525,34 @@
             display: block;
         }
 
+        .canvas-hud {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(7, 18, 14, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 8px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        .canvas-hud-line {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .canvas-hud-line:last-child { margin-bottom: 0; }
+        .canvas-hud-line span.label { color: var(--text-muted); }
+        .canvas-hud-line span.val { color: var(--gold); font-weight: 600; }
+
         .scenario-selector-row {
             display: flex;
             gap: 8px;
@@ -759,11 +787,11 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-family: var(--font-display);
+            gap: 12px;
+            font-family: var(--font-body);
             font-size: 0.95rem;
-            font-weight: 700;
+            font-weight: 600;
             color: var(--text-primary);
-            letter-spacing: 0.02em;
             user-select: none;
         }
 
@@ -846,6 +874,22 @@
             color: var(--gold);
             text-decoration: none;
         }
+
+        /* ===== Mobile Responsive (<= 700px) ===== */
+        @media (max-width: 700px) {
+            .main-container { padding: 0 16px 60px; }
+            .top-nav { flex-wrap: wrap; gap: 10px; padding: 16px 0; }
+            .module-header h1 { font-size: 2rem; }
+            .module-header .subtitle { font-size: 0.92rem; }
+            .card { padding: 20px 16px; }
+            .nav-tabs { gap: 2px; margin-bottom: 24px; }
+            .nav-tab { padding: 10px 12px; font-size: 0.7rem; }
+            .canvas-wrapper { height: 310px; }
+            .sim-controls { padding: 16px; }
+            .formula-block { padding: 14px 12px; font-size: 0.9rem; }
+            .termsheet-box { padding: 16px; }
+            .qa-question { padding: 14px 16px; font-size: 0.9rem; }
+        }
     </style>
 </head>
 <body>
@@ -911,7 +955,7 @@
                     <span class="module-badge">Equity-Linked Ecosystem</span>
                 </div>
                 <p>
-                    Equity-linked structured products account for over <strong>70% of global retail and private banking structured issuance</strong>. They bridge the gap between traditional fixed income (which offers limited yield in low-rate regimes) and outright equity investing (which carries full unbuffered downside exposure).
+                    Equity-linked structured products represent the <strong>largest share of global retail and private banking structured issuance</strong>. They bridge the gap between traditional fixed income (which offers limited yield in low-rate regimes) and outright equity investing (which carries full unbuffered downside exposure).
                 </p>
 
                 <div class="two-col-grid">
@@ -981,11 +1025,11 @@
                                 <td>Pays bonus amount at maturity if barrier is never breached; uncapped upside participation above bonus level.</td>
                                 <td><span style="color: var(--text-muted);">NO</span> (Maturity only)</td>
                                 <td>No periodic coupons (Capital return)</td>
-                                <td>Moderately bullish clients seeking equity upside with a guaranteed floor.</td>
+                                <td>Moderately bullish clients seeking equity upside with a conditional floor (protected if barrier intact).</td>
                             </tr>
                             <tr>
                                 <td><strong style="color: var(--crimson-light);">Discount Certificate</strong></td>
-                                <td>Purchased at a discount to current spot price; capped upside at par. Replicates a covered call.</td>
+                                <td>Purchased at a discount to current spot price; capped upside at the specified cap level. Replicates a covered call.</td>
                                 <td><span style="color: var(--text-muted);">NO</span></td>
                                 <td>Embedded in discount price</td>
                                 <td>Self-directed retail traders seeking instant margin of safety on blue-chips.</td>
@@ -1041,6 +1085,20 @@
                         </div>
                         <div class="canvas-wrapper">
                             <canvas id="autocallCanvas"></canvas>
+                            <div class="canvas-hud" id="autocallHud">
+                                <div class="canvas-hud-line">
+                                    <span class="label">Date:</span>
+                                    <span class="val" id="hudDate">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label">Spot / Call:</span>
+                                    <span class="val" id="hudSpotCall">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label">Status:</span>
+                                    <span class="val" id="hudStatus">—</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1107,7 +1165,7 @@
 
                 <div class="alert-box tip">
                     <div class="alert-title">Memory Feature Value</div>
-                    In Scenario B, spot dips below the coupon barrier on Semester 2 and Semester 3. Under a classic note without memory, those coupons are lost forever. With the <strong>Memory Feature</strong>, when spot recovers above $75\%$ on Semester 4, the investor instantly receives <strong>3 accumulated coupons simultaneously</strong> ($3 \times 4.5\% = 13.5\%$).
+                    In Scenario B, spot dips below the coupon barrier on Semester 2 and Semester 3. Under a classic note without memory, those coupons are lost forever. With the <strong>Memory Feature</strong>, when spot recovers above $75\%$ on Semester 4, the investor receives <strong>3 accumulated coupons simultaneously</strong> ($3 \times 4.5\% = 13.5\%$), plus subsequent coupons through maturity.
                 </div>
             </div>
         </div>
@@ -1154,7 +1212,7 @@
 
                 <h3>The "Worst-Of" Correlation Trade</h3>
                 <p>
-                    Why do over $80\%$ of modern autocalls feature a basket of 3 or 4 stocks (e.g. LVMH, ASML, TotalEnergies, BNP Paribas) instead of a single stock?
+                    Why do most high-coupon autocalls feature a basket of 3 or 4 stocks (e.g. LVMH, ASML, TotalEnergies, BNP Paribas) instead of a single stock?
                 </p>
 
                 <div class="formula-block">
@@ -1180,7 +1238,7 @@
                         </p>
                         $$\frac{\partial \text{Worst-Of Put}}{\partial \rho_{i,j}} < 0$$
                         <p style="margin-top: 8px;">
-                            If correlation is low or negative, the probability that <em>at least one</em> stock drops below the $65\%$ barrier surges toward $100\%$, drastically increasing the put premium collected.
+                            Because the client <em>sold</em> this put, the client is structurally <strong>long correlation</strong> (hurt by low correlation / dispersion). Conversely, the trading desk (which <em>bought</em> the put) is structurally <strong>short correlation</strong> ($\partial V_{\text{desk}} / \partial \rho < 0$) and hedges via reverse dispersion trades (long index vol vs. short single-stock vol).
                         </p>
                     </div>
                 </div>
@@ -1203,25 +1261,25 @@
                 </div>
 
                 <p>
-                    When an investment bank issues $\$500\text{M}$ of autocallables, the exotics trading desk holds the opposing position: the desk is <strong>long volatility, long correlation, and short downside puts</strong>. Managing this book requires navigating violent nonlinear Greeks.
+                    When an investment bank issues $\$500\text{M}$ of autocallables, the exotics trading desk holds the opposing position: the desk is <strong>long downside puts, typically net long vega, and short correlation</strong> (on worst-of baskets). Managing this book requires navigating violent nonlinear Greeks.
                 </p>
 
                 <div class="two-col-grid">
                     <div class="feature-box">
                         <div class="feature-box-title">Delta ($\Delta$) Dynamics &amp; Pin Risk</div>
                         <ul>
-                            <li><strong>Far Above Call Barrier:</strong> The note is almost certain to call. Effective duration drops to zero, and the delta hedge approaches zero.</li>
-                            <li><strong>Near Downside Barrier at Maturity:</strong> The payoff is discontinuous. If spot is $65.1\%$ with 2 days to maturity, delta explodes toward infinity ($\lim_{T-t \to 0} \Delta \to \infty$).</li>
-                            <li><strong>Pin Risk:</strong> If spot crosses the barrier back and forth, the trader must aggressively buy high and sell low, suffering brutal whipsaw slippage.</li>
+                            <li><strong>Far Above Call Barrier:</strong> The note is almost certain to call. Effective duration drops toward zero, and equity delta collapses toward zero.</li>
+                            <li><strong>Near Downside Barrier at Maturity:</strong> The payoff is discontinuous. Because note redemption steps abruptly from $100\%$ to $B$ across the barrier, delta spikes far above $1$ ($\lim_{T-t \to 0} \Delta \to +\infty$ right at $S \approx B$).</li>
+                            <li><strong>Pin Risk:</strong> If spot oscillates around the barrier near expiry, the desk must constantly adjust large delta hedges, suffering severe whipsaw slippage.</li>
                         </ul>
                     </div>
 
                     <div class="feature-box">
-                        <div class="feature-box-title">Gamma ($\Gamma$) Sign Inversion</div>
+                        <div class="feature-box-title">Nonlinear Gamma ($\Gamma$) Flips</div>
                         <ul>
-                            <li>Autocallable books undergo violent <strong>gamma flips</strong>.</li>
-                            <li>When spot is comfortably between the coupon barrier and autocall barrier, gamma is positive or neutral.</li>
-                            <li>As spot declines toward the knock-in barrier ($65\%$), gamma becomes <strong>deeply negative</strong>. The desk must sell shares into a crashing market to stay delta-neutral, amplifying market selloffs.</li>
+                            <li>Autocallable books undergo sharp <strong>gamma sign reversals</strong> across barriers.</li>
+                            <li>The desk is <strong>long the down-and-in put</strong> (positive convexity far down once knocked in) and <strong>short the call/coupon digitals</strong> (negative gamma near upper observation triggers).</li>
+                            <li>Right around the knock-in barrier ($65\%$) near maturity, gamma changes sign abruptly across the discontinuity, forcing traders to smooth the barrier with vanilla put spreads.</li>
                         </ul>
                     </div>
                 </div>
@@ -1230,17 +1288,17 @@
                     <div class="feature-box">
                         <div class="feature-box-title">Vega ($\nu$) &amp; Volatility Skew</div>
                         <ul>
-                            <li><strong>Investor is Short Vega:</strong> As market volatility spikes, the probability of hitting both the downside barrier and missing autocall triggers rises. The note value declines.</li>
-                            <li><strong>Desk is Long Vega:</strong> The desk benefits from high implied vol at inception because it sells expensive options.</li>
-                            <li><strong>Vanna-Volga Exposure:</strong> Downside OTM put options trade at a steep volatility skew premium. If skew steepens, barrier breach probability spikes.</li>
+                            <li><strong>Investor is Short Vega:</strong> As market volatility spikes, the probability of hitting the downside knock-in barrier rises and the embedded DI-put increases in value, depressing the note's mark-to-market.</li>
+                            <li><strong>Desk is Long Vega:</strong> The desk is structurally long vega because it <em>buys</em> the client's embedded down-and-in put, often recycling that excess long volatility into the OTC market and suppressing long-dated implied vol.</li>
+                            <li><strong>Vanna-Volga Exposure:</strong> Downside OTM puts trade at a steep skew premium. If skew steepens, barrier breach risk and vanna re-hedges accelerate.</li>
                         </ul>
                     </div>
 
                     <div class="feature-box">
                         <div class="feature-box-title">Dividend &amp; Repo Risk</div>
                         <ul>
-                            <li><strong>Dividend Funding:</strong> The desk finances high coupons by forfeiting stock dividends. If companies cut dividends (e.g. during COVID-19 in 2020), future cashflows collapse.</li>
-                            <li>The structured desk loses millions if implied dividends drop: $\frac{\partial V}{\partial q} < 0$.</li>
+                            <li><strong>Dividend Funding:</strong> The desk funds high coupons using projected forward dividends (which lower the equity forward and increase put value). If companies cut dividends, future cashflows fall short.</li>
+                            <li>The desk is structurally <strong>long dividends</strong> ($\frac{\partial V_{\text{desk}}}{\partial q} > 0$) and loses money if implied dividends collapse.</li>
                             <li>This risk prompted the creation of <strong>Decrement Indices</strong> (e.g. Euro Stoxx 50 Equal Weight 50 Pt Decrement), which synthetically deduct a fixed dividend to eliminate dividend risk for the desk.</li>
                         </ul>
                     </div>
@@ -1260,17 +1318,17 @@
             <div class="card">
                 <div class="card-header-bar">
                     <h2>Institutional Worst-Of Term Sheet</h2>
-                    <span class="module-badge">Live Market Specimen</span>
+                    <span class="module-badge">Illustrative Specimen</span>
                 </div>
 
                 <p>
-                    Below is an indicative term sheet for a benchmark 3-Stock Worst-Of Phoenix Autocall EMTN on European blue chips:
+                    Below is an illustrative indicative term sheet (hypothetical terms for educational purposes) for a benchmark 3-Stock Worst-Of Phoenix Autocall EMTN:
                 </p>
 
                 <div class="termsheet-box">
                     <div class="termsheet-header">
                         <span>EMTN TERM SHEET — 3Y WORST-OF PHOENIX AUTOCALL NOTE</span>
-                        <span style="color: var(--emerald-light);">STATUS: CONFIRMED</span>
+                        <span style="color: var(--gold-light);">STATUS: ILLUSTRATIVE — HYPOTHETICAL TERMS</span>
                     </div>
 
                     <div class="termsheet-field">
@@ -1279,7 +1337,7 @@
                     </div>
                     <div class="termsheet-field">
                         <span class="key">ISIN Code:</span>
-                        <span class="val">FR00140089K2 (Listed on Luxembourg Stock Exchange)</span>
+                        <span class="val">FR00140089K2 (Illustrative Example)</span>
                     </div>
                     <div class="termsheet-field">
                         <span class="key">Underlying Basket:</span>
@@ -1291,7 +1349,7 @@
                     </div>
                     <div class="termsheet-field">
                         <span class="key">Autocall Schedule ($K_{\text{call}}$):</span>
-                        <span class="val">Semester 1: 100% | Semester 2: 95% | Semester 3: 90% | Semester 4: 85% | Semester 5: 80%</span>
+                        <span class="val">Sem 1: 100% | Sem 2: 95% | Sem 3: 90% | Sem 4: 85% | Sem 5: 80% | Sem 6: Final Maturity</span>
                     </div>
                     <div class="termsheet-field">
                         <span class="key">Conditional Coupon:</span>
@@ -1351,16 +1409,16 @@
                 <!-- Q3 -->
                 <div class="qa-card" onclick="toggleQA(this)">
                     <div class="qa-question">
-                        <span>Q3: "A trader has a short position on a client's Phoenix note. Spot is hovering at 60.5% with 2 days to maturity (barrier at 60%). Describe the Greek profile."</span>
+                        <span>Q3: "A trader holds the desk side of a client's Phoenix note. Spot is hovering at 60.5% with 2 days to maturity (barrier at 60%). Describe the Greek profile."</span>
                         <span class="qa-chevron">▼</span>
                     </div>
                     <div class="qa-answer">
                         <strong>Desk Answer:</strong><br>
-                        This is the trader's worst nightmare (<strong>pin risk &amp; short gamma squeeze</strong>):
+                        This is the classic <strong>barrier pin risk &amp; discontinuous delta spike</strong> scenario:
                         <ul>
-                            <li><strong>Discontinuous Delta:</strong> If spot stays above $60\%$, redemption is $100\% \implies \Delta = 0$. If spot drops to $59.9\%$, redemption is $59.9\% \implies \Delta = 1.0$. The delta curve jumps from $0$ to $1$ over a few basis points, making $\Delta$ massive and unstable.</li>
-                            <li><strong>Negative Gamma Spike:</strong> As $T - t \to 0$, gamma approaches negative infinity. The trader must aggressively sell shares as the market falls below $60\%$ and buy shares if it ticks back above $60\%$.</li>
-                            <li><strong>Desk Resolution:</strong> In practice, traders smooth the barrier internally using a narrow put spread or over-hedge with liquid exchange-traded vanilla puts to avoid getting pinned.</li>
+                            <li><strong>Discontinuous Payoff &amp; Delta Spike:</strong> If spot finishes above $60\%$, redemption is $100\%$ (flat $\Delta = 0$). If spot finishes at $59.9\%$, redemption drops discontinuously to $59.9\%$ ($\Delta = 1$). Because of this step discontinuity in value at $60\%$, the note's <strong>delta spikes far above $1$</strong> (approaching a Dirac delta spike) right near the barrier as $T - t \to 0$.</li>
+                            <li><strong>Gamma Sign Flip:</strong> On one side of the barrier the desk faces violent positive/negative convexity swings; small ticks across $60\%$ trigger massive discrete delta re-hedges.</li>
+                            <li><strong>Desk Resolution:</strong> In practice, traders smooth the barrier internally using a narrow put spread (over-hedging with liquid exchange-traded puts) to cap peak gamma and survive pin risk.</li>
                         </ul>
                     </div>
                 </div>
@@ -1578,22 +1636,32 @@
             const kpiCoupons = document.getElementById('kpiCoupons');
             const kpiTotalReturn = document.getElementById('kpiTotalReturn');
             const btnReset = document.getElementById('btnResetSim');
+            const hud = document.getElementById('autocallHud');
+            const hudDate = document.getElementById('hudDate');
+            const hudSpotCall = document.getElementById('hudSpotCall');
+            const hudStatus = document.getElementById('hudStatus');
 
             let currentScenario = 'autocall-early';
+            let mousePos = null;
 
-            // Scenario path presets for 6 observation dates (Semester 1 to 6)
+            // Scenario path presets for 6 semi-annual observation dates (T0 + Sem 1 to Sem 6)
             const scenarioPaths = {
-                'autocall-early': [100, 96, 103, 108, 112, 115],      // Calls at Sem 2 (103 >= 98% step-down)
-                'memory-recovery': [100, 78, 68, 71, 84, 88],        // Dips below 75% on Sem 2 & 3, catches up Sem 4
-                'barrier-breach': [100, 92, 80, 68, 58, 52],         // Breaches 65% barrier, ends at 52% (capital loss)
-                'flat-safe': [100, 94, 88, 82, 79, 77]               // Never breaches barrier, never calls, full par + coupons
+                'autocall-early': [100, 96, 103, 107, 111, 114, 116],      // Calls at Sem 2 (103 >= 98% step-down)
+                'memory-recovery': [100, 78, 68, 71, 84, 88, 91],        // Dips below 75% on Sem 2 & 3, catches up Sem 4
+                'barrier-breach': [100, 92, 82, 74, 68, 58, 52],         // Breaches 65% barrier on Sem 5/6, ends at 52%
+                'flat-safe': [100, 94, 88, 82, 79, 77, 76]               // Never breaches barrier, never calls, full par + coupons
             };
 
+            function numOr(val, fallback) {
+                const n = parseFloat(val);
+                return Number.isFinite(n) ? n : fallback;
+            }
+
             function getInputs() {
-                const coupon = parseFloat(sliderCoupon.value) || 4.5;
-                const couponBarrier = parseFloat(sliderCouponBarrier.value) || 75;
-                const protBarrier = parseFloat(sliderProtBarrier.value) || 65;
-                const stepDown = parseFloat(sliderStepDown.value) || 2.0;
+                const coupon = numOr(sliderCoupon.value, 4.5);
+                const couponBarrier = numOr(sliderCouponBarrier.value, 75);
+                const protBarrier = numOr(sliderProtBarrier.value, 65);
+                const stepDown = numOr(sliderStepDown.value, 2.0);
                 return { coupon, couponBarrier, protBarrier, stepDown };
             }
 
@@ -1619,6 +1687,7 @@
                 valStepDown.textContent = stepDown.toFixed(1) + '%';
 
                 const path = scenarioPaths[currentScenario];
+                const totalSems = 6;
 
                 // Coordinate boundaries
                 const padding = { left: 55, right: 30, top: 30, bottom: 40 };
@@ -1629,7 +1698,7 @@
                 const maxY = 130;
 
                 function toX(semIndex) {
-                    return padding.left + (semIndex / 5) * plotW;
+                    return padding.left + (semIndex / totalSems) * plotW;
                 }
 
                 function toY(val) {
@@ -1643,8 +1712,8 @@
                 ctx.fillStyle = '#647d71';
                 ctx.textAlign = 'center';
 
-                const semLabels = ['T0 (Init)', 'Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5 (3Y)'];
-                for (let i = 0; i <= 5; i++) {
+                const semLabels = ['T0', 'Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6 (3Y)'];
+                for (let i = 0; i <= totalSems; i++) {
                     const cx = toX(i);
                     ctx.beginPath();
                     ctx.moveTo(cx, padding.top);
@@ -1668,7 +1737,7 @@
                 ctx.setLineDash([4, 4]);
                 ctx.strokeStyle = '#d4af37';
                 ctx.lineWidth = 1.5;
-                for (let i = 1; i <= 5; i++) {
+                for (let i = 1; i <= totalSems; i++) {
                     const callLevel = Math.max(70, 100 - (i - 1) * stepDown);
                     const cx = toX(i);
                     const cy = toY(callLevel);
@@ -1678,7 +1747,7 @@
                 ctx.stroke();
                 ctx.setLineDash([]);
 
-                // Draw Coupon Barrier Line (Cyan/Emerald dashed)
+                // Draw Coupon Barrier Line (Emerald dashed)
                 const cY = toY(couponBarrier);
                 ctx.beginPath();
                 ctx.setLineDash([3, 3]);
@@ -1703,42 +1772,52 @@
                 ctx.fillStyle = '#fb7185';
                 ctx.fillText(`Protection Barrier (${protBarrier}%)`, padding.left + 6, pY - 5);
 
-                // Simulate Product Execution along the path
+                // Simulate Product Execution along the 6 semi-annual observations
                 let isAutocalled = false;
                 let autocallSem = -1;
                 let totalCoupons = 0;
+                let paidCount = 0;
                 let unpaidCoupons = 0;
                 let finalPrincipal = 100;
+                const semStatus = ['Initial Fixing'];
 
-                for (let i = 1; i <= 5; i++) {
+                for (let i = 1; i <= totalSems; i++) {
                     const spot = path[i];
                     const callLevel = Math.max(70, 100 - (i - 1) * stepDown);
 
                     if (!isAutocalled) {
-                        unpaidCoupons += 1; // accumulate current period
+                        unpaidCoupons += 1;
 
-                        // Coupon condition
+                        let eventLabel = '';
                         if (spot >= couponBarrier) {
-                            totalCoupons += unpaidCoupons * coupon;
+                            const caught = unpaidCoupons;
+                            totalCoupons += caught * coupon;
+                            paidCount += caught;
                             unpaidCoupons = 0;
+                            eventLabel = caught > 1 ? `Paid ${caught}× Coupon (Memory)` : `Coupon Paid (${coupon.toFixed(2)}%)`;
+                        } else {
+                            eventLabel = `Missed (In Memory: ${unpaidCoupons})`;
                         }
 
-                        // Autocall condition
-                        if (spot >= callLevel) {
+                        if (i < totalSems && spot >= callLevel) {
                             isAutocalled = true;
                             autocallSem = i;
+                            semStatus[i] = `Autocalled! + ${eventLabel}`;
                             break;
+                        } else if (i === totalSems) {
+                            if (spot >= callLevel) {
+                                finalPrincipal = 100;
+                                semStatus[i] = `Matured at Par + ${eventLabel}`;
+                            } else if (spot >= protBarrier) {
+                                finalPrincipal = 100;
+                                semStatus[i] = `Barrier Intact (Par) · ${eventLabel}`;
+                            } else {
+                                finalPrincipal = spot;
+                                semStatus[i] = `Barrier Breached (${spot.toFixed(1)}% Par)`;
+                            }
+                        } else {
+                            semStatus[i] = eventLabel;
                         }
-                    }
-                }
-
-                // If held to final maturity without autocall
-                if (!isAutocalled) {
-                    const finalSpot = path[5];
-                    if (finalSpot >= protBarrier) {
-                        finalPrincipal = 100;
-                    } else {
-                        finalPrincipal = (finalSpot / 100) * 100;
                     }
                 }
 
@@ -1747,7 +1826,7 @@
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 2.5;
 
-                const drawUntil = isAutocalled ? autocallSem : 5;
+                const drawUntil = isAutocalled ? autocallSem : totalSems;
 
                 for (let i = 0; i <= drawUntil; i++) {
                     const cx = toX(i);
@@ -1767,13 +1846,13 @@
                     if (i === 0) {
                         ctx.fillStyle = '#f3e5ab';
                     } else if (i === autocallSem) {
-                        ctx.fillStyle = '#d4af37'; // Autocalled
+                        ctx.fillStyle = '#d4af37';
                         ctx.shadowColor = '#d4af37';
                         ctx.shadowBlur = 12;
                     } else if (path[i] >= couponBarrier) {
-                        ctx.fillStyle = '#10b981'; // Coupon paid
+                        ctx.fillStyle = '#10b981';
                     } else {
-                        ctx.fillStyle = '#e11d48'; // Missed
+                        ctx.fillStyle = '#e11d48';
                     }
 
                     ctx.fill();
@@ -1783,36 +1862,67 @@
                     ctx.stroke();
                 }
 
+                // Hover Crosshair & HUD snapping to nearest observation index
+                if (mousePos && mousePos.x >= padding.left && mousePos.x <= padding.left + plotW) {
+                    const rawIdx = ((mousePos.x - padding.left) / plotW) * totalSems;
+                    const idx = Math.max(0, Math.min(drawUntil, Math.round(rawIdx)));
+                    const hx = toX(idx);
+                    const hy = toY(path[idx]);
+
+                    ctx.beginPath();
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.moveTo(hx, padding.top);
+                    ctx.lineTo(hx, padding.top + plotH);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.beginPath();
+                    ctx.arc(hx, hy, 7.5, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#f3e5ab';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    if (hud) {
+                        const callLvl = idx === 0 ? '—' : Math.max(70, 100 - (idx - 1) * stepDown).toFixed(1) + '%';
+                        hud.style.display = 'block';
+                        hudDate.textContent = semLabels[idx];
+                        hudSpotCall.textContent = `${path[idx].toFixed(1)}% / ${callLvl}`;
+                        hudStatus.textContent = semStatus[idx] || '—';
+                        hudStatus.style.color = idx === autocallSem ? '#d4af37' : (path[idx] >= couponBarrier ? '#34d399' : '#fb7185');
+                    }
+                } else if (hud) {
+                    hud.style.display = 'none';
+                }
+
                 // Update KPIs
                 if (isAutocalled) {
                     kpiEvent.textContent = `Autocalled on Semester ${autocallSem}`;
                     kpiEvent.className = 'val gold';
                     kpiPrincipal.textContent = '100.0%';
                     kpiPrincipal.className = 'val emerald';
-                    kpiCoupons.textContent = `${totalCoupons.toFixed(1)}% (${autocallSem} × ${coupon}%)`;
-                    const ret = totalCoupons;
-                    kpiTotalReturn.textContent = `+${ret.toFixed(1)}%`;
+                    kpiCoupons.textContent = `${totalCoupons.toFixed(1)}% (${paidCount} coupons)`;
+                    kpiTotalReturn.textContent = `+${totalCoupons.toFixed(1)}%`;
                     kpiTotalReturn.className = 'val gold';
                 } else {
-                    const finalSpot = path[5];
+                    const finalSpot = path[totalSems];
                     if (finalSpot >= protBarrier) {
-                        kpiEvent.textContent = `Matured (Barrier Intact)`;
+                        kpiEvent.textContent = `Matured Sem 6 (Barrier Intact)`;
                         kpiEvent.className = 'val emerald';
                         kpiPrincipal.textContent = '100.0%';
                         kpiPrincipal.className = 'val emerald';
-                        kpiCoupons.textContent = `${totalCoupons.toFixed(1)}%`;
-                        const ret = totalCoupons;
-                        kpiTotalReturn.textContent = `+${ret.toFixed(1)}%`;
+                        kpiCoupons.textContent = `${totalCoupons.toFixed(1)}% (${paidCount} coupons)`;
+                        kpiTotalReturn.textContent = `+${totalCoupons.toFixed(1)}%`;
                         kpiTotalReturn.className = 'val emerald';
                     } else {
-                        kpiEvent.textContent = `Matured (Barrier Breached)`;
+                        kpiEvent.textContent = `Matured Sem 6 (Barrier Breached)`;
                         kpiEvent.className = 'val crimson';
                         kpiPrincipal.textContent = `${finalSpot.toFixed(1)}%`;
                         kpiPrincipal.className = 'val crimson';
-                        kpiCoupons.textContent = `${totalCoupons.toFixed(1)}%`;
+                        kpiCoupons.textContent = `${totalCoupons.toFixed(1)}% (${paidCount} coupons)`;
                         const ret = (finalPrincipal - 100) + totalCoupons;
                         kpiTotalReturn.textContent = `${(ret >= 0 ? '+' : '')}${ret.toFixed(1)}%`;
-                        kpiTotalReturn.className = 'val crimson';
+                        kpiTotalReturn.className = ret >= 0 ? 'val emerald' : 'val crimson';
                     }
                 }
             }
@@ -1821,6 +1931,17 @@
 
             [sliderCoupon, sliderCouponBarrier, sliderProtBarrier, sliderStepDown].forEach(s => {
                 s.addEventListener('input', draw);
+            });
+
+            canvas.addEventListener('mousemove', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+                draw();
+            });
+
+            canvas.addEventListener('mouseleave', function() {
+                mousePos = null;
+                draw();
             });
 
             document.querySelectorAll('.scenario-btn').forEach(btn => {

@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 04: FX-Linked &amp; Hybrid Structures — Structured Products Academy</title>
+    <meta name="description" content="Master FX-linked and hybrid structured products: Dual Currency Deposits (DCDs), Power Reverse Dual Currencies (PRDCs), FX Accumulators, Quanto drift adjustments, and cross-gamma risk.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        /* ==========================================================================
+           DARK LUXURY EMERALD & GOLD DESIGN SYSTEM
+           Swiss Private Wealth • Institutional Structuring Desk • Haute Finance
+           ========================================================================== */
+        :root {
+            --bg: #040907;
+            --bg-alt: #07120e;
+            --bg-card: #0b1a14;
+            --surface: #0f221a;
+            --surface-2: #142c22;
+            --surface-3: #1a382b;
+            --surface-hover: #1f4233;
+
+            /* Metallic Burnished Gold Accents */
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-bright: #dfb743;
+            --gold-dark: #997819;
+            --gold-dim: rgba(212, 175, 55, 0.12);
+            --gold-glow: rgba(212, 175, 55, 0.22);
+            --gold-strong-glow: rgba(212, 175, 55, 0.40);
+            --border-gold: rgba(212, 175, 55, 0.25);
+            --border-gold-subtle: rgba(212, 175, 55, 0.14);
+
+            /* Imperial Deep Emerald */
+            --emerald: #10b981;
+            --emerald-light: #34d399;
+            --emerald-dark: #059669;
+            --emerald-dim: rgba(16, 185, 129, 0.12);
+            --emerald-glow: rgba(16, 185, 129, 0.25);
+
+            /* Downside Risk / Barrier Crimson */
+            --crimson: #e11d48;
+            --crimson-light: #fb7185;
+            --crimson-dim: rgba(225, 29, 72, 0.15);
+
+            /* Typography & Hairlines */
+            --text-primary: #f8faf9;
+            --text-secondary: #9cb3a8;
+            --text-muted: #647d71;
+            --text-gold: #e5c86c;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hairline: rgba(212, 175, 55, 0.18);
+
+            /* Typography Stacks */
+            --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+            --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+            /* Radii & Transitions */
+            --radius-xs: 4px;
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.65;
+            font-weight: 400;
+        }
+
+        /* Ambient Canvas */
+        .ambient-canvas-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .ambient-canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Layout Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 28px 100px;
+        }
+
+        /* Navigation Bar */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 18px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 24px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-family: var(--font-body);
+            font-size: 0.84rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: var(--transition);
+            padding: 6px 14px;
+            border-radius: var(--radius-xs);
+            border: 1px solid transparent;
+        }
+
+        .back-link:hover {
+            color: var(--gold-light);
+            background: var(--surface);
+            border-color: var(--border-gold);
+            transform: translateX(-3px);
+        }
+
+        .back-link svg {
+            width: 15px;
+            height: 15px;
+            stroke-width: 2;
+            transition: transform 0.2s ease;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+
+        .nav-progress-cluster {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .module-badge {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            color: var(--gold);
+            background: var(--gold-dim);
+            border: 1px solid var(--border-gold);
+            padding: 5px 14px;
+            border-radius: var(--radius-xs);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .module-progress-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .dot.active {
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold);
+            border-color: var(--gold-light);
+        }
+
+        /* Header */
+        .module-header {
+            text-align: center;
+            padding: 24px 0 32px;
+        }
+
+        .module-kicker {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.24em;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .module-header h1 {
+            font-family: var(--font-display);
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .module-header h1 span.gold-highlight {
+            background: linear-gradient(135deg, #ffffff 0%, #f3e5ab 45%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-header .subtitle {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 720px;
+            margin: 0 auto;
+            font-weight: 350;
+            line-height: 1.65;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 36px;
+            overflow-x: auto;
+            padding-bottom: 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: var(--transition);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .nav-tab:hover {
+            color: var(--gold-light);
+        }
+
+        .nav-tab.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+            text-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Content */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 32px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-hairline);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card h2 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h3 {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin: 24px 0 12px;
+            letter-spacing: 0.03em;
+        }
+
+        .card p, .card li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-weight: 350;
+        }
+
+        .card ul, .card ol {
+            padding-left: 20px;
+            margin: 12px 0;
+        }
+
+        .card li {
+            margin-bottom: 8px;
+        }
+
+        .card li strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Formula Blocks */
+        .formula-block {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+            padding: 18px 22px;
+            margin: 20px 0;
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .formula-label {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        /* Grids & Boxes */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 820px) {
+            .two-col-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-box {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 20px;
+        }
+
+        .feature-box-title {
+            font-family: var(--font-display);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 22px 0;
+            border-radius: var(--radius-xs);
+            border: 1px solid var(--border-hairline);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        th {
+            background: var(--surface-2);
+            font-family: var(--font-display);
+            color: var(--gold-light);
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-gold);
+            white-space: nowrap;
+            letter-spacing: 0.05em;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 350;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(212, 175, 55, 0.03);
+            color: var(--text-primary);
+        }
+
+        /* Alert Boxes */
+        .alert-box {
+            background: var(--surface);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+            padding: 16px 20px;
+            margin: 20px 0;
+            font-size: 0.88rem;
+        }
+
+        .alert-box.tip {
+            border-left-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.06);
+        }
+
+        .alert-box.warning {
+            border-left-color: var(--crimson);
+            background: rgba(225, 29, 72, 0.06);
+        }
+
+        .alert-title {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 6px;
+        }
+
+        .alert-box.tip .alert-title { color: var(--emerald-light); }
+        .alert-box.warning .alert-title { color: var(--crimson-light); }
+        .alert-box .alert-title { color: var(--gold); }
+
+        /* ==========================================================================
+           INTERACTIVE FX & HYBRID PAYOFF SIMULATOR (CANVAS ENGINE)
+           ========================================================================== */
+        .sim-container {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 28px;
+            align-items: stretch;
+            margin: 24px 0;
+        }
+
+        @media (max-width: 960px) {
+            .sim-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-card {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 18px;
+            position: relative;
+        }
+
+        .mode-tabs-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .mode-tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            padding: 7px 14px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .mode-tab-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+        }
+
+        .mode-tab-btn.active {
+            background: var(--gold);
+            color: #040907;
+            border-color: var(--gold);
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .scenario-selector-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .scenario-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 5px 10px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .scenario-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+        }
+
+        .scenario-btn.active {
+            background: var(--emerald-dim);
+            color: var(--emerald-light);
+            border-color: var(--emerald);
+            font-weight: 600;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 390px;
+        }
+
+        .canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .canvas-hud {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(7, 18, 14, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 8px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        .canvas-hud-line {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .canvas-hud-line:last-child { margin-bottom: 0; }
+        .canvas-hud-line span.label { color: var(--text-muted); }
+        .canvas-hud-line span.val { color: var(--gold); font-weight: 600; }
+
+        .sim-controls {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .slider-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-badge {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--gold);
+            background: var(--surface);
+            border: 1px solid var(--border-gold-subtle);
+            padding: 2px 8px;
+            border-radius: var(--radius-xs);
+            font-weight: 600;
+        }
+
+        .control-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            background: var(--surface-2);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .control-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--gold-glow);
+            transition: transform 0.15s ease;
+            border: 1.5px solid #040907;
+        }
+
+        .control-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--gold-light);
+        }
+
+        .kpi-panel {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 16px;
+        }
+
+        .kpi-title {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--gold);
+            letter-spacing: 0.14em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .kpi-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+        }
+
+        .kpi-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .kpi-row .lbl { color: var(--text-secondary); }
+        .kpi-row .val { font-family: var(--font-mono); font-weight: 600; }
+        .val.gold { color: var(--gold); }
+        .val.emerald { color: var(--emerald-light); }
+        .val.crimson { color: var(--crimson-light); }
+
+        .btn-reset {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .btn-reset:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+            background: var(--surface);
+        }
+
+        /* ==========================================================================
+           TERM SHEET WALKTHROUGH & INTERVIEW DRILLS
+           ========================================================================== */
+        .termsheet-box {
+            background: var(--surface);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 24px;
+            margin: 20px 0;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .termsheet-header {
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .termsheet-field {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 650px) {
+            .termsheet-field {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .termsheet-field .key {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        .termsheet-field .val {
+            color: var(--text-primary);
+        }
+
+        /* Q&A Accordion Cards */
+        .qa-card {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            margin-bottom: 14px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .qa-card:hover {
+            border-color: var(--border-gold);
+        }
+
+        .qa-question {
+            padding: 18px 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .qa-question:hover {
+            color: var(--gold-light);
+        }
+
+        .qa-chevron {
+            font-size: 0.75rem;
+            color: var(--gold);
+            transition: transform 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .qa-card.open .qa-chevron {
+            transform: rotate(180deg);
+        }
+
+        .qa-answer {
+            display: none;
+            padding: 0 22px 20px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            border-top: 1px solid var(--border-hairline);
+            padding-top: 14px;
+        }
+
+        .qa-card.open .qa-answer {
+            display: block;
+        }
+
+        /* Footer Navigation */
+        .module-nav-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-hairline);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .module-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--gold);
+            text-decoration: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            padding: 10px 20px;
+            border-radius: var(--radius-xs);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+
+        .module-nav-btn:hover {
+            background: var(--surface);
+            color: var(--gold-light);
+            box-shadow: 0 0 16px var(--gold-glow);
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        /* Mobile Responsive (<= 700px) */
+        @media (max-width: 700px) {
+            .main-container { padding: 0 16px 60px; }
+            .top-nav { flex-wrap: wrap; gap: 10px; padding: 16px 0; }
+            .module-header h1 { font-size: 2rem; }
+            .module-header .subtitle { font-size: 0.92rem; }
+            .card { padding: 20px 16px; }
+            .nav-tabs { gap: 2px; margin-bottom: 24px; }
+            .nav-tab { padding: 10px 12px; font-size: 0.7rem; }
+            .canvas-wrapper { height: 320px; }
+            .sim-controls { padding: 16px; }
+            .formula-block { padding: 14px 12px; font-size: 0.9rem; }
+            .termsheet-box { padding: 16px; }
+            .qa-question { padding: 14px 16px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Luxury Gold Constellation Background -->
+    <div class="ambient-canvas-wrapper">
+        <canvas id="ambientCanvas"></canvas>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <a href="index.html" class="back-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Academy Catalog
+            </a>
+            <div class="nav-progress-cluster">
+                <span class="module-badge">Module 04 / 10</span>
+                <div class="module-progress-dots">
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Module Header -->
+        <header class="module-header">
+            <span class="module-kicker">Product Catalog • Currency &amp; Hybrid Derivatives</span>
+            <h1>FX-Linked &amp; <span class="gold-highlight">Hybrid Structures</span></h1>
+            <p class="subtitle">
+                From Dual Currency Deposits and FX Accumulators to Power Reverse Dual Currencies (PRDCs), Quanto covariance adjustments, and cross-gamma desk hedging.
+            </p>
+        </header>
+
+        <!-- Standardized 5-Section Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="tab-pitch">1. Client Pitch &amp; Taxonomy</button>
+            <button class="nav-tab" data-tab="tab-payoffs">2. Payoff Formulas &amp; Simulator</button>
+            <button class="nav-tab" data-tab="tab-decomp">3. Financial Engineering &amp; Quanto</button>
+            <button class="nav-tab" data-tab="tab-greeks">4. Desk Greeks &amp; Cross-Gamma</button>
+            <button class="nav-tab" data-tab="tab-termsheet">5. Term Sheet &amp; Interview Q&amp;A</button>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 1: CLIENT PITCH & TAXONOMY
+             ========================================================================== -->
+        <div class="tab-panel active" id="tab-pitch">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>FX &amp; Hybrid Structuring Ecosystem</h2>
+                    <span class="module-badge">Cross-Currency Engineering</span>
+                </div>
+                <p>
+                    FX-linked structured products sit at the crossroads of <strong>foreign exchange volatility</strong> and <strong>cross-currency interest rate differentials</strong>. They span ultra-short private banking liquidity tools (1-week Dual Currency Deposits) to 30-year institutional hybrid notes (Power Reverse Dual Currencies).
+                </p>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">
+                            <span>💱</span> Who Buys FX &amp; Hybrid Structures?
+                        </div>
+                        <ul>
+                            <li><strong>Private Banking &amp; Ultra-HNW Clients:</strong> Use <em>Dual Currency Deposits (DCDs)</em> and <em>FX Accumulators</em> to earn double-digit short-term carry or acquire foreign currencies below spot in range-bound markets.</li>
+                            <li><strong>Asian Insurers &amp; Retail Savers:</strong> Historically major buyers of <em>PRDCs</em> to escape ultra-low domestic JPY yields by monetizing the high USD/JPY or AUD/JPY interest rate spread.</li>
+                            <li><strong>Cross-Border Asset Allocators:</strong> Buy <em>Quanto Notes</em> to capture foreign equity/commodity upside (e.g. S&amp;P 500 or Nikkei 225) settled cleanly in EUR or CHF without unhedged FX translation risk.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">
+                            <span>⚖️</span> Core Economic Drivers
+                        </div>
+                        <ul>
+                            <li><strong>Covered Interest Parity (CIP):</strong> Long-dated FX forward points are driven directly by domestic vs. foreign yield curves: $F_t = S_0 \cdot \frac{P_f(0,t)}{P_d(0,t)}$.</li>
+                            <li><strong>Currency Conversion Risk:</strong> In short-term yield enhancers (DCDs), there is no free yield — the investor accepts mandatory conversion into the weaker currency at an unfavorable rate if spot crosses strike $K$.</li>
+                            <li><strong>Knock-Out &amp; Gearing Asymmetry:</strong> In FX Accumulators, discounted purchase strikes ($K < S_0$) are subsidized by $2\times$ downside gearing paired with an upside Knock-Out cap.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>The FX &amp; Hybrid Product Spectrum</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product Structure</th>
+                                <th>Tenor &amp; Wrapper</th>
+                                <th>Payoff / Conversion Rule</th>
+                                <th>Investor View</th>
+                                <th>Primary Risk</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong style="color: var(--gold-light);">Dual Currency Deposit (DCD)</strong></td>
+                                <td>$1\text{W} - 3\text{M}$ Deposit</td>
+                                <td>Enhanced fixed coupon; principal repaid in Alternate CCY at strike $K$ if $S_T \le K$ (for `EUR/USD` USD-base)</td>
+                                <td>Range-bound FX; willing to hold either currency</td>
+                                <td>Adverse currency conversion below market spot</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--emerald-light);">FX Range Accrual Note</strong></td>
+                                <td>$1\text{Y} - 5\text{Y}$ EMTN</td>
+                                <td>$100\%$ principal protected; coupon accrues daily while spot stays inside $[L, U]$</td>
+                                <td>Low realized FX volatility / central bank target band</td>
+                                <td>Coupon drops to $0\%$ if FX breaks outside corridor</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: #60a5fa;">PRDC (Power Reverse Dual Currency)</strong></td>
+                                <td>$10\text{Y} - 30\text{Y}$ Callable Note</td>
+                                <td>JPY principal; coupon $= \max(0,\, c_f \frac{S_t}{S_0} - c_d)$, callable or KO</td>
+                                <td>Foreign currency stays strong / rate spread persists</td>
+                                <td>Domestic CCY rally (e.g. JPY surge) zeroes coupons &amp; extends tenor</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--crimson-light);">FX Accumulator (2× Geared)</strong></td>
+                                <td>$6\text{M} - 2\text{Y}$ OTC Strip</td>
+                                <td>Buy $1\times$ FX at $K < S_0$ if $K \le S_d < B_{\text{KO}}$; $2\times$ if $S_d < K$; KO if $S_d \ge B_{\text{KO}}$</td>
+                                <td>Gradual appreciation toward $B_{\text{KO}}$ without crash</td>
+                                <td>Forced $2\times$ leveraged buying in a currency crash</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--gold);">Quanto Note</strong></td>
+                                <td>$1\text{Y} - 5\text{Y}$ EMTN</td>
+                                <td>Foreign asset return settled in Domestic CCY at fixed 1:1 exchange rate</td>
+                                <td>Bullish foreign equity/commodity, neutral/bearish foreign CCY</td>
+                                <td>Missed FX upside if foreign currency strengthens alongside asset</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert-box warning">
+                    <div class="alert-title">2008 Lesson: "I-Kill-You-Later" Accumulators &amp; PRDC Unwinds</div>
+                    During the 2008 Global Financial Crisis, sharp risk-off currency moves battered FX structured books. Private clients holding <strong>2× Geared Accumulators</strong> on `AUD/USD` and `EUR/USD` were forced to keep buying double notional well above spot after knock-out failed to trigger, sparking widespread litigation. Simultaneously, as `USD/JPY` plunged from $115$ to $88$, Japanese PRDCs failed to call and extended to $20 - 30$ years, triggering massive hybrid desk hedging losses.
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 2: PAYOFF FORMULAS & INTERACTIVE SIMULATOR
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-payoffs">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Payoff Formulations &amp; FX Lab</h2>
+                    <span class="module-badge">Quantitative Mechanics</span>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">1. Dual Currency Deposit (USD Base, EUR/USD)</div>
+                        $$\text{Payoff}_{\text{USD}}(S_T) = N_{\text{USD}} \cdot \left(1 + r_{\text{enh}} T\right) - \frac{N_{\text{USD}}}{K}\max\left(0,\, K - S_T\right)$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">Here $S_T$ is `EUR/USD` (USD per 1 EUR). If $S_T \le K$, principal converts into $\frac{N_{\text{USD}}}{K}$ EUR.</p>
+                    </div>
+
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">2. PRDC Coupon (JPY Note, USD/JPY Spot)</div>
+                        $$C_t = \max\left(0,\; c_f \cdot \frac{S_t}{S_0} - c_d\right)$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">Coupon rises linearly with `USD/JPY` ($S_t$ = JPY per 1 USD) above strike $S_{\text{floor}} = S_0 \frac{c_d}{c_f}$.</p>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">3. 2× Geared FX Accumulator (Fixing d)</div>
+                        $$\text{Units}_d = \begin{cases} 0 \text{ (Knocked Out)} & \text{if } \max_{\tau \le d} S_\tau \ge B_{\text{KO}} \\ Q & \text{if } K \le S_d < B_{\text{KO}} \\ 2Q & \text{if } S_d < K \end{cases}$$
+                    </div>
+
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">4. Quanto Risk-Neutral Drift Adjustment</div>
+                        $$\mu_S^{\text{Dom}} = r_f - q_f - \rho_{S, X}\,\sigma_S\,\sigma_X$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">Where $X$ is quoted as <strong>Domestic CCY per 1 Foreign CCY</strong> (e.g., EUR per 1 USD).</p>
+                    </div>
+                </div>
+
+                <!-- Interactive FX & Hybrid Simulator -->
+                <div class="sim-container">
+                    <div class="canvas-card">
+                        <div class="mode-tabs-row">
+                            <button class="mode-tab-btn active" data-mode="dcd">Dual CCY Deposit</button>
+                            <button class="mode-tab-btn" data-mode="prdc">PRDC Path (10Y)</button>
+                            <button class="mode-tab-btn" data-mode="accum">FX Accumulator (12M)</button>
+                            <button class="mode-tab-btn" data-mode="quanto">Quanto Drift</button>
+                        </div>
+                        <div class="scenario-selector-row" id="scenarioRow" style="display:none;">
+                            <button class="scenario-btn active" data-scenario="range">Range-Bound</button>
+                            <button class="scenario-btn" data-scenario="rally">Foreign CCY Rally</button>
+                            <button class="scenario-btn" data-scenario="crash">Risk-Off Selloff</button>
+                            <button class="scenario-btn" data-scenario="reversal">Sharp Reversal</button>
+                        </div>
+                        <div class="canvas-wrapper">
+                            <canvas id="fxCanvas"></canvas>
+                            <div class="canvas-hud" id="fxHud">
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudL1">Spot:</span>
+                                    <span class="val" id="hudV1">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudL2">Payoff:</span>
+                                    <span class="val" id="hudV2">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudL3">Detail:</span>
+                                    <span class="val" id="hudV3">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sim-controls">
+                        <div class="slider-group" id="controlsPanel">
+                            <!-- DCD Controls -->
+                            <div class="slider-item" data-modes="dcd">
+                                <div class="slider-header">
+                                    <span>Terminal EUR/USD Spot ($S_T$)</span>
+                                    <span class="slider-badge" id="valDcdSpot">1.0800</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderDcdSpot" min="0.90" max="1.25" step="0.005" value="1.08">
+                            </div>
+                            <div class="slider-item" data-modes="dcd">
+                                <div class="slider-header">
+                                    <span>Conversion Strike ($K$)</span>
+                                    <span class="slider-badge" id="valDcdStrike">1.0500</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderDcdStrike" min="0.95" max="1.18" step="0.005" value="1.05">
+                            </div>
+                            <div class="slider-item" data-modes="dcd">
+                                <div class="slider-header">
+                                    <span>Enhanced Yield (% p.a., 3M)</span>
+                                    <span class="slider-badge" id="valDcdYield">12.0%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderDcdYield" min="4.0" max="22.0" step="0.5" value="12.0">
+                            </div>
+
+                            <!-- PRDC Controls -->
+                            <div class="slider-item" data-modes="prdc" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Foreign Factor $c_f$ (% p.a.)</span>
+                                    <span class="slider-badge" id="valPrdcCf">8.50%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderPrdcCf" min="5.0" max="12.0" step="0.25" value="8.50">
+                            </div>
+                            <div class="slider-item" data-modes="prdc" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Domestic Offset $c_d$ (% p.a.)</span>
+                                    <span class="slider-badge" id="valPrdcCd">4.00%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderPrdcCd" min="1.0" max="7.0" step="0.25" value="4.00">
+                            </div>
+                            <div class="slider-item" data-modes="prdc" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Knock-Out USD/JPY Trigger</span>
+                                    <span class="slider-badge" id="valPrdcKo">165.0</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderPrdcKo" min="150" max="185" step="1" value="165">
+                            </div>
+
+                            <!-- Accumulator Controls -->
+                            <div class="slider-item" data-modes="accum" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Discounted Strike ($K$, EUR/USD)</span>
+                                    <span class="slider-badge" id="valAccStrike">1.0300</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderAccStrike" min="0.96" max="1.08" step="0.005" value="1.03">
+                            </div>
+                            <div class="slider-item" data-modes="accum" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Knock-Out Barrier ($B_{\text{KO}}$)</span>
+                                    <span class="slider-badge" id="valAccKo">1.1300</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderAccKo" min="1.09" max="1.22" step="0.005" value="1.13">
+                            </div>
+                            <div class="slider-item" data-modes="accum" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Downside Gearing ($G$)</span>
+                                    <span class="slider-badge" id="valAccGear">2.0x</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderAccGear" min="1.0" max="3.0" step="0.5" value="2.0">
+                            </div>
+
+                            <!-- Quanto Controls -->
+                            <div class="slider-item" data-modes="quanto" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Asset–FX Corr. $\rho(S, X_{\text{Dom/For}})$</span>
+                                    <span class="slider-badge" id="valQCorr">+0.40</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderQCorr" min="-0.85" max="0.85" step="0.05" value="0.40">
+                            </div>
+                            <div class="slider-item" data-modes="quanto" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Foreign Asset Vol ($\sigma_S$)</span>
+                                    <span class="slider-badge" id="valQSigS">20.0%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderQSigS" min="10" max="40" step="1" value="20">
+                            </div>
+                            <div class="slider-item" data-modes="quanto" style="display:none;">
+                                <div class="slider-header">
+                                    <span>FX Volatility ($\sigma_X$)</span>
+                                    <span class="slider-badge" id="valQSigX">10.0%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderQSigX" min="4" max="25" step="1" value="10">
+                            </div>
+                        </div>
+
+                        <div class="kpi-panel">
+                            <div class="kpi-title" id="kpiTitle">DCD Terminal Outcome (3M USD Base)</div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL1">Conversion Status:</span>
+                                <span class="val emerald" id="kpiV1">USD Retained (> 1.0500)</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL2">3M Coupon Earned:</span>
+                                <span class="val gold" id="kpiV2">+3.00%</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL3">USD Mark-to-Market:</span>
+                                <span class="val emerald" id="kpiV3">103.00%</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL4">Breakeven EUR/USD:</span>
+                                <span class="val gold" id="kpiV4">1.0185</span>
+                            </div>
+                        </div>
+
+                        <button class="btn-reset" id="btnResetSim">
+                            <span>↺</span> Reset Parameters
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 3: FINANCIAL ENGINEERING & QUANTO MECHANICS
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-decomp">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Financial Engineering: DCD, PRDC &amp; Quanto</h2>
+                    <span class="module-badge">Hybrid Replication</span>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">1. DCD = Money Market Deposit − FX Put</div>
+                        <p>
+                            Suppose a client holds $N_{\text{USD}}$ and wants a 3M Dual Currency Deposit converting into EUR at strike $K$ if `EUR/USD` $\le K$:
+                        </p>
+                        <div class="formula-block" style="text-align: left; padding: 12px 16px;">
+                            $$\text{DCD} = \text{USD Deposit}(r_{\text{USD}}) - \frac{N_{\text{USD}}}{K}\text{Put}_{\text{EUR/USD}}(K, T)$$
+                        </div>
+                        <ul>
+                            <li>Note the notional factor $\frac{N_{\text{USD}}}{K}$: each EUR Put protects 1 EUR, and conversion converts $N_{\text{USD}}$ into $\frac{N_{\text{USD}}}{K}$ Euros.</li>
+                            <li><strong>Carry Source:</strong> The put premium collected upfront is converted into an annualized yield spread ($r_{\text{enh}} - r_{\text{USD}}$), often turning a $4.5\%$ deposit into a $12\%$ headline quote.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">2. PRDC = JPY Bond + Strip of FX Calls − Bermudan Call</div>
+                        <p>
+                            A Power Reverse Dual Currency note on `USD/JPY` decomposes into:
+                        </p>
+                        <div class="formula-block" style="text-align: left; padding: 12px 16px;">
+                            $$\text{PRDC} = \text{ZCB}_{\text{JPY}} + \sum_{t=1}^{T} \frac{c_f}{S_0} \cdot \text{Call}_{\text{USD/JPY}}\!\left(K_t = S_0 \frac{c_d}{c_f},\, t\right) - \text{Bermudan Call}$$
+                        </div>
+                        <ul>
+                            <li>Why is a PRDC profitable to structure? Because Japan's ultra-low yield curve makes long-dated `USD/JPY` forwards trade far below spot ($F_{20\text{Y}} \ll S_0$, forward yen appreciation).</li>
+                            <li>Wait — if forward `USD/JPY` is *lower* than spot, long-dated FX calls at $S_0 \frac{c_d}{c_f}$ are OTM in forward space unless $c_f$ is high enough; selling the Bermudan issuer call subsidizes early coupons!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>The Quanto Covariance Adjustment (Derivation &amp; Intuition)</h3>
+                <p>
+                    Suppose a European client buys a <strong>EUR-denominated note</strong> linked $1:1$ to the S&amp;P 500 index ($S_t$ in USD) with <em>zero currency exposure</em>. Why doesn't the note price simply equal the USD S&amp;P call discounted in EUR?
+                </p>
+
+                <div class="formula-block">
+                    <div class="formula-label">Quanto Drift Formula (X = Domestic CCY per 1 Foreign CCY)</div>
+                    $$\frac{dS_t}{S_t} = \left(r_f - q_f - \rho_{S,X}\,\sigma_S\,\sigma_X\right) dt + \sigma_S \, dW_t^{\mathbb{Q}_{\text{Dom}}}$$
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">Why the Covariance Term $-\rho_{S,X}\,\sigma_S\,\sigma_X$ Appears</div>
+                        <p>
+                            Under the USD risk-neutral measure, $S_t$ drifts at $r_{\text{USD}} - q$. Converting $S_t$ into EUR requires multiplying by $X_t = \text{USD/EUR}$ (EUR per 1 USD), whose EUR drift is $r_{\text{EUR}} - r_{\text{USD}}$. By Itô's Lemma, the translated asset $V_t = X_t S_t$ earns an extra covariance drift $+\rho_{S,X}\sigma_S\sigma_X$. To enforce no-arbitrage ($V_t$ drifting at $r_{\text{EUR}} - q$ under $\mathbb{Q}^{\text{EUR}}$), the drift of $S_t$ alone under $\mathbb{Q}^{\text{EUR}}$ must drop by $-\rho_{S,X}\,\sigma_S\,\sigma_X$.
+                        </p>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">Practical Market Sign Check (Nikkei vs. S&amp;P)</div>
+                        <ul>
+                            <li><strong>Case A ($\rho_{S,X} > 0$, e.g. S&amp;P rises when USD strengthens vs. EUR):</strong> Forward drift drops $\implies$ <strong>Quanto Call is cheaper</strong> and <strong>Quanto Put is more expensive</strong> (client misses the concurrent USD gain).</li>
+                            <li><strong>Case B ($\rho_{S,X} < 0$, classic Nikkei–JPY dynamic):</strong> Historically when Nikkei rallies, JPY weakens against EUR/USD ($X = \text{JPY/EUR}$ falls), so $\rho(\text{NKY}, \text{JPY/EUR}) < 0$. The drift term $-\rho\sigma_S\sigma_X$ becomes <strong>positive</strong>, making a EUR-Quanto Nikkei Call <em>more expensive</em> than a vanilla JPY Nikkei Call!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>3. FX Accumulator Decomposition</h3>
+                <div class="formula-block">
+                    <div class="formula-label">Zero-Cost Geared Knock-Out Forward Strip</div>
+                    $$\text{Accumulator Period } d = \Big[\text{Long } 1\times \text{Call}(K) - \text{Short } 2\times \text{Put}(K)\Big] \times \mathbb{I}_{\{\max_{\tau \le d} S_\tau < B_{\text{KO}}\}}$$
+                </div>
+                <p>
+                    To grant the client a strike $K$ well below current spot ($K < S_0$) at zero upfront premium, the client sells <strong>twice as many downside puts</strong> as calls received — and accepts an upper Knock-Out barrier that caps total profit when spot rallies.
+                </p>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 4: DESK GREEKS & CROSS-GAMMA RISK
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-greeks">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Desk Greeks &amp; Hybrid Cross-Gamma</h2>
+                    <span class="module-badge">Hybrid Trading Book</span>
+                </div>
+
+                <p>
+                    Hybrid FX desks manage nonlinear exposures linking spot FX, foreign/domestic yield curves, FX volatility skews, and cross-asset correlations. Keeping client vs. desk signs crystal clear is critical:
+                </p>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">1. PRDC Cross-Gamma ($\frac{\partial^2 V}{\partial S\,\partial r_d}$, $\frac{\partial^2 V}{\partial S\,\partial r_f}$)</div>
+                        <ul>
+                            <li><strong>What is Cross-Gamma?</strong> It measures how interest rate sensitivity ($\text{DV01}$) changes as FX spot moves — or equivalently, how FX Delta changes as interest rates move.</li>
+                            <li><strong>The Callable PRDC Trap:</strong> If `USD/JPY` rallies, the note is likely to be called by the issuer next year $\implies$ expected maturity shrinks to $1\text{Y}$ ($\text{DV01}$ drops). If `USD/JPY` crashes, the issuer stops calling $\implies$ expected maturity extends to $20 - 30\text{Y}$ and JPY/USD $\text{DV01}$ explodes!</li>
+                            <li><strong>Desk Hedging Consequence:</strong> A static FX desk cannot hedge spot separately from the rates desk; the hybrid book must rebalance interest rate swaps every time `USD/JPY` moves!</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">2. DCD &amp; Accumulator Barrier Greeks</div>
+                        <ul>
+                            <li><strong>DCD Risk Signs:</strong> The client sells the put to earn enhanced yield $\implies$ the desk is <strong>long the FX put, long vega, and positive gamma</strong> around strike $K$.</li>
+                            <li><strong>Accumulator Gearing &amp; KO Pin Risk:</strong> Near the upper Knock-Out barrier $B_{\text{KO}}$, discontinuous binary value jumps create severe pin risk. On the downside below $K$, $2\times$ gearing doubles the desk's long-put gamma and forces rapid FX spot hedging adjustments.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">3. FX Volatility Smile (25Δ Risk Reversal &amp; Butterfly)</div>
+                        <ul>
+                            <li><strong>FX Quote Convention:</strong> FX desks quote ATM volatility, <strong>25-Delta Risk Reversals (RR)</strong> (skew between OTM calls and puts), and <strong>25-Delta Butterflies (BF)</strong> (wings/kurtosis).</li>
+                            <li><strong>Impact on DCDs:</strong> When risk-off panic drives 25Δ RR sharply in favor of safe-haven puts (e.g. `EUR/USD` puts or `USD/JPY` puts), put implied vol rises $\implies$ DCD coupons on those strikes expand.</li>
+                            <li><strong>Impact on Range Accruals:</strong> Range accruals depend on <em>Butterfly (wing) convexity</em> because replicating corridors requires OTM digital call spreads across both $L$ and $U$.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">4. Quanto Correlation Risk ($\frac{\partial V}{\partial \rho_{S,X}}$)</div>
+                        <ul>
+                            <li><strong>Unobservable Parameter:</strong> Unlike FX implied vol or equity vol, equity–FX correlation $\rho_{S, X}$ has no deep liquid vanilla market.</li>
+                            <li><strong>Mark-to-Market Impact:</strong> For a EUR-Quanto S&amp;P 500 Call, $\frac{\partial C_{\text{quanto}}}{\partial \rho_{S,X}} < 0$ (where $X = \text{USD/EUR}$). If equity–FX correlation shifts during a macro regime change, the desk absorbs unhedgeable correlation P&amp;L unless hedged via dual-currency baskets or reserved conservatively.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="alert-box tip">
+                    <div class="alert-title">Why Hybrid Desks Require Multi-Factor Models</div>
+                    Black-Scholes with constant rates works for short-dated DCDs, but pricing a 20-year Callable PRDC requires a <strong>3-Factor Hybrid Model</strong> (typically 1-factor Hull-White for Domestic Rates + 1-factor Hull-White for Foreign Rates + Local/Stochastic Volatility for FX Spot) with calibrated spot-rate and rate-rate correlations!
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 5: TERM SHEET & INTERVIEW Q&A
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-termsheet">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Institutional PRDC Term Sheet</h2>
+                    <span class="module-badge">Illustrative Specimen</span>
+                </div>
+
+                <p>
+                    Below is an illustrative indicative term sheet (hypothetical terms for educational purposes) for a 10-Year Callable Power Reverse Dual Currency (PRDC) EMTN:
+                </p>
+
+                <div class="termsheet-box">
+                    <div class="termsheet-header">
+                        <span>EMTN INDICATIVE TERM SHEET — 10Y CALLABLE PRDC NOTE</span>
+                        <span style="color: var(--gold-light);">STATUS: ILLUSTRATIVE — HYPOTHETICAL TERMS</span>
+                    </div>
+
+                    <div class="termsheet-field">
+                        <span class="key">Issuer:</span>
+                        <span class="val">Tier-1 Global Investment Bank (Senior Unsecured)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">ISIN Code:</span>
+                        <span class="val">XS0000000004 (Illustrative Example)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Specified Currency / Par:</span>
+                        <span class="val">JPY / JPY 100,000,000 (100% JPY Principal Protected at Maturity, Subject to Credit)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Reference FX Rate ($S_t$):</span>
+                        <span class="val">USD/JPY Spot Fixing (JPY per 1 USD) · Initial Spot $S_0 = 150.00$</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Maturity / Tenor:</span>
+                        <span class="val">10 Years (Annual Coupon Observation &amp; Payment Dates)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Year 1 Fixed Coupon:</span>
+                        <span class="val">4.50% p.a. in JPY (Unconditional)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Years 2–10 Coupon ($t = 2 \dots 10$):</span>
+                        <span class="val">$\max\left(0.00\%,\; 8.50\% \times \frac{S_t}{150.00} - 4.00\%\right)$ in JPY (Floor $= 0.00\%$)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Issuer Callability:</span>
+                        <span class="val">Callable at 100% JPY Par by Issuer annually from Year 1 onward (Bermudan Call)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">FX Knock-Out Trigger (Optional):</span>
+                        <span class="val">Automatic Redemption at 100% JPY Par if $S_t \ge 165.00$ on any Observation Date</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Day Count / Business Day:</span>
+                        <span class="val">30/360 Unadjusted · Modified Following (Tokyo &amp; New York)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Governing Law / Risk:</span>
+                        <span class="val">English Law (Senior Unsecured EMTN — Subject to BRRD / Resolution Bail-In)</span>
+                    </div>
+                </div>
+
+                <h3>FX &amp; Hybrid Structuring Interview Flashcards</h3>
+                <p>
+                    Click any card below to reveal the institutional structuring desk answer:
+                </p>
+
+                <!-- Q1 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q1: "Decompose a 1-Month USD-based EUR/USD Dual Currency Deposit (strike 1.0500). What option did the client sell?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>If `EUR/USD` finishes below $1.0500$, the client's USD principal $N_{\text{USD}}$ is converted into $\frac{N_{\text{USD}}}{1.0500}$ Euros — which is worth less than $N_{\text{USD}}$ in USD terms.</li>
+                            <li>Therefore, the client holds a <strong>1M USD Deposit</strong> and <strong>sold $\frac{N_{\text{USD}}}{1.0500}$ EUR Put / USD Call options</strong> at strike $K = 1.0500$.</li>
+                            <li>The desk converts the collected EUR Put premium into the enhanced annualized deposit rate.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q2: "What is a Power Reverse Dual Currency (PRDC) note, and why do Japanese investors buy it?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>A PRDC is a long-dated ($10 - 30\text{Y}$) JPY-principal note whose annual coupon is linked to an FX spot rate such as `USD/JPY` or `AUD/JPY`: $C_t = \max(0, c_f (S_t / S_0) - c_d)$.</li>
+                            <li>Because domestic JPY interest rates have historically been near zero while USD/AUD rates are much higher, Japanese investors buy PRDCs to earn high foreign-rate-like coupons while keeping 100% JPY principal protection (conditional on issuer credit), selling Bermudan callability or knock-out triggers to boost yield.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q3: "Explain 'Cross-Gamma' in a Callable PRDC and why it challenges hedging desks."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>Cross-gamma is the mixed second derivative $\frac{\partial^2 V}{\partial S\,\partial r}$ — measuring how interest rate DV01 varies with FX spot (and how FX Delta varies with rates).</li>
+                            <li>In a Callable PRDC, if `USD/JPY` ($S$) surges, the issuer is expected to call the note early, collapsing expected duration to $\approx 1\text{Y}$ and shrinking rate DV01. If `USD/JPY` plunges, the note will not call and suddenly extends to $20 - 30\text{Y}$, exploding both JPY and USD DV01!</li>
+                            <li>Consequently, FX movements immediately destabilize the desk's interest rate hedges, requiring unified multi-factor hybrid models rather than separate FX and Rates books.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q4: "Explain the Quanto drift adjustment $-\rho_{S,X}\,\sigma_S\,\sigma_X$. When does a EUR-Quanto Call cost MORE than a local-currency call?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>Define $X$ as <strong>Domestic CCY per 1 Foreign CCY</strong> (e.g., EUR per 1 USD, or EUR per 1 JPY). Under the domestic risk-neutral measure, the foreign asset $S$ has drift $r_f - q_f - \rho_{S,X}\,\sigma_S\,\sigma_X$.</li>
+                            <li><strong>Forward Impact:</strong> Focusing on the covariance term, the quanto forward drift rises whenever <strong>$\rho_{S,X} < 0$</strong> — meaning the foreign asset tends to rally while the foreign currency weakens against EUR (classic Nikkei–JPY behavior). Holding discounting equal, this higher expected forward raises the EUR-Quanto Call price relative to $\rho = 0$ (while actual cross-currency price differences vs. a local call also reflect $r_d$ vs. $r_f$ discounting).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q5: "Decompose a 12-Month 2× Geared FX Accumulator. Why is it called 'I-Kill-You-Later'?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Decomposition:</strong> A strip of daily/monthly Knock-Out Forwards where on each fixing date the client is <strong>long $1\times$ Call($K$)</strong> and <strong>short $2\times$ Put($K$)</strong>, with all remaining periods knocked out if spot reaches $B_{\text{KO}} > S_0$.</li>
+                            <li><strong>Why the nickname:</strong> Clients enter at zero cost lured by a discounted buy strike ($K \approx 95\%$ of spot). If the currency rallies moderately, the contract knocks out early, cutting off upside. If the currency crashes below $K$, knock-out never triggers and the client is trapped buying <strong>double notional ($2\times$)</strong> well above market spot on every fixing until expiry.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q6 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q6: "How does FX volatility skew (25-Delta Risk Reversal) impact a Dual Currency Deposit vs. an FX Range Accrual?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>DCD:</strong> The client sells a single OTM put (or call) at strike $K$. Thus, pricing depends directly on the <strong>25Δ Risk Reversal (skew)</strong> on that wing. Stronger downside put skew increases put premium and boosts DCD yield.</li>
+                            <li><strong>FX Range Accrual:</strong> The client receives a strip of dual-boundary digitals inside $[L, U]$, hedged via call spreads at both $L$ and $U$. Its price depends heavily on <strong>ATM vol level</strong> and <strong>25Δ Butterfly (wing curvature)</strong> across both ends of the corridor rather than one-sided directional skew alone.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Navigation Footer -->
+        <div class="module-nav-footer">
+            <a href="03_Rate_Linked.html" class="module-nav-btn">
+                ← Module 03: Rate-Linked
+            </a>
+            <div style="font-family: var(--font-display); font-size: 0.8rem; color: var(--gold-light); letter-spacing: 0.08em; text-transform: uppercase;">
+                Next: Module 05 — Credit-Linked Notes &amp; Tranches
+            </div>
+            <a href="05_Credit_Linked.html" class="module-nav-btn">
+                Module 05 →
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Structured Products Academy · Module 04: FX-Linked &amp; Hybrid Structures · Built for S&amp;T &amp; Financial Engineering
+        </footer>
+
+    </div>
+
+    <!-- ==========================================================================
+         SCRIPTS: AMBIENT CANVAS, TAB CONTROLLER, FX SIMULATOR ENGINE, KATEX
+         ========================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        /* ===== 1. Ambient Luxury Gold Constellation Background ===== */
+        (function() {
+            const canvas = document.getElementById('ambientCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            let particles = [];
+            const count = 35;
+
+            function resize() {
+                const dpr = window.devicePixelRatio || 1;
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                ctx.scale(dpr, dpr);
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3,
+                        radius: Math.random() * 1.5 + 1.0,
+                        isGold: Math.random() > 0.35
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, w, h);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > w) p.vx *= -1;
+                    if (p.y < 0 || p.y > h) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.isGold ? 'rgba(212, 175, 55, 0.45)' : 'rgba(16, 185, 129, 0.40)';
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            const alpha = (1 - dist / 150) * 0.14;
+                            ctx.strokeStyle = p.isGold ? `rgba(212, 175, 55, ${alpha})` : `rgba(16, 185, 129, ${alpha})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                initParticles();
+            });
+
+            resize();
+            initParticles();
+            animate();
+        })();
+
+        /* ===== 2. Tab Navigation Controller ===== */
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+                this.classList.add('active');
+                const targetId = this.getAttribute('data-tab');
+                const targetPanel = document.getElementById(targetId);
+                if (targetPanel) {
+                    targetPanel.classList.add('active');
+                    if (targetId === 'tab-payoffs' && window.drawFxCanvas) {
+                        setTimeout(window.drawFxCanvas, 50);
+                    }
+                    if (window.renderMathInElement) {
+                        renderMathInElement(targetPanel, {
+                            delimiters: [
+                                { left: '$$', right: '$$', display: true },
+                                { left: '$', right: '$', display: false }
+                            ],
+                            throwOnError: false
+                        });
+                    }
+                }
+            });
+        });
+
+        /* ===== 3. Q&A Accordion Toggle ===== */
+        function toggleQA(card) {
+            card.classList.toggle('open');
+        }
+
+        /* ===== 4. Interactive FX & Hybrid Simulator ===== */
+        (function() {
+            const canvas = document.getElementById('fxCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const hud = document.getElementById('fxHud');
+            const hudL1 = document.getElementById('hudL1');
+            const hudV1 = document.getElementById('hudV1');
+            const hudL2 = document.getElementById('hudL2');
+            const hudV2 = document.getElementById('hudV2');
+            const hudL3 = document.getElementById('hudL3');
+            const hudV3 = document.getElementById('hudV3');
+
+            const scenarioRow = document.getElementById('scenarioRow');
+
+            // Sliders
+            const sliderDcdSpot = document.getElementById('sliderDcdSpot');
+            const sliderDcdStrike = document.getElementById('sliderDcdStrike');
+            const sliderDcdYield = document.getElementById('sliderDcdYield');
+            const sliderPrdcCf = document.getElementById('sliderPrdcCf');
+            const sliderPrdcCd = document.getElementById('sliderPrdcCd');
+            const sliderPrdcKo = document.getElementById('sliderPrdcKo');
+            const sliderAccStrike = document.getElementById('sliderAccStrike');
+            const sliderAccKo = document.getElementById('sliderAccKo');
+            const sliderAccGear = document.getElementById('sliderAccGear');
+            const sliderQCorr = document.getElementById('sliderQCorr');
+            const sliderQSigS = document.getElementById('sliderQSigS');
+            const sliderQSigX = document.getElementById('sliderQSigX');
+
+            // Badges
+            const valDcdSpot = document.getElementById('valDcdSpot');
+            const valDcdStrike = document.getElementById('valDcdStrike');
+            const valDcdYield = document.getElementById('valDcdYield');
+            const valPrdcCf = document.getElementById('valPrdcCf');
+            const valPrdcCd = document.getElementById('valPrdcCd');
+            const valPrdcKo = document.getElementById('valPrdcKo');
+            const valAccStrike = document.getElementById('valAccStrike');
+            const valAccKo = document.getElementById('valAccKo');
+            const valAccGear = document.getElementById('valAccGear');
+            const valQCorr = document.getElementById('valQCorr');
+            const valQSigS = document.getElementById('valQSigS');
+            const valQSigX = document.getElementById('valQSigX');
+
+            // KPIs
+            const kpiTitle = document.getElementById('kpiTitle');
+            const kpiL1 = document.getElementById('kpiL1'); const kpiV1 = document.getElementById('kpiV1');
+            const kpiL2 = document.getElementById('kpiL2'); const kpiV2 = document.getElementById('kpiV2');
+            const kpiL3 = document.getElementById('kpiL3'); const kpiV3 = document.getElementById('kpiV3');
+            const kpiL4 = document.getElementById('kpiL4'); const kpiV4 = document.getElementById('kpiV4');
+            const btnReset = document.getElementById('btnResetSim');
+
+            let currentMode = 'dcd'; // 'dcd', 'prdc', 'accum', 'quanto'
+            let currentScenario = 'range';
+            let mousePos = null;
+
+            // Preset FX paths
+            const prdcPaths = {
+                'range':    [150, 152, 148, 151, 154, 149, 152, 155, 151, 150],
+                'rally':    [150, 154, 159, 166, 170, 173, 176, 178, 180, 182], // USD rallies vs JPY -> KO
+                'crash':    [150, 142, 132, 121, 114, 110, 108, 112, 115, 118], // JPY surges -> zero coupons
+                'reversal': [150, 156, 161, 153, 138, 126, 132, 144, 152, 158]
+            };
+
+            const accPaths = {
+                'range':    [1.08, 1.07, 1.09, 1.06, 1.08, 1.10, 1.07, 1.05, 1.07, 1.09, 1.08, 1.09],
+                'rally':    [1.08, 1.10, 1.12, 1.15, 1.17, 1.18, 1.19, 1.20, 1.21, 1.20, 1.19, 1.21], // Hits KO early
+                'crash':    [1.08, 1.05, 1.01, 0.98, 0.95, 0.93, 0.92, 0.94, 0.93, 0.91, 0.92, 0.90], // 2x geared trap
+                'reversal': [1.08, 1.11, 1.09, 1.04, 0.99, 0.96, 1.00, 1.04, 1.07, 1.10, 1.12, 1.14]
+            };
+
+            function numOr(val, fallback) {
+                const n = parseFloat(val);
+                return Number.isFinite(n) ? n : fallback;
+            }
+
+            function getParams() {
+                return {
+                    dcdSpot: numOr(sliderDcdSpot.value, 1.08),
+                    dcdStrike: numOr(sliderDcdStrike.value, 1.05),
+                    dcdYield: numOr(sliderDcdYield.value, 12.0),
+                    prdcCf: numOr(sliderPrdcCf.value, 8.50),
+                    prdcCd: numOr(sliderPrdcCd.value, 4.00),
+                    prdcKo: numOr(sliderPrdcKo.value, 165),
+                    accStrike: numOr(sliderAccStrike.value, 1.03),
+                    accKo: numOr(sliderAccKo.value, 1.13),
+                    accGear: numOr(sliderAccGear.value, 2.0),
+                    qCorr: numOr(sliderQCorr.value, 0.40),
+                    qSigS: numOr(sliderQSigS.value, 20.0),
+                    qSigX: numOr(sliderQSigX.value, 10.0)
+                };
+            }
+
+            function calcDcdPayoff(st, strike, annYield) {
+                const cpn3M = annYield * 0.25; // 3M accrual
+                const principal = st >= strike ? 100 : 100 * (st / strike);
+                return principal + cpn3M;
+            }
+
+            function drawDcd(w, h, p) {
+                const pad = { left: 56, right: 26, top: 28, bottom: 40 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                const minX = 0.90, maxX = 1.25;
+                const minY = 80, maxY = 115;
+                const toX = v => pad.left + ((v - minX) / (maxX - minX)) * plotW;
+                const toY = v => pad.top + plotH - ((v - minY) / (maxY - minY)) * plotH;
+                const fromX = cx => minX + ((cx - pad.left) / plotW) * (maxX - minX);
+
+                // Grid
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.lineWidth = 1;
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'center';
+
+                for (let x = 0.90; x <= 1.251; x += 0.05) {
+                    const cx = toX(x);
+                    ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + plotH); ctx.stroke();
+                    ctx.fillText(x.toFixed(2), cx, pad.top + plotH + 16);
+                }
+                ctx.textAlign = 'right';
+                for (let y = 85; y <= 115; y += 5) {
+                    const cy = toY(y);
+                    ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(pad.left + plotW, cy); ctx.stroke();
+                    ctx.fillText(y + '%', pad.left - 8, cy + 3);
+                }
+
+                // 100% Par Line
+                const parY = toY(100);
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+                ctx.beginPath(); ctx.moveTo(pad.left, parY); ctx.lineTo(pad.left + plotW, parY); ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Strike K Line
+                const kX = toX(p.dcdStrike);
+                ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = '#e11d48';
+                ctx.beginPath(); ctx.moveTo(kX, pad.top); ctx.lineTo(kX, pad.top + plotH); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#fb7185';
+                ctx.textAlign = 'left';
+                ctx.fillText('Strike K = ' + p.dcdStrike.toFixed(4), kX + 6, pad.top + 16);
+
+                // Payoff Curve
+                ctx.beginPath();
+                ctx.strokeStyle = '#d4af37';
+                ctx.lineWidth = 2.8;
+                for (let st = minX; st <= maxX; st += 0.002) {
+                    const pay = calcDcdPayoff(st, p.dcdStrike, p.dcdYield);
+                    const cx = toX(st), cy = toY(pay);
+                    if (st === minX) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                }
+                ctx.stroke();
+
+                // Active Spot Dot
+                const curPay = calcDcdPayoff(p.dcdSpot, p.dcdStrike, p.dcdYield);
+                const curX = toX(p.dcdSpot), curY = toY(curPay);
+                ctx.beginPath();
+                ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+                ctx.fillStyle = curPay >= 100 ? '#10b981' : '#e11d48';
+                ctx.fill();
+                ctx.strokeStyle = '#f3e5ab';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Hover HUD
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const hs = Math.max(minX, Math.min(maxX, fromX(mousePos.x)));
+                    const hp = calcDcdPayoff(hs, p.dcdStrike, p.dcdYield);
+                    const hx = toX(hs), hy = toY(hp);
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath();
+                    ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + plotH);
+                    ctx.moveTo(pad.left, hy); ctx.lineTo(pad.left + plotW, hy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = 'EUR/USD:'; hudV1.textContent = hs.toFixed(4);
+                    hudL2.textContent = 'USD MTM:'; hudV2.textContent = hp.toFixed(2) + '%';
+                    hudL3.textContent = 'Outcome:';
+                    hudV3.textContent = hs >= p.dcdStrike ? 'USD Repaid' : 'Converted to EUR';
+                    hudV3.style.color = hs >= p.dcdStrike ? '#34d399' : '#fb7185';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                // KPIs
+                const cpn3M = p.dcdYield * 0.25;
+                const breakeven = p.dcdStrike * (1 - cpn3M / 100);
+                kpiTitle.textContent = 'DCD Terminal Outcome (3M USD Base)';
+                kpiL1.textContent = 'Conversion Status:';
+                if (p.dcdSpot >= p.dcdStrike) {
+                    kpiV1.textContent = `USD Retained (>= ${p.dcdStrike.toFixed(4)})`;
+                    kpiV1.className = 'val emerald';
+                } else {
+                    kpiV1.textContent = `Converted to EUR @ ${p.dcdStrike.toFixed(4)}`;
+                    kpiV1.className = 'val crimson';
+                }
+                kpiL2.textContent = '3M Coupon Earned:'; kpiV2.textContent = `+${cpn3M.toFixed(2)}%`; kpiV2.className = 'val gold';
+                kpiL3.textContent = 'USD Mark-to-Market:'; kpiV3.textContent = `${curPay.toFixed(2)}%`;
+                kpiV3.className = curPay >= 100 ? 'val emerald' : 'val crimson';
+                kpiL4.textContent = 'Breakeven EUR/USD:'; kpiV4.textContent = breakeven.toFixed(4); kpiV4.className = 'val gold';
+            }
+
+            function drawPrdc(w, h, p) {
+                const path = prdcPaths[currentScenario];
+                const years = 10;
+                const s0 = 150.0;
+                const coupons = [];
+                let koYear = -1;
+                let cumul = 0;
+
+                for (let i = 0; i < years; i++) {
+                    if (koYear !== -1) {
+                        coupons.push(0);
+                        continue;
+                    }
+                    const st = path[i];
+                    const cpn = Math.max(0, p.prdcCf * (st / s0) - p.prdcCd);
+                    coupons.push(cpn);
+                    cumul += cpn;
+                    if (st >= p.prdcKo) {
+                        koYear = i + 1;
+                    }
+                }
+
+                const activeYears = koYear !== -1 ? koYear : years;
+                const pad = { left: 52, right: 26, top: 26, bottom: 32 };
+                const plotW = w - pad.left - pad.right;
+                const topH = (h - pad.top - pad.bottom) * 0.52;
+                const gapH = 26;
+                const botTop = pad.top + topH + gapH;
+                const botH = (h - pad.top - pad.bottom) - topH - gapH;
+
+                const toX = idx => pad.left + ((idx + 0.5) / years) * plotW;
+                const minS = 100, maxS = 190;
+                const toTopY = s => pad.top + topH - ((s - minS) / (maxS - minS)) * topH;
+                const maxC = 10;
+                const toBotY = c => botTop + botH - (Math.min(maxC, c) / maxC) * botH;
+
+                // Top grid
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'right';
+                [110, 130, 150, 170].forEach(sv => {
+                    const y = toTopY(sv);
+                    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+                    ctx.fillText(sv, pad.left - 8, y + 3);
+                });
+
+                // Zero Coupon Threshold & KO Line
+                const floorFx = s0 * (p.prdcCd / p.prdcCf);
+                if (floorFx >= minS && floorFx <= maxS) {
+                    const fy = toTopY(floorFx);
+                    ctx.setLineDash([4, 4]); ctx.strokeStyle = '#e11d48';
+                    ctx.beginPath(); ctx.moveTo(pad.left, fy); ctx.lineTo(pad.left + plotW, fy); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#fb7185'; ctx.textAlign = 'left';
+                    ctx.fillText(`0% Coupon Threshold (${floorFx.toFixed(1)})`, pad.left + 6, fy - 4);
+                }
+
+                const ky = toTopY(p.prdcKo);
+                ctx.setLineDash([4, 4]); ctx.strokeStyle = '#d4af37';
+                ctx.beginPath(); ctx.moveTo(pad.left, ky); ctx.lineTo(pad.left + plotW, ky); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#f3e5ab'; ctx.textAlign = 'left';
+                ctx.fillText(`Knock-Out Trigger (${p.prdcKo.toFixed(0)})`, pad.left + 6, Math.max(pad.top + 12, ky - 4));
+
+                // Spot Path
+                ctx.beginPath();
+                ctx.strokeStyle = '#f3e5ab';
+                ctx.lineWidth = 2.2;
+                for (let i = 0; i < activeYears; i++) {
+                    const x = toX(i), y = toTopY(path[i]);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                for (let i = 0; i < activeYears; i++) {
+                    const x = toX(i), y = toTopY(path[i]);
+                    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = (koYear === i + 1) ? '#d4af37' : (coupons[i] > 0 ? '#10b981' : '#e11d48');
+                    ctx.fill();
+                }
+
+                // Bottom Coupon Bars
+                ctx.fillStyle = '#d4af37'; ctx.font = '10px "Cinzel", serif'; ctx.textAlign = 'left';
+                ctx.fillText('ANNUAL JPY COUPON PAID (% P.A.)', pad.left, botTop - 8);
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.16)';
+                ctx.beginPath(); ctx.moveTo(pad.left, botTop + botH); ctx.lineTo(pad.left + plotW, botTop + botH); ctx.stroke();
+
+                ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = '#647d71'; ctx.textAlign = 'right';
+                [0, 5, 10].forEach(cv => ctx.fillText(cv + '%', pad.left - 8, toBotY(cv) + 3));
+
+                const barW = Math.max(12, (plotW / years) * 0.56);
+                for (let i = 0; i < years; i++) {
+                    const x = toX(i);
+                    ctx.fillStyle = '#647d71'; ctx.textAlign = 'center';
+                    ctx.fillText('Y' + (i + 1), x, botTop + botH + 16);
+                    if (i < activeYears) {
+                        const yTop = toBotY(coupons[i]);
+                        const bH = (botTop + botH) - yTop;
+                        if (bH > 0.5) {
+                            ctx.fillStyle = (koYear === i + 1) ? 'rgba(212, 175, 55, 0.75)' : 'rgba(16, 185, 129, 0.45)';
+                            ctx.fillRect(x - barW / 2, yTop, barW, bH);
+                            ctx.strokeStyle = (koYear === i + 1) ? '#f3e5ab' : '#34d399';
+                            ctx.strokeRect(x - barW / 2, yTop, barW, bH);
+                        }
+                    }
+                }
+
+                // Hover HUD
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const idx = Math.max(0, Math.min(activeYears - 1, Math.floor(((mousePos.x - pad.left) / plotW) * years)));
+                    const hx = toX(idx);
+                    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, botTop + botH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = `Year ${idx + 1} USD/JPY:`; hudV1.textContent = path[idx].toFixed(1);
+                    hudL2.textContent = 'JPY Coupon:'; hudV2.textContent = coupons[idx].toFixed(2) + '%';
+                    hudL3.textContent = 'Status:';
+                    hudV3.textContent = (koYear === idx + 1) ? 'Knocked Out @ Par' : (coupons[idx] > 0 ? 'Coupon Paid' : '0% Floor');
+                    hudV3.style.color = (koYear === idx + 1) ? '#d4af37' : (coupons[idx] > 0 ? '#34d399' : '#fb7185');
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                const avg = cumul / activeYears;
+                kpiTitle.textContent = '10Y PRDC Lifecycle Summary';
+                kpiL1.textContent = 'Termination Event:';
+                kpiV1.textContent = koYear !== -1 ? `Knocked Out at Year ${koYear}` : 'Held to Maturity (10Y)';
+                kpiV1.className = koYear !== -1 ? 'val gold' : 'val emerald';
+                kpiL2.textContent = 'Avg. JPY Coupon:'; kpiV2.textContent = `${avg.toFixed(2)}% p.a.`; kpiV2.className = avg > 0 ? 'val emerald' : 'val crimson';
+                kpiL3.textContent = 'Cumulative Coupons:'; kpiV3.textContent = `${cumul.toFixed(2)}%`; kpiV3.className = 'val gold';
+                kpiL4.textContent = '0% Coupon Floor FX:'; kpiV4.textContent = `USD/JPY ${floorFx.toFixed(1)}`; kpiV4.className = 'val crimson';
+            }
+
+            function drawAccum(w, h, p) {
+                const path = accPaths[currentScenario];
+                const months = 12;
+                let koMonth = -1;
+                let totalUnits = 0;
+                let totalCostUsd = 0;
+                const unitsArr = [];
+
+                for (let i = 0; i < months; i++) {
+                    if (koMonth !== -1) {
+                        unitsArr.push(0);
+                        continue;
+                    }
+                    const st = path[i];
+                    if (st >= p.accKo) {
+                        koMonth = i + 1;
+                        unitsArr.push(0);
+                        continue;
+                    }
+                    const mult = st < p.accStrike ? p.accGear : 1.0;
+                    unitsArr.push(mult);
+                    totalUnits += mult;
+                    totalCostUsd += mult * p.accStrike;
+                }
+
+                const activeMonths = koMonth !== -1 ? koMonth : months;
+                const pad = { left: 54, right: 26, top: 26, bottom: 32 };
+                const plotW = w - pad.left - pad.right;
+                const topH = (h - pad.top - pad.bottom) * 0.56;
+                const gapH = 24;
+                const botTop = pad.top + topH + gapH;
+                const botH = (h - pad.top - pad.bottom) - topH - gapH;
+
+                const toX = idx => pad.left + ((idx + 0.5) / months) * plotW;
+                const minS = 0.88, maxS = 1.24;
+                const toTopY = s => pad.top + topH - ((s - minS) / (maxS - minS)) * topH;
+                const maxU = 3.2;
+                const toBotY = u => botTop + botH - (u / maxU) * botH;
+
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'right';
+                [0.90, 1.00, 1.10, 1.20].forEach(sv => {
+                    const y = toTopY(sv);
+                    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+                    ctx.fillText(sv.toFixed(2), pad.left - 8, y + 3);
+                });
+
+                // Strike K & KO lines
+                const yK = toTopY(p.accStrike);
+                ctx.setLineDash([4, 4]); ctx.strokeStyle = '#e11d48';
+                ctx.beginPath(); ctx.moveTo(pad.left, yK); ctx.lineTo(pad.left + plotW, yK); ctx.stroke();
+                ctx.fillStyle = '#fb7185'; ctx.textAlign = 'left';
+                ctx.fillText(`Strike K = ${p.accStrike.toFixed(3)} (${p.accGear.toFixed(1)}x below)`, pad.left + 6, yK + 12);
+
+                const yKo = toTopY(p.accKo);
+                ctx.strokeStyle = '#d4af37';
+                ctx.beginPath(); ctx.moveTo(pad.left, yKo); ctx.lineTo(pad.left + plotW, yKo); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#f3e5ab';
+                ctx.fillText(`KO Barrier = ${p.accKo.toFixed(3)}`, pad.left + 6, yKo - 4);
+
+                // Path
+                ctx.beginPath(); ctx.strokeStyle = '#f3e5ab'; ctx.lineWidth = 2.2;
+                for (let i = 0; i < activeMonths; i++) {
+                    const x = toX(i), y = toTopY(path[i]);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                for (let i = 0; i < activeMonths; i++) {
+                    const x = toX(i), y = toTopY(path[i]);
+                    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = (koMonth === i + 1) ? '#d4af37' : (unitsArr[i] > 1 ? '#e11d48' : '#10b981');
+                    ctx.fill();
+                }
+
+                // Bottom Units Accumulated Bars
+                ctx.fillStyle = '#d4af37'; ctx.font = '10px "Cinzel", serif'; ctx.textAlign = 'left';
+                ctx.fillText('MONTHLY EUR UNITS BOUGHT (1x vs GEARED)', pad.left, botTop - 8);
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.16)';
+                ctx.beginPath(); ctx.moveTo(pad.left, botTop + botH); ctx.lineTo(pad.left + plotW, botTop + botH); ctx.stroke();
+
+                const barW = Math.max(10, (plotW / months) * 0.56);
+                for (let i = 0; i < months; i++) {
+                    const x = toX(i);
+                    ctx.fillStyle = '#647d71'; ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+                    ctx.fillText('M' + (i + 1), x, botTop + botH + 16);
+                    if (unitsArr[i] > 0) {
+                        const yTop = toBotY(unitsArr[i]);
+                        const bH = (botTop + botH) - yTop;
+                        ctx.fillStyle = unitsArr[i] > 1 ? 'rgba(225, 29, 72, 0.45)' : 'rgba(16, 185, 129, 0.45)';
+                        ctx.fillRect(x - barW / 2, yTop, barW, bH);
+                        ctx.strokeStyle = unitsArr[i] > 1 ? '#fb7185' : '#34d399';
+                        ctx.strokeRect(x - barW / 2, yTop, barW, bH);
+                    }
+                }
+
+                // Hover HUD
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const idx = Math.max(0, Math.min(activeMonths - 1, Math.floor(((mousePos.x - pad.left) / plotW) * months)));
+                    const hx = toX(idx);
+                    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, botTop + botH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = `Month ${idx + 1} Spot:`; hudV1.textContent = path[idx].toFixed(4);
+                    hudL2.textContent = 'Units Bought:'; hudV2.textContent = unitsArr[idx].toFixed(1) + 'x';
+                    hudL3.textContent = 'Regime:';
+                    hudV3.textContent = koMonth === idx + 1 ? 'Knocked Out' : (unitsArr[idx] > 1 ? 'Geared Downside' : 'Normal 1x');
+                    hudV3.style.color = koMonth === idx + 1 ? '#d4af37' : (unitsArr[idx] > 1 ? '#fb7185' : '#34d399');
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                const finalSpot = path[activeMonths - 1];
+                const mtmUsdPnl = totalUnits * (finalSpot - p.accStrike);
+                kpiTitle.textContent = '12M Accumulator Exposure';
+                kpiL1.textContent = 'Contract Status:';
+                kpiV1.textContent = koMonth !== -1 ? `Knocked Out at Month ${koMonth}` : 'Completed All 12 Fixings';
+                kpiV1.className = koMonth !== -1 ? 'val gold' : 'val emerald';
+                kpiL2.textContent = 'Total Units Bought:'; kpiV2.textContent = `${totalUnits.toFixed(1)} × Base Q`; kpiV2.className = 'val gold';
+                kpiL3.textContent = 'Final / KO Spot:'; kpiV3.textContent = finalSpot.toFixed(4); kpiV3.className = 'val emerald';
+                kpiL4.textContent = 'Accum. Spot P&L:';
+                kpiV4.textContent = `${(mtmUsdPnl >= 0 ? '+' : '')}${(mtmUsdPnl * 100).toFixed(1)}% of Q`;
+                kpiV4.className = mtmUsdPnl >= 0 ? 'val emerald' : 'val crimson';
+            }
+
+            function drawQuanto(w, h, p) {
+                const pad = { left: 56, right: 26, top: 28, bottom: 40 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                const minR = -1.0, maxR = 1.0;
+                const minD = -6.0, maxD = 6.0;
+                const toX = r => pad.left + ((r - minR) / (maxR - minR)) * plotW;
+                const toY = d => pad.top + plotH - ((d - minD) / (maxD - minD)) * plotH;
+                const fromX = cx => minR + ((cx - pad.left) / plotW) * (maxR - minR);
+
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'center';
+
+                [-0.8, -0.4, 0, 0.4, 0.8].forEach(rv => {
+                    const cx = toX(rv);
+                    ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + plotH); ctx.stroke();
+                    ctx.fillText((rv > 0 ? '+' : '') + rv.toFixed(1), cx, pad.top + plotH + 16);
+                });
+                ctx.textAlign = 'right';
+                [-4, -2, 0, 2, 4].forEach(dv => {
+                    const cy = toY(dv);
+                    ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(pad.left + plotW, cy); ctx.stroke();
+                    ctx.fillText((dv > 0 ? '+' : '') + dv.toFixed(1) + '%', pad.left - 8, cy + 3);
+                });
+
+                // Zero reference lines
+                const y0 = toY(0), x0 = toX(0);
+                ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(212, 175, 55, 0.32)';
+                ctx.beginPath(); ctx.moveTo(pad.left, y0); ctx.lineTo(pad.left + plotW, y0); ctx.moveTo(x0, pad.top); ctx.lineTo(x0, pad.top + plotH); ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Drift adjustment line: -rho * sigS * sigX * 100
+                ctx.beginPath(); ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2.8;
+                for (let r = minR; r <= maxR; r += 0.05) {
+                    const adj = -r * (p.qSigS / 100) * (p.qSigX / 100) * 100;
+                    const cx = toX(r), cy = toY(adj);
+                    if (r === minR) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+                }
+                ctx.stroke();
+
+                const curAdj = -p.qCorr * (p.qSigS / 100) * (p.qSigX / 100) * 100;
+                const curX = toX(p.qCorr), curY = toY(curAdj);
+                ctx.beginPath(); ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+                ctx.fillStyle = curAdj >= 0 ? '#10b981' : '#e11d48';
+                ctx.fill();
+                ctx.strokeStyle = '#f3e5ab'; ctx.lineWidth = 2; ctx.stroke();
+
+                ctx.fillStyle = '#d4af37'; ctx.font = '11px "Cinzel", serif'; ctx.textAlign = 'left';
+                ctx.fillText('QUANTO DRIFT ADJ. (-ρ · σS · σX) VS CORRELATION', pad.left + 8, pad.top + 16);
+
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const hr = Math.max(minR, Math.min(maxR, fromX(mousePos.x)));
+                    const ha = -hr * (p.qSigS / 100) * (p.qSigX / 100) * 100;
+                    const hx = toX(hr), hy = toY(ha);
+                    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = 'Corr ρ(S,X):'; hudV1.textContent = (hr >= 0 ? '+' : '') + hr.toFixed(2);
+                    hudL2.textContent = 'Drift Adj:'; hudV2.textContent = (ha >= 0 ? '+' : '') + ha.toFixed(2) + '% p.a.';
+                    hudL3.textContent = 'Call Impact:';
+                    hudV3.textContent = ha >= 0 ? 'Fwd Higher (Pricier)' : 'Fwd Lower (Cheaper)';
+                    hudV3.style.color = ha >= 0 ? '#34d399' : '#fb7185';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                // Assume rf = 4.5%, qf = 1.5% for baseline foreign drift = +3.0%
+                const baseFwd = 3.0;
+                const quantoFwd = baseFwd + curAdj;
+                kpiTitle.textContent = 'Quanto Forward Drift Impact (rf=4.5%, q=1.5%)';
+                kpiL1.textContent = 'Covariance Drift Adj:';
+                kpiV1.textContent = `${curAdj >= 0 ? '+' : ''}${curAdj.toFixed(2)}% p.a.`;
+                kpiV1.className = curAdj >= 0 ? 'val emerald' : 'val crimson';
+                kpiL2.textContent = 'Unhedged Asset Drift:'; kpiV2.textContent = '+3.00% p.a.'; kpiV2.className = 'val gold';
+                kpiL3.textContent = 'Quanto Asset Drift:'; kpiV3.textContent = `${quantoFwd >= 0 ? '+' : ''}${quantoFwd.toFixed(2)}% p.a.`;
+                kpiV3.className = quantoFwd >= baseFwd ? 'val emerald' : 'val crimson';
+                kpiL4.textContent = 'Quanto Call vs Local:';
+                kpiV4.textContent = curAdj >= 0 ? 'Higher Forward' : 'Lower Forward';
+                kpiV4.className = 'val gold';
+            }
+
+            function draw() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const w = rect.width;
+                const h = rect.height;
+
+                if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+                    canvas.width = w * dpr;
+                    canvas.height = h * dpr;
+                    ctx.scale(dpr, dpr);
+                }
+
+                ctx.clearRect(0, 0, w, h);
+                const p = getParams();
+
+                // Update badges
+                valDcdSpot.textContent = p.dcdSpot.toFixed(4);
+                valDcdStrike.textContent = p.dcdStrike.toFixed(4);
+                valDcdYield.textContent = p.dcdYield.toFixed(1) + '%';
+                valPrdcCf.textContent = p.prdcCf.toFixed(2) + '%';
+                valPrdcCd.textContent = p.prdcCd.toFixed(2) + '%';
+                valPrdcKo.textContent = p.prdcKo.toFixed(1);
+                valAccStrike.textContent = p.accStrike.toFixed(4);
+                valAccKo.textContent = p.accKo.toFixed(4);
+                valAccGear.textContent = p.accGear.toFixed(1) + 'x';
+                valQCorr.textContent = (p.qCorr >= 0 ? '+' : '') + p.qCorr.toFixed(2);
+                valQSigS.textContent = p.qSigS.toFixed(1) + '%';
+                valQSigX.textContent = p.qSigX.toFixed(1) + '%';
+
+                if (currentMode === 'dcd') drawDcd(w, h, p);
+                else if (currentMode === 'prdc') drawPrdc(w, h, p);
+                else if (currentMode === 'accum') drawAccum(w, h, p);
+                else if (currentMode === 'quanto') drawQuanto(w, h, p);
+            }
+
+            window.drawFxCanvas = draw;
+
+            document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.mode-tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMode = this.getAttribute('data-mode');
+                    scenarioRow.style.display = (currentMode === 'prdc' || currentMode === 'accum') ? 'flex' : 'none';
+                    document.querySelectorAll('#controlsPanel .slider-item').forEach(item => {
+                        const modes = item.getAttribute('data-modes').split(' ');
+                        item.style.display = modes.includes(currentMode) ? 'flex' : 'none';
+                    });
+                    draw();
+                });
+            });
+
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentScenario = this.getAttribute('data-scenario');
+                    draw();
+                });
+            });
+
+            [
+                sliderDcdSpot, sliderDcdStrike, sliderDcdYield,
+                sliderPrdcCf, sliderPrdcCd, sliderPrdcKo,
+                sliderAccStrike, sliderAccKo, sliderAccGear,
+                sliderQCorr, sliderQSigS, sliderQSigX
+            ].forEach(s => {
+                if (s) s.addEventListener('input', draw);
+            });
+
+            btnReset.addEventListener('click', function() {
+                sliderDcdSpot.value = 1.08; sliderDcdStrike.value = 1.05; sliderDcdYield.value = 12.0;
+                sliderPrdcCf.value = 8.50; sliderPrdcCd.value = 4.00; sliderPrdcKo.value = 165;
+                sliderAccStrike.value = 1.03; sliderAccKo.value = 1.13; sliderAccGear.value = 2.0;
+                sliderQCorr.value = 0.40; sliderQSigS.value = 20; sliderQSigX.value = 10;
+                draw();
+            });
+
+            canvas.addEventListener('mousemove', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+                draw();
+            });
+
+            canvas.addEventListener('mouseleave', function() {
+                mousePos = null;
+                draw();
+            });
+
+            window.addEventListener('resize', draw);
+            draw();
+        })();
+
+        /* ===== 5. Initial KaTeX Rendering ===== */
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>
