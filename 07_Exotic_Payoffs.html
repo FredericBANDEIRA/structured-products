@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 07: Exotic Payoff Building Blocks — Structured Products Academy</title>
+    <meta name="description" content="Master exotic structured payoff building blocks: Worst-Of and Best-Of rainbows, Cliquets/Ratchets, Napoleons, Himalayas, Lookbacks, forward volatility risk, and Local Vol vs. Stochastic Vol model risk.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        /* ==========================================================================
+           DARK LUXURY EMERALD & GOLD DESIGN SYSTEM
+           Swiss Private Wealth • Institutional Structuring Desk • Haute Finance
+           ========================================================================== */
+        :root {
+            --bg: #040907;
+            --bg-alt: #07120e;
+            --bg-card: #0b1a14;
+            --surface: #0f221a;
+            --surface-2: #142c22;
+            --surface-3: #1a382b;
+            --surface-hover: #1f4233;
+
+            /* Metallic Burnished Gold Accents */
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-bright: #dfb743;
+            --gold-dark: #997819;
+            --gold-dim: rgba(212, 175, 55, 0.12);
+            --gold-glow: rgba(212, 175, 55, 0.22);
+            --gold-strong-glow: rgba(212, 175, 55, 0.40);
+            --border-gold: rgba(212, 175, 55, 0.25);
+            --border-gold-subtle: rgba(212, 175, 55, 0.14);
+
+            /* Imperial Deep Emerald */
+            --emerald: #10b981;
+            --emerald-light: #34d399;
+            --emerald-dark: #059669;
+            --emerald-dim: rgba(16, 185, 129, 0.12);
+            --emerald-glow: rgba(16, 185, 129, 0.25);
+
+            /* Downside Risk / Barrier Crimson */
+            --crimson: #e11d48;
+            --crimson-light: #fb7185;
+            --crimson-dim: rgba(225, 29, 72, 0.15);
+
+            /* Typography & Hairlines */
+            --text-primary: #f8faf9;
+            --text-secondary: #9cb3a8;
+            --text-muted: #647d71;
+            --text-gold: #e5c86c;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hairline: rgba(212, 175, 55, 0.18);
+
+            /* Typography Stacks */
+            --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+            --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+            /* Radii & Transitions */
+            --radius-xs: 4px;
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.65;
+            font-weight: 400;
+        }
+
+        /* Ambient Canvas */
+        .ambient-canvas-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .ambient-canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Layout Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 28px 100px;
+        }
+
+        /* Navigation Bar */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 18px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 24px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-family: var(--font-body);
+            font-size: 0.84rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: var(--transition);
+            padding: 6px 14px;
+            border-radius: var(--radius-xs);
+            border: 1px solid transparent;
+        }
+
+        .back-link:hover {
+            color: var(--gold-light);
+            background: var(--surface);
+            border-color: var(--border-gold);
+            transform: translateX(-3px);
+        }
+
+        .back-link svg {
+            width: 15px;
+            height: 15px;
+            stroke-width: 2;
+            transition: transform 0.2s ease;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+
+        .nav-progress-cluster {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .module-badge {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            color: var(--gold);
+            background: var(--gold-dim);
+            border: 1px solid var(--border-gold);
+            padding: 5px 14px;
+            border-radius: var(--radius-xs);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .module-progress-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .dot.active {
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold);
+            border-color: var(--gold-light);
+        }
+
+        /* Header */
+        .module-header {
+            text-align: center;
+            padding: 24px 0 32px;
+        }
+
+        .module-kicker {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.24em;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .module-header h1 {
+            font-family: var(--font-display);
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .module-header h1 span.gold-highlight {
+            background: linear-gradient(135deg, #ffffff 0%, #f3e5ab 45%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-header .subtitle {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 720px;
+            margin: 0 auto;
+            font-weight: 350;
+            line-height: 1.65;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 36px;
+            overflow-x: auto;
+            padding-bottom: 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: var(--transition);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .nav-tab:hover {
+            color: var(--gold-light);
+        }
+
+        .nav-tab.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+            text-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Content */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 32px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-hairline);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card h2 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h3 {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin: 24px 0 12px;
+            letter-spacing: 0.03em;
+        }
+
+        .card p, .card li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-weight: 350;
+        }
+
+        .card ul, .card ol {
+            padding-left: 20px;
+            margin: 12px 0;
+        }
+
+        .card li {
+            margin-bottom: 8px;
+        }
+
+        .card li strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Formula Blocks */
+        .formula-block {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+            padding: 18px 22px;
+            margin: 20px 0;
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .formula-label {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        /* Grids & Boxes */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 820px) {
+            .two-col-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-box {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 20px;
+        }
+
+        .feature-box-title {
+            font-family: var(--font-display);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 22px 0;
+            border-radius: var(--radius-xs);
+            border: 1px solid var(--border-hairline);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        th {
+            background: var(--surface-2);
+            font-family: var(--font-display);
+            color: var(--gold-light);
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-gold);
+            white-space: nowrap;
+            letter-spacing: 0.05em;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 350;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(212, 175, 55, 0.03);
+            color: var(--text-primary);
+        }
+
+        /* Alert Boxes */
+        .alert-box {
+            background: var(--surface);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+            padding: 16px 20px;
+            margin: 20px 0;
+            font-size: 0.88rem;
+        }
+
+        .alert-box.tip {
+            border-left-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.06);
+        }
+
+        .alert-box.warning {
+            border-left-color: var(--crimson);
+            background: rgba(225, 29, 72, 0.06);
+        }
+
+        .alert-title {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 6px;
+        }
+
+        .alert-box.tip .alert-title { color: var(--emerald-light); }
+        .alert-box.warning .alert-title { color: var(--crimson-light); }
+        .alert-box .alert-title { color: var(--gold); }
+
+        /* ==========================================================================
+           INTERACTIVE EXOTIC PAYOFF EXPLORER (CANVAS ENGINE)
+           ========================================================================== */
+        .sim-container {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 28px;
+            align-items: stretch;
+            margin: 24px 0;
+        }
+
+        @media (max-width: 960px) {
+            .sim-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-card {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 18px;
+            position: relative;
+        }
+
+        .mode-tabs-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .mode-tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            padding: 7px 14px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .mode-tab-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+        }
+
+        .mode-tab-btn.active {
+            background: var(--gold);
+            color: #040907;
+            border-color: var(--gold);
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .scenario-selector-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .scenario-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 5px 10px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .scenario-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+        }
+
+        .scenario-btn.active {
+            background: var(--emerald-dim);
+            color: var(--emerald-light);
+            border-color: var(--emerald);
+            font-weight: 600;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 390px;
+        }
+
+        .canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .canvas-hud {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(7, 18, 14, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 8px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        .canvas-hud-line {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .canvas-hud-line:last-child { margin-bottom: 0; }
+        .canvas-hud-line span.label { color: var(--text-muted); }
+        .canvas-hud-line span.val { color: var(--gold); font-weight: 600; }
+
+        .sim-controls {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .slider-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-badge {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--gold);
+            background: var(--surface);
+            border: 1px solid var(--border-gold-subtle);
+            padding: 2px 8px;
+            border-radius: var(--radius-xs);
+            font-weight: 600;
+        }
+
+        .control-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            background: var(--surface-2);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .control-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--gold-glow);
+            transition: transform 0.15s ease;
+            border: 1.5px solid #040907;
+        }
+
+        .control-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--gold-light);
+        }
+
+        .kpi-panel {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 16px;
+        }
+
+        .kpi-title {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--gold);
+            letter-spacing: 0.14em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .kpi-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+        }
+
+        .kpi-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .kpi-row .lbl { color: var(--text-secondary); }
+        .kpi-row .val { font-family: var(--font-mono); font-weight: 600; }
+        .val.gold { color: var(--gold); }
+        .val.emerald { color: var(--emerald-light); }
+        .val.crimson { color: var(--crimson-light); }
+
+        .btn-reset {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .btn-reset:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+            background: var(--surface);
+        }
+
+        /* ==========================================================================
+           TERM SHEET WALKTHROUGH & INTERVIEW DRILLS
+           ========================================================================== */
+        .termsheet-box {
+            background: var(--surface);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 24px;
+            margin: 20px 0;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .termsheet-header {
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .termsheet-field {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 650px) {
+            .termsheet-field {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .termsheet-field .key {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        .termsheet-field .val {
+            color: var(--text-primary);
+        }
+
+        /* Q&A Accordion Cards */
+        .qa-card {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            margin-bottom: 14px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .qa-card:hover {
+            border-color: var(--border-gold);
+        }
+
+        .qa-question {
+            padding: 18px 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .qa-question:hover {
+            color: var(--gold-light);
+        }
+
+        .qa-chevron {
+            font-size: 0.75rem;
+            color: var(--gold);
+            transition: transform 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .qa-card.open .qa-chevron {
+            transform: rotate(180deg);
+        }
+
+        .qa-answer {
+            display: none;
+            padding: 0 22px 20px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            border-top: 1px solid var(--border-hairline);
+            padding-top: 14px;
+        }
+
+        .qa-card.open .qa-answer {
+            display: block;
+        }
+
+        /* Footer Navigation */
+        .module-nav-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-hairline);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .module-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--gold);
+            text-decoration: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            padding: 10px 20px;
+            border-radius: var(--radius-xs);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+
+        .module-nav-btn:hover {
+            background: var(--surface);
+            color: var(--gold-light);
+            box-shadow: 0 0 16px var(--gold-glow);
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        /* Mobile Responsive (<= 700px) */
+        @media (max-width: 700px) {
+            .main-container { padding: 0 16px 60px; }
+            .top-nav { flex-wrap: wrap; gap: 10px; padding: 16px 0; }
+            .module-header h1 { font-size: 2rem; }
+            .module-header .subtitle { font-size: 0.92rem; }
+            .card { padding: 20px 16px; }
+            .nav-tabs { gap: 2px; margin-bottom: 24px; }
+            .nav-tab { padding: 10px 12px; font-size: 0.7rem; }
+            .canvas-wrapper { height: 320px; }
+            .sim-controls { padding: 16px; }
+            .formula-block { padding: 14px 12px; font-size: 0.9rem; }
+            .termsheet-box { padding: 16px; }
+            .qa-question { padding: 14px 16px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Luxury Gold Constellation Background -->
+    <div class="ambient-canvas-wrapper">
+        <canvas id="ambientCanvas"></canvas>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <a href="index.html" class="back-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Academy Catalog
+            </a>
+            <div class="nav-progress-cluster">
+                <span class="module-badge">Module 07 / 10</span>
+                <div class="module-progress-dots">
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Module Header -->
+        <header class="module-header">
+            <span class="module-kicker">Cross-Asset Engineering • Second-Generation Exotics</span>
+            <h1>Exotic Payoff <span class="gold-highlight">Building Blocks</span></h1>
+            <p class="subtitle">
+                Path-dependent and multi-asset exotic payoffs: Worst-Of &amp; Best-Of rainbows, Cliquets, Napoleons, Himalayas, Lookbacks, and Forward-Volatility model risk.
+            </p>
+        </header>
+
+        <!-- Standardized 5-Section Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="tab-pitch">1. Client Pitch &amp; Taxonomy</button>
+            <button class="nav-tab" data-tab="tab-payoffs">2. Payoff Formulas &amp; Explorer</button>
+            <button class="nav-tab" data-tab="tab-decomp">3. Financial Engineering &amp; Fwd Vol</button>
+            <button class="nav-tab" data-tab="tab-greeks">4. Desk Greeks &amp; Model Risk</button>
+            <button class="nav-tab" data-tab="tab-termsheet">5. Term Sheet &amp; Interview Q&amp;A</button>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 1: CLIENT PITCH & TAXONOMY
+             ========================================================================== -->
+        <div class="tab-panel active" id="tab-pitch">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Why Exotics Exist Across Asset Classes</h2>
+                    <span class="module-badge">Payoff Lego Blocks</span>
+                </div>
+                <p>
+                    Vanilla calls and puts only depend on the terminal spot price $S_T$ of a single asset. <strong>Exotic Payoff Building Blocks</strong> introduce <em>path dependency</em> (tracking highs, lows, or periodic resets) and <em>multi-asset ranking</em> (Worst-Of, Best-Of, Rainbow, Himalaya) to cheapen option budgets, manufacture eye-catching marketing stories, or isolate pure correlation and forward-volatility risk.
+                </p>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">
+                            <span>🧩</span> Two Structural Families
+                        </div>
+                        <ul>
+                            <li><strong>Multi-Asset Correlation Exotics:</strong> Worst-Of, Best-Of, Rainbow (ranked weights), and Himalaya options. Used across Equities, FX, Credit (FtD), and Commodities to trade cross-asset dispersion.</li>
+                            <li><strong>Path-Dependent / Forward-Vol Exotics:</strong> Cliquets (Ratchets), Napoleons, and Lookbacks. Used to lock in periodic gains, create high headline coupons, or eliminate entry-timing regret.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">
+                            <span>⚠️</span> Marketing Appeal vs. Hidden Reality
+                        </div>
+                        <ul>
+                            <li><strong>Cliquet Appeal:</strong> "Lock in gains every month with a global floor!" <em>Reality:</em> Tight local caps ($+2\%$ per month) clip rally months while negative months hurt until hitting the local floor.</li>
+                            <li><strong>Napoleon Appeal:</strong> "$9\%$ fixed coupon minus only your worst month!" <em>Reality:</em> One $-10\%$ drawdown month wipes out the entire year's coupon to $0\%$ even if the index ends $+20\%$.</li>
+                            <li><strong>Himalaya Appeal:</strong> "Lock in your best stock every year!" <em>Reality:</em> By the final year, only the worst laggard remains in the basket.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>The Exotic Building Blocks Catalog</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Exotic Building Block</th>
+                                <th>Core Mechanism</th>
+                                <th>Primary Risk Factor</th>
+                                <th>Relative Cost vs. Vanilla</th>
+                                <th>Typical Structured Use</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong style="color: var(--gold-light);">Worst-Of / Best-Of / Rainbow</strong></td>
+                                <td>Payoff linked to $\min_i R_i$, $\max_i R_i$, or ranked weights</td>
+                                <td>Cross-Asset Correlation ($\rho$)</td>
+                                <td>WO Call: Cheap · WO Put: Expensive</td>
+                                <td>Autocalls, BRCs, Multi-Asset Capital-Protected Notes</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--emerald-light);">Cliquet (Ratchet)</strong></td>
+                                <td>Sum of locally capped/floored periodic returns, globally floored</td>
+                                <td>Forward Volatility &amp; Forward Skew</td>
+                                <td>Cheap (tight local cap funds global floor)</td>
+                                <td>100% Capital-Protected Equity &amp; Life Insurance Notes</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--crimson-light);">Napoleon</strong></td>
+                                <td>High fixed coupon + worst periodic return in each year (floored at 0%)</td>
+                                <td>Forward Volatility &amp; Vol-of-Vol</td>
+                                <td>Cheap (client sells extreme downside vol)</td>
+                                <td>High-headline-coupon retail notes</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: #60a5fa;">Himalaya</strong></td>
+                                <td>Lock in &amp; remove the best remaining stock at each annual observation</td>
+                                <td>Dispersion &amp; Correlation Term Structure</td>
+                                <td>Moderate (cheaper than pure Best-Of)</td>
+                                <td>5-Year Principal-Protected Sector Basket Notes</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--gold);">Lookback (Fixed / Floating)</strong></td>
+                                <td>Payoff uses $\max_{t} S_t$ or $\min_{t} S_t$ over monitoring window</td>
+                                <td>Realized Volatility &amp; Monitoring Frequency</td>
+                                <td>Very Expensive ($\approx 1.8\times - 2\times$ vanilla)</td>
+                                <td>Partial-Time "Best-Entry" Lookback Notes (first 3M only)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert-box warning">
+                    <div class="alert-title">Why Cliquets &amp; Napoleons Triggered Historic Model Losses</div>
+                    In the early 2000s, banks sold billions in Cliquet and Napoleon notes priced using <strong>Dupire Local Volatility</strong> models calibrated to vanilla options. Local Vol artificially flattens future volatility smiles, severely underpricing the forward-volatility risk embedded in Cliquets and Napoleons — forcing desks to adopt <strong>Stochastic Volatility (Heston / Bergomi)</strong> and Local-Stochastic Volatility (LSV) models.
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 2: PAYOFF FORMULAS & EXOTIC EXPLORER
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-payoffs">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Exotic Formulas &amp; Interactive Explorer</h2>
+                    <span class="module-badge">Path &amp; Basket Simulator</span>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">1. Cliquet (Locally Capped / Globally Floored)</div>
+                        $$\text{Payoff} = \max\!\left(F_{\text{glob}},\; \sum_{k=1}^{N} \min\!\big(c_{\text{loc}},\; \max(f_{\text{loc}},\, r_k)\big)\right)$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">Where $r_k = \frac{S_{t_k}}{S_{t_{k-1}}} - 1$ is the forward-starting return over period $k$.</p>
+                    </div>
+
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">2. Napoleon Annual Coupon</div>
+                        $$C_y = \max\!\left(0,\; C_{\text{fix}} + \min_{m=1,\dots,12} r_{y, m}\right)$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">A single monthly drawdown worse than $-C_{\text{fix}}$ wipes the entire annual coupon to $0\%$.</p>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">3. Himalaya (Peak-by-Peak Elimination)</div>
+                        $$\text{Payoff} = \max\!\left(0,\; \frac{1}{N}\sum_{k=1}^{N} \max_{i \in \mathcal{R}_k}\!\left(\frac{S_i(t_k)}{S_i(0)} - 1\right)\right)$$
+                        <p style="margin-top: 8px; font-size: 0.82rem;">$\mathcal{R}_k$ is the remaining basket after removing winners from dates $t_1, \dots, t_{k-1}$.</p>
+                    </div>
+
+                    <div class="formula-block" style="margin: 0; text-align: left;">
+                        <div class="formula-label">4. Lookback Call (Fixed vs. Floating Strike)</div>
+                        $$\text{Fixed: } \max\!\left(0,\; \max_{t} S_t - K\right) \qquad \text{Floating: } S_T - \min_{t} S_t$$
+                    </div>
+                </div>
+
+                <!-- Interactive Exotic Payoff Explorer -->
+                <div class="sim-container">
+                    <div class="canvas-card">
+                        <div class="mode-tabs-row">
+                            <button class="mode-tab-btn active" data-mode="cliquet">Cliquet / Ratchet</button>
+                            <button class="mode-tab-btn" data-mode="napoleon">Napoleon Coupon</button>
+                            <button class="mode-tab-btn" data-mode="himalaya">Himalaya Basket</button>
+                            <button class="mode-tab-btn" data-mode="lookback">Lookback vs Vanilla</button>
+                        </div>
+                        <div class="scenario-selector-row" id="scenarioRow">
+                            <button class="scenario-btn active" data-scenario="steady">Steady Grind</button>
+                            <button class="scenario-btn" data-scenario="dip">Sharp Dip &amp; Rally</button>
+                            <button class="scenario-btn" data-scenario="choppy">Choppy Sideways</button>
+                            <button class="scenario-btn" data-scenario="crash">Late Crash</button>
+                        </div>
+                        <div class="canvas-wrapper">
+                            <canvas id="exoticCanvas"></canvas>
+                            <div class="canvas-hud" id="exoticHud">
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudL1">Period:</span>
+                                    <span class="val" id="hudV1">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudL2">Raw:</span>
+                                    <span class="val" id="hudV2">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudL3">Exotic:</span>
+                                    <span class="val" id="hudV3">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sim-controls">
+                        <div class="slider-group" id="controlsPanel">
+                            <!-- Cliquet Controls -->
+                            <div class="slider-item" data-modes="cliquet">
+                                <div class="slider-header">
+                                    <span>Local Monthly Cap ($c_{\text{loc}}$)</span>
+                                    <span class="slider-badge" id="valCliqCap">+2.5%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderCliqCap" min="0.5" max="6.0" step="0.25" value="2.5">
+                            </div>
+                            <div class="slider-item" data-modes="cliquet">
+                                <div class="slider-header">
+                                    <span>Local Monthly Floor ($f_{\text{loc}}$)</span>
+                                    <span class="slider-badge" id="valCliqFloor">-3.0%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderCliqFloor" min="-8.0" max="0.0" step="0.5" value="-3.0">
+                            </div>
+                            <div class="slider-item" data-modes="cliquet">
+                                <div class="slider-header">
+                                    <span>Global Annual Floor ($F_{\text{glob}}$)</span>
+                                    <span class="slider-badge" id="valCliqGlob">0.0%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderCliqGlob" min="0.0" max="5.0" step="0.5" value="0.0">
+                            </div>
+
+                            <!-- Napoleon Controls -->
+                            <div class="slider-item" data-modes="napoleon" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Fixed Base Coupon ($C_{\text{fix}}$)</span>
+                                    <span class="slider-badge" id="valNapFix">9.0%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderNapFix" min="4.0" max="15.0" step="0.5" value="9.0">
+                            </div>
+                            <div class="slider-item" data-modes="napoleon" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Market Volatility Multiplier</span>
+                                    <span class="slider-badge" id="valNapVol">1.00x</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderNapVol" min="0.5" max="2.0" step="0.1" value="1.0">
+                            </div>
+
+                            <!-- Himalaya Controls -->
+                            <div class="slider-item" data-modes="himalaya" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Cross-Stock Dispersion Scale</span>
+                                    <span class="slider-badge" id="valHimDisp">1.00x</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderHimDisp" min="0.4" max="1.8" step="0.1" value="1.0">
+                            </div>
+
+                            <!-- Lookback Controls -->
+                            <div class="slider-item" data-modes="lookback" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Fixed-Strike Call Strike ($K$)</span>
+                                    <span class="slider-badge" id="valLbStrike">100%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderLbStrike" min="85" max="120" step="1" value="100">
+                            </div>
+                            <div class="slider-item" data-modes="lookback" style="display:none;">
+                                <div class="slider-header">
+                                    <span>Path Swing Amplitude</span>
+                                    <span class="slider-badge" id="valLbAmp">1.00x</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderLbAmp" min="0.5" max="1.8" step="0.1" value="1.0">
+                            </div>
+                        </div>
+
+                        <div class="kpi-panel">
+                            <div class="kpi-title" id="kpiTitle">12-Month Cliquet Summary</div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL1">Raw Underlying Return:</span>
+                                <span class="val gold" id="kpiV1">+14.2%</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL2">Sum of Clipped Returns:</span>
+                                <span class="val emerald" id="kpiV2">+11.5%</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL3">Final Cliquet Payoff:</span>
+                                <span class="val emerald" id="kpiV3">+11.5%</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl" id="kpiL4">Months Capped / Floored:</span>
+                                <span class="val gold" id="kpiV4">2 Cap / 0 Flr</span>
+                            </div>
+                        </div>
+
+                        <button class="btn-reset" id="btnResetSim">
+                            <span>↺</span> Reset Parameters
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 3: FINANCIAL ENGINEERING & FORWARD VOLATILITY
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-decomp">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Financial Engineering &amp; Forward Volatility</h2>
+                    <span class="module-badge">Exotic Replication</span>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">1. Cliquet = Strip of Forward-Starting Call Spreads</div>
+                        <p>
+                            Each period $k$'s locally capped and floored return $\min(c_{\text{loc}}, \max(f_{\text{loc}}, r_k))$ is an exact <strong>forward-starting call spread</strong> struck at $K_1 = (1 + f_{\text{loc}})S_{t_{k-1}}$ and $K_2 = (1 + c_{\text{loc}})S_{t_{k-1}}$:
+                        </p>
+                        <div class="formula-block" style="text-align: left; padding: 12px 16px;">
+                            $$r_k^{\text{clipped}} = f_{\text{loc}} + \text{FwdCall}\!\left(1+f_{\text{loc}}\right) - \text{FwdCall}\!\left(1+c_{\text{loc}}\right)$$
+                        </div>
+                        <ul>
+                            <li>The <strong>Global Floor</strong> ($\max(0, \sum r_k^{\text{clipped}})$) couples all periods together into an option on a sum of forward-starting payoffs, priced via Monte Carlo.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">2. Lookback Cost &amp; Partial-Time Engineering</div>
+                        <p>
+                            Under Black-Scholes, a continuous Floating-Strike Lookback Call costs roughly <strong>$2\times$ a vanilla ATM call</strong> (reflection principle!). To make Lookbacks sellable inside a $100\%$ Capital-Protected Note, structurers apply two cost-cutting levers:
+                        </p>
+                        <ul>
+                            <li><strong>Discrete Monitoring:</strong> Observing weekly or monthly closes instead of continuous intraday ticks cuts the extreme peak/trough value by $15\% - 30\%$.</li>
+                            <li><strong>Partial-Time ("Best-Entry") Lookback:</strong> The strike is set to $\min_{t \in [0, 3\text{M}]} S_t$ over only the first 3 months — eliminating initial market-timing regret at a fraction of a full lookback's cost.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Forward Volatility &amp; Why Local Vol Fails on Cliquets</h3>
+                <p>
+                    Vanilla options only depend on the <em>marginal distribution</em> of $S_T$ at fixed maturities $T_1, T_2, \dots$. Forward-starting options (Cliquets and Napoleons) depend on the <strong>transition density</strong> from $S_{t_{k-1}}$ to $S_{t_k}$ — governed by <strong>Forward Volatility</strong> ($\sigma_{\text{fwd}}(t_1, t_2)$) and <strong>Forward Skew</strong>:
+                </p>
+
+                <div class="formula-block">
+                    <div class="formula-label">Variance Additivity &amp; Forward Implied Volatility</div>
+                    $$\sigma_{\text{fwd}}^2(t_1, t_2) = \frac{\sigma^2(t_2)\,t_2 - \sigma^2(t_1)\,t_1}{t_2 - t_1}$$
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">Dupire Local Volatility Pitfall</div>
+                        <p>
+                            A pure Local Volatility model fits today's vanilla smile perfectly by making volatility a deterministic function $\sigma_{\text{loc}}(S, t)$. However, moving forward in time, Local Vol forces the <em>forward smile</em> to flatten dramatically — severely underpricing forward skew and forward vol-of-vol!
+                        </p>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">Stochastic Vol (Heston / Bergomi) &amp; LSV</div>
+                        <p>
+                            Stochastic volatility models treat variance $v_t$ as a random process correlated with spot ($\rho_{S,v} < 0$). This preserves realistic forward skew at future reset dates $t_{k-1}$. Modern tier-1 exotic desks price Cliquets and Napoleons using <strong>Local-Stochastic Volatility (LSV)</strong> models calibrated to both vanillas and variance/forward-start smiles.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 4: DESK GREEKS & MODEL RISK
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-greeks">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Correlation Signs, Forward Vega &amp; Model Risk</h2>
+                    <span class="module-badge">Exotic Risk Matrix</span>
+                </div>
+
+                <p>
+                    Below is the definitive <strong>Multi-Asset Correlation Sign Matrix</strong> (from the Option Holder's / Long Option perspective — remember to flip signs when the client <em>sells</em> the option to the desk!):
+                </p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Option Payoff (Long Position)</th>
+                                <th>Payoff Formula</th>
+                                <th>Correlation Sign ($\frac{\partial V}{\partial \rho}$)</th>
+                                <th>Intuition</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong style="color: var(--emerald-light);">Worst-Of Call</strong></td>
+                                <td>$\max(0,\, \min_i R_i - K)$</td>
+                                <td><span style="color: var(--emerald-light); font-weight:600;">Long Correlation ($> 0$)</span></td>
+                                <td>Higher $\rho$ pulls all assets up together; lower $\rho$ causes one laggard to drag $\min_i R_i$ down</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--crimson-light);">Worst-Of Put</strong></td>
+                                <td>$\max(0,\, K - \min_i R_i)$</td>
+                                <td><span style="color: var(--crimson-light); font-weight:600;">Short Correlation ($< 0$)</span></td>
+                                <td>Lower $\rho$ increases dispersion and the chance at least one stock crashes below $K$</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--crimson-light);">Best-Of Call</strong></td>
+                                <td>$\max(0,\, \max_i R_i - K)$</td>
+                                <td><span style="color: var(--crimson-light); font-weight:600;">Short Correlation ($< 0$)</span></td>
+                                <td>Lower $\rho$ widens dispersion, boosting the chance at least one stock surges above $K$</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--emerald-light);">Best-Of Put</strong></td>
+                                <td>$\max(0,\, K - \max_i R_i)$</td>
+                                <td><span style="color: var(--emerald-light); font-weight:600;">Long Correlation ($> 0$)</span></td>
+                                <td>Needs all assets to fall together for $\max_i R_i$ to drop below $K$</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--gold);">Himalaya Option</strong></td>
+                                <td>Average of sequential peak eliminations</td>
+                                <td><strong>Horizon &amp; Strike Dependent</strong> (often Short $\rho$)</td>
+                                <td>Early observations are Best-Of (Short $\rho$), final observation is Worst-Of (Long $\rho$); net sign depends on vol/strike</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">1. Forward-Skew &amp; Cliquet Vega</div>
+                        <ul>
+                            <li><strong>Zero Today-Spot Delta:</strong> Before a future Cliquet reset date $t_{k-1}$, a forward-starting option is struck at future ATM $S_{t_{k-1}}$, so it has virtually <strong>zero spot delta</strong> today, yet massive <strong>forward-vol and forward-skew sensitivity</strong>!</li>
+                            <li><strong>Hedging Challenge:</strong> Desks hedge forward-vol exposure using <em>calendar spreads</em> (buying longer-dated options and selling shorter-dated options) and OTC forward-starting variance swaps.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">2. Napoleon Vol-of-Vol &amp; Crash Risk</div>
+                        <ul>
+                            <li><strong>Client is Short Forward Vol:</strong> Higher monthly volatility increases the chance of a single $-10\%$ month wiping out the Napoleon coupon. Thus, the desk (which sold the Napoleon to the client) is <strong>long forward volatility</strong>!</li>
+                            <li><strong>Extreme Vol-of-Vol Sensitivity:</strong> Even if average annual vol is calm ($15\%$), a brief 3-week volatility spike (high vol-of-vol) destroys the Napoleon coupon — making Stochastic Vol calibration mandatory.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="alert-box tip">
+                    <div class="alert-title">Desk Model Reserve Policy</div>
+                    Because exotic payoffs like Cliquets, Napoleons, and Himalayas cannot be statically replicated with liquid vanillas, investment bank risk control teams impose an upfront <strong>Model Reserve</strong> (difference between Local Vol and LSV / Bergomi prices) that is only released into desk P&amp;L gradually as reset dates pass and model uncertainty resolves!
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 5: TERM SHEET & INTERVIEW Q&A
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-termsheet">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Institutional Cliquet Note Term Sheet</h2>
+                    <span class="module-badge">Illustrative Specimen</span>
+                </div>
+
+                <p>
+                    Below is an illustrative indicative term sheet (hypothetical terms for educational purposes) for a 5-Year 100% Capital-Protected Equity Cliquet EMTN:
+                </p>
+
+                <div class="termsheet-box">
+                    <div class="termsheet-header">
+                        <span>EMTN INDICATIVE TERM SHEET — 5Y CAPITAL-PROTECTED CLIQUET NOTE</span>
+                        <span style="color: var(--gold-light);">STATUS: ILLUSTRATIVE — HYPOTHETICAL TERMS</span>
+                    </div>
+
+                    <div class="termsheet-field">
+                        <span class="key">Issuer:</span>
+                        <span class="val">Tier-1 European Investment Bank S.A. (Senior Unsecured)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">ISIN Code:</span>
+                        <span class="val">XS0000000007 (Illustrative Example)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Nominal / Protection:</span>
+                        <span class="val">EUR 1,000 per Note · 100% Principal Protected at Maturity (Subject to Issuer Credit)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Underlying Index:</span>
+                        <span class="val">Euro Stoxx 50 Index (SX5E Price Return)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Tenor / Observations:</span>
+                        <span class="val">5 Years (60 Monthly Reset Observation Dates $t_1, \dots, t_{60}$)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Monthly Return Formula:</span>
+                        <span class="val">$r_k^{\text{clipped}} = \min\!\big(+2.25\%,\; \max(-3.00\%,\; S_{t_k}/S_{t_{k-1}} - 1)\big)$</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Redemption at Maturity $T$:</span>
+                        <span class="val">$100\% + \max\!\left(0.00\%,\; \sum_{k=1}^{60} r_k^{\text{clipped}}\right)$</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Settlement / Business Day:</span>
+                        <span class="val">Cash Settlement in EUR · Modified Following (TARGET2)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Governing Law / Risk:</span>
+                        <span class="val">English Law (Senior Preferred EMTN — Subject to BRRD Bail-In)</span>
+                    </div>
+                </div>
+
+                <h3>Exotic Payoffs Interview Flashcards</h3>
+                <p>
+                    Click any card below to reveal the institutional structuring desk answer:
+                </p>
+
+                <!-- Q1 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q1: "Compare the correlation sensitivity of a Long Worst-Of Call vs. a Long Worst-Of Put vs. a Long Best-Of Call."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Long Worst-Of Call ($\max(0, \min R_i - K)$):</strong> <strong>Long Correlation</strong> ($\partial V/\partial \rho > 0$) — needs all assets to rally together.</li>
+                            <li><strong>Long Worst-Of Put ($\max(0, K - \min R_i)$):</strong> <strong>Short Correlation</strong> ($\partial V/\partial \rho < 0$) — benefits from dispersion and idiosyncratic selloffs.</li>
+                            <li><strong>Long Best-Of Call ($\max(0, \max R_i - K)$):</strong> <strong>Short Correlation</strong> ($\partial V/\partial \rho < 0$) — higher dispersion increases the upside of the single top performer.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q2: "Why do Dupire Local Volatility and Heston Stochastic Volatility models give very different prices for a 5-year Cliquet?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>Even when calibrated to the exact same vanilla option surface today, Local Vol and Stochastic Vol disagree sharply on <strong>forward volatility and forward skew</strong>.</li>
+                            <li>A Cliquet is a strip of <strong>forward-starting call spreads</strong> struck at future ATM $S_{t_{k-1}}$. Local Vol models artificially flatten the future volatility smile over time, whereas Stochastic Vol models keep the forward smile steep — causing substantial price divergence (classic Model Risk).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q3: "Explain how a Napoleon option works and why a client can earn 0% in a year where the stock index rallies +20%."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>A Napoleon pays $\max(0,\; C_{\text{fix}} + \min_{m=1..12} r_m)$ — a high fixed coupon (e.g., $9\%$) plus the single worst monthly return of that year.</li>
+                            <li>If the equity index suffers one choppy $-10\%$ month (e.g., March) before rallying $+30\%$ over the remaining 11 months to finish $+20\%$, the minimum monthly return is $-10\%$, yielding $\max(0,\, 9\% - 10\%) = \mathbf{0\%}$!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q4: "What is the hidden catch of a Himalaya option for the investor?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>At each annual date, the Himalaya locks in the return of the best remaining stock and <strong>permanently removes it</strong> from the basket.</li>
+                            <li>While the early years look great, by the final observation date only the <strong>worst-performing laggard</strong> remains in the basket — and because its return is measured over the full 5-year horizon, a deeply negative laggard drags down the final average payoff significantly.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q5: "Why are continuous Lookback options rarely sold outright to retail clients, and how do desks make them affordable?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>By the reflection principle, a continuous Lookback Call costs roughly <strong>$1.8\times - 2.0\times$ a vanilla ATM call</strong> — leaving too little participation inside a standard ZCB option budget.</li>
+                            <li>Desks reduce cost by using <strong>discrete monitoring</strong> (monthly closes instead of daily ticks) or <strong>Partial-Time ("Best-Entry") Lookbacks</strong> that only record $\min S_t$ during the first 3 months to set an optimal entry strike.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q6 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q6: "Why does a forward-starting Cliquet option have nearly zero spot Delta before its reset date, yet large Vega?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>Because the strike is set as a percentage of the <em>future</em> spot $S_{t_{k-1}}$ (e.g., $K = 100\% \times S_{t_{k-1}}$), the percentage return $S_{t_k}/S_{t_{k-1}}$ under geometric Brownian motion is independent of today's spot level $S_0$ $\implies \Delta \approx 0$!</li>
+                            <li>However, the option's expected payoff depends directly on the <strong>forward volatility</strong> $\sigma_{\text{fwd}}(t_{k-1}, t_k)$ realized between the two future dates, generating substantial calendar vega that desks hedge via calendar option spreads.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Navigation Footer -->
+        <div class="module-nav-footer">
+            <a href="06_Commodity_Linked.html" class="module-nav-btn">
+                ← Module 06: Commodity-Linked
+            </a>
+            <div style="font-family: var(--font-display); font-size: 0.8rem; color: var(--gold-light); letter-spacing: 0.08em; text-transform: uppercase;">
+                Next: Module 08 — Risk Sensitivities &amp; Barrier Greeks
+            </div>
+            <a href="08_Risk_Sensitivities.html" class="module-nav-btn">
+                Module 08 →
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Structured Products Academy · Module 07: Exotic Payoff Building Blocks · Built for S&amp;T &amp; Financial Engineering
+        </footer>
+
+    </div>
+
+    <!-- ==========================================================================
+         SCRIPTS: AMBIENT CANVAS, TAB CONTROLLER, EXOTIC EXPLORER ENGINE, KATEX
+         ========================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        /* ===== 1. Ambient Luxury Gold Constellation Background ===== */
+        (function() {
+            const canvas = document.getElementById('ambientCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            let particles = [];
+            const count = 35;
+
+            function resize() {
+                const dpr = window.devicePixelRatio || 1;
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                ctx.scale(dpr, dpr);
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3,
+                        radius: Math.random() * 1.5 + 1.0,
+                        isGold: Math.random() > 0.35
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, w, h);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > w) p.vx *= -1;
+                    if (p.y < 0 || p.y > h) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.isGold ? 'rgba(212, 175, 55, 0.45)' : 'rgba(16, 185, 129, 0.40)';
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            const alpha = (1 - dist / 150) * 0.14;
+                            ctx.strokeStyle = p.isGold ? `rgba(212, 175, 55, ${alpha})` : `rgba(16, 185, 129, ${alpha})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                initParticles();
+            });
+
+            resize();
+            initParticles();
+            animate();
+        })();
+
+        /* ===== 2. Tab Navigation Controller ===== */
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+                this.classList.add('active');
+                const targetId = this.getAttribute('data-tab');
+                const targetPanel = document.getElementById(targetId);
+                if (targetPanel) {
+                    targetPanel.classList.add('active');
+                    if (targetId === 'tab-payoffs' && window.drawExoticCanvas) {
+                        setTimeout(window.drawExoticCanvas, 50);
+                    }
+                    if (window.renderMathInElement) {
+                        renderMathInElement(targetPanel, {
+                            delimiters: [
+                                { left: '$$', right: '$$', display: true },
+                                { left: '$', right: '$', display: false }
+                            ],
+                            throwOnError: false
+                        });
+                    }
+                }
+            });
+        });
+
+        /* ===== 3. Q&A Accordion Toggle ===== */
+        function toggleQA(card) {
+            card.classList.toggle('open');
+        }
+
+        /* ===== 4. Interactive Exotic Payoff Explorer ===== */
+        (function() {
+            const canvas = document.getElementById('exoticCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const hud = document.getElementById('exoticHud');
+            const hudL1 = document.getElementById('hudL1'); const hudV1 = document.getElementById('hudV1');
+            const hudL2 = document.getElementById('hudL2'); const hudV2 = document.getElementById('hudV2');
+            const hudL3 = document.getElementById('hudL3'); const hudV3 = document.getElementById('hudV3');
+            const scenarioRow = document.getElementById('scenarioRow');
+
+            // Sliders
+            const sliderCliqCap = document.getElementById('sliderCliqCap');
+            const sliderCliqFloor = document.getElementById('sliderCliqFloor');
+            const sliderCliqGlob = document.getElementById('sliderCliqGlob');
+            const sliderNapFix = document.getElementById('sliderNapFix');
+            const sliderNapVol = document.getElementById('sliderNapVol');
+            const sliderHimDisp = document.getElementById('sliderHimDisp');
+            const sliderLbStrike = document.getElementById('sliderLbStrike');
+            const sliderLbAmp = document.getElementById('sliderLbAmp');
+
+            // Badges
+            const valCliqCap = document.getElementById('valCliqCap');
+            const valCliqFloor = document.getElementById('valCliqFloor');
+            const valCliqGlob = document.getElementById('valCliqGlob');
+            const valNapFix = document.getElementById('valNapFix');
+            const valNapVol = document.getElementById('valNapVol');
+            const valHimDisp = document.getElementById('valHimDisp');
+            const valLbStrike = document.getElementById('valLbStrike');
+            const valLbAmp = document.getElementById('valLbAmp');
+
+            // KPIs
+            const kpiTitle = document.getElementById('kpiTitle');
+            const kpiL1 = document.getElementById('kpiL1'); const kpiV1 = document.getElementById('kpiV1');
+            const kpiL2 = document.getElementById('kpiL2'); const kpiV2 = document.getElementById('kpiV2');
+            const kpiL3 = document.getElementById('kpiL3'); const kpiV3 = document.getElementById('kpiV3');
+            const kpiL4 = document.getElementById('kpiL4'); const kpiV4 = document.getElementById('kpiV4');
+            const btnReset = document.getElementById('btnResetSim');
+
+            let currentMode = 'cliquet'; // 'cliquet', 'napoleon', 'himalaya', 'lookback'
+            let currentScenario = 'steady';
+            let mousePos = null;
+
+            // 12 monthly returns (%) per scenario
+            const monthlyScenarios = {
+                'steady': [1.8, 1.4, 2.9, -0.8, 2.1, 1.5, 3.2, -1.1, 1.6, 2.0, -0.5, 1.4],
+                'dip':    [2.0, -3.5, -8.2, 4.5, 5.2, 3.8, 2.4, 1.8, 3.1, 2.5, 1.9, 2.2],
+                'choppy': [4.2, -4.5, 3.8, -5.2, 4.8, -3.9, 3.5, -4.1, 4.0, -2.8, 3.1, -2.5],
+                'crash':  [2.5, 2.1, 3.0, 1.8, 2.2, 1.5, 0.8, -2.4, -5.5, -7.8, -4.2, 1.2]
+            };
+
+            function numOr(val, fallback) {
+                const n = parseFloat(val);
+                return Number.isFinite(n) ? n : fallback;
+            }
+
+            function getParams() {
+                return {
+                    cCap: numOr(sliderCliqCap.value, 2.5),
+                    cFlr: numOr(sliderCliqFloor.value, -3.0),
+                    cGlob: numOr(sliderCliqGlob.value, 0.0),
+                    napFix: numOr(sliderNapFix.value, 9.0),
+                    napVol: numOr(sliderNapVol.value, 1.0),
+                    himDisp: numOr(sliderHimDisp.value, 1.0),
+                    lbStrike: numOr(sliderLbStrike.value, 100),
+                    lbAmp: numOr(sliderLbAmp.value, 1.0)
+                };
+            }
+
+            function drawCliquet(w, h, p) {
+                const rets = monthlyScenarios[currentScenario];
+                const clipped = rets.map(r => Math.min(p.cCap, Math.max(p.cFlr, r)));
+                let rawCum = 100;
+                rets.forEach(r => rawCum *= (1 + r / 100));
+                const rawTotal = rawCum - 100;
+                const sumClipped = clipped.reduce((a, b) => a + b, 0);
+                const finalPayoff = Math.max(p.cGlob, sumClipped);
+                const capHits = rets.filter(r => r > p.cCap).length;
+                const flrHits = rets.filter(r => r < p.cFlr).length;
+
+                const pad = { left: 54, right: 24, top: 32, bottom: 36 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                const minR = -10, maxR = 8;
+                const toX = idx => pad.left + ((idx + 0.5) / 12) * plotW;
+                const toY = v => pad.top + plotH - ((v - minR) / (maxR - minR)) * plotH;
+
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'right';
+                [-8, -4, 0, 4, 8].forEach(rv => {
+                    const y = toY(rv);
+                    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+                    ctx.fillText((rv > 0 ? '+' : '') + rv + '%', pad.left - 8, y + 3);
+                });
+
+                // Local Cap & Floor Bands
+                const yCap = toY(p.cCap), yFlr = toY(p.cFlr), y0 = toY(0);
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+                ctx.fillRect(pad.left, yCap, plotW, yFlr - yCap);
+
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#34d399'; ctx.beginPath(); ctx.moveTo(pad.left, yCap); ctx.lineTo(pad.left + plotW, yCap); ctx.stroke();
+                ctx.strokeStyle = '#e11d48'; ctx.beginPath(); ctx.moveTo(pad.left, yFlr); ctx.lineTo(pad.left + plotW, yFlr); ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399'; ctx.textAlign = 'left'; ctx.fillText(`Local Cap +${p.cCap.toFixed(2)}%`, pad.left + 6, yCap - 4);
+                ctx.fillStyle = '#fb7185'; ctx.fillText(`Local Floor ${p.cFlr.toFixed(1)}%`, pad.left + 6, yFlr + 12);
+
+                // Bars: Ghost Raw Return + Solid Clipped Return
+                const barW = Math.max(12, (plotW / 12) * 0.56);
+                for (let i = 0; i < 12; i++) {
+                    const x = toX(i);
+                    ctx.fillStyle = '#647d71'; ctx.textAlign = 'center';
+                    ctx.fillText('M' + (i + 1), x, pad.top + plotH + 16);
+
+                    // Raw ghost bar
+                    const yRaw = toY(rets[i]);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+                    ctx.fillRect(x - barW / 2, Math.min(y0, yRaw), barW, Math.abs(yRaw - y0));
+
+                    // Clipped solid bar
+                    const yClip = toY(clipped[i]);
+                    ctx.fillStyle = clipped[i] >= 0 ? 'rgba(16, 185, 129, 0.55)' : 'rgba(225, 29, 72, 0.55)';
+                    ctx.fillRect(x - barW / 2 + 2, Math.min(y0, yClip), barW - 4, Math.abs(yClip - y0));
+                    ctx.strokeStyle = clipped[i] >= 0 ? '#34d399' : '#fb7185';
+                    ctx.strokeRect(x - barW / 2 + 2, Math.min(y0, yClip), barW - 4, Math.abs(yClip - y0));
+                }
+
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const idx = Math.max(0, Math.min(11, Math.floor(((mousePos.x - pad.left) / plotW) * 12)));
+                    const hx = toX(idx);
+                    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = `Month ${idx + 1}:`; hudV1.textContent = rets[idx] > p.cCap ? 'Capped' : (rets[idx] < p.cFlr ? 'Floored' : 'Unclipped');
+                    hudL2.textContent = 'Raw Return:'; hudV2.textContent = (rets[idx] >= 0 ? '+' : '') + rets[idx].toFixed(2) + '%';
+                    hudL3.textContent = 'Clipped:'; hudV3.textContent = (clipped[idx] >= 0 ? '+' : '') + clipped[idx].toFixed(2) + '%';
+                    hudV3.style.color = clipped[idx] >= 0 ? '#34d399' : '#fb7185';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                kpiTitle.textContent = '12-Month Cliquet Summary';
+                kpiL1.textContent = 'Raw Underlying Return:'; kpiV1.textContent = `${rawTotal >= 0 ? '+' : ''}${rawTotal.toFixed(1)}%`; kpiV1.className = rawTotal >= 0 ? 'val gold' : 'val crimson';
+                kpiL2.textContent = 'Sum of Clipped Returns:'; kpiV2.textContent = `${sumClipped >= 0 ? '+' : ''}${sumClipped.toFixed(1)}%`; kpiV2.className = sumClipped >= 0 ? 'val emerald' : 'val crimson';
+                kpiL3.textContent = 'Final Cliquet Payoff:'; kpiV3.textContent = `+${finalPayoff.toFixed(1)}%`; kpiV3.className = 'val emerald';
+                kpiL4.textContent = 'Months Capped / Floored:'; kpiV4.textContent = `${capHits} Cap / ${flrHits} Flr`; kpiV4.className = 'val gold';
+            }
+
+            function drawNapoleon(w, h, p) {
+                const rawRets = monthlyScenarios[currentScenario].map(r => r * p.napVol);
+                let worstIdx = 0;
+                for (let i = 1; i < 12; i++) {
+                    if (rawRets[i] < rawRets[worstIdx]) worstIdx = i;
+                }
+                const worstRet = rawRets[worstIdx];
+                const napCoupon = Math.max(0, p.napFix + worstRet);
+                let rawCum = 100;
+                rawRets.forEach(r => rawCum *= (1 + r / 100));
+                const yrReturn = rawCum - 100;
+
+                const pad = { left: 54, right: 24, top: 32, bottom: 36 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                const minR = -18, maxR = 12;
+                const toX = idx => pad.left + ((idx + 0.5) / 12) * plotW;
+                const toY = v => pad.top + plotH - ((v - minR) / (maxR - minR)) * plotH;
+                const y0 = toY(0);
+
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'right';
+                [-15, -10, -5, 0, 5, 10].forEach(rv => {
+                    const y = toY(rv);
+                    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+                    ctx.fillText((rv > 0 ? '+' : '') + rv + '%', pad.left - 8, y + 3);
+                });
+
+                // Wipeout threshold at -C_fix
+                const yWipe = toY(-p.napFix);
+                if (yWipe <= pad.top + plotH) {
+                    ctx.setLineDash([4, 4]); ctx.strokeStyle = '#e11d48';
+                    ctx.beginPath(); ctx.moveTo(pad.left, yWipe); ctx.lineTo(pad.left + plotW, yWipe); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#fb7185'; ctx.textAlign = 'left';
+                    ctx.fillText(`0% Coupon Wipeout Threshold (-${p.napFix.toFixed(1)}%)`, pad.left + 6, yWipe - 4);
+                }
+
+                const barW = Math.max(12, (plotW / 12) * 0.56);
+                for (let i = 0; i < 12; i++) {
+                    const x = toX(i);
+                    ctx.fillStyle = '#647d71'; ctx.textAlign = 'center';
+                    ctx.fillText('M' + (i + 1), x, pad.top + plotH + 16);
+
+                    const yVal = toY(rawRets[i]);
+                    const isWorst = (i === worstIdx);
+                    ctx.fillStyle = isWorst ? 'rgba(225, 29, 72, 0.85)' : (rawRets[i] >= 0 ? 'rgba(16, 185, 129, 0.40)' : 'rgba(212, 175, 55, 0.35)');
+                    ctx.fillRect(x - barW / 2, Math.min(y0, yVal), barW, Math.abs(yVal - y0));
+                    ctx.strokeStyle = isWorst ? '#ffffff' : (rawRets[i] >= 0 ? '#34d399' : '#d4af37');
+                    ctx.lineWidth = isWorst ? 2 : 1;
+                    ctx.strokeRect(x - barW / 2, Math.min(y0, yVal), barW, Math.abs(yVal - y0));
+
+                    if (isWorst) {
+                        ctx.fillStyle = '#fb7185';
+                        ctx.fillText('WORST', x, Math.max(y0, yVal) + 12);
+                    }
+                }
+
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const idx = Math.max(0, Math.min(11, Math.floor(((mousePos.x - pad.left) / plotW) * 12)));
+                    const hx = toX(idx);
+                    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = `Month ${idx + 1}:`; hudV1.textContent = idx === worstIdx ? 'Worst Month!' : 'Standard';
+                    hudL2.textContent = 'Return:'; hudV2.textContent = (rawRets[idx] >= 0 ? '+' : '') + rawRets[idx].toFixed(2) + '%';
+                    hudL3.textContent = 'Coupon Impact:'; hudV3.textContent = idx === worstIdx ? `Sets Coupon (${napCoupon.toFixed(2)}%)` : 'No Effect';
+                    hudV3.style.color = idx === worstIdx ? '#fb7185' : '#9cb3a8';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                kpiTitle.textContent = 'Napoleon Annual Coupon Breakdown';
+                kpiL1.textContent = 'Full-Year Index Return:'; kpiV1.textContent = `${yrReturn >= 0 ? '+' : ''}${yrReturn.toFixed(1)}%`; kpiV1.className = yrReturn >= 0 ? 'val emerald' : 'val crimson';
+                kpiL2.textContent = 'Worst Single Month (min r):'; kpiV2.textContent = `${worstRet.toFixed(2)}% (M${worstIdx + 1})`; kpiV2.className = 'val crimson';
+                kpiL3.textContent = 'Fixed Base + Worst Month:'; kpiV3.textContent = `${(p.napFix + worstRet).toFixed(2)}%`; kpiV3.className = 'val gold';
+                kpiL4.textContent = 'Paid Napoleon Coupon:'; kpiV4.textContent = `${napCoupon.toFixed(2)}%`;
+                kpiV4.className = napCoupon > 0 ? 'val emerald' : 'val crimson';
+            }
+
+            function drawHimalaya(w, h, p) {
+                // 4 stocks across 4 years (Y0 to Y4)
+                const basePaths = [
+                    { name: 'Tech',   col: '#34d399', pts: [0, 22, 34, 48, 56] },
+                    { name: 'Luxury', col: '#d4af37', pts: [0, 12, 28, 32, 40] },
+                    { name: 'Energy', col: '#60a5fa', pts: [0, 6,  14, 24, 18] },
+                    { name: 'Banks',  col: '#fb7185', pts: [0, -8, -14, -22, -26] }
+                ];
+
+                // Apply dispersion scale around average
+                const stocks = basePaths.map(st => ({
+                    ...st,
+                    pts: st.pts.map(v => v * p.himDisp)
+                }));
+
+                // Run Himalaya elimination
+                const remaining = [0, 1, 2, 3];
+                const picks = [];
+                for (let y = 1; y <= 4; y++) {
+                    let bestIdx = remaining[0];
+                    remaining.forEach(sIdx => {
+                        if (stocks[sIdx].pts[y] > stocks[bestIdx].pts[y]) bestIdx = sIdx;
+                    });
+                    picks.push({ year: y, stockIdx: bestIdx, name: stocks[bestIdx].name, ret: stocks[bestIdx].pts[y] });
+                    remaining.splice(remaining.indexOf(bestIdx), 1);
+                }
+
+                const himAvg = picks.reduce((a, b) => a + b.ret, 0) / 4;
+                const himPayoff = Math.max(0, himAvg);
+                const plainAvg = stocks.reduce((a, s) => a + s.pts[4], 0) / 4;
+
+                const pad = { left: 54, right: 26, top: 32, bottom: 38 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                const minR = -50, maxR = 100;
+                const toX = y => pad.left + (y / 4) * plotW;
+                const toY = v => pad.top + plotH - ((v - minR) / (maxR - minR)) * plotH;
+
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'center';
+                ['T0', 'Year 1', 'Year 2', 'Year 3', 'Year 4'].forEach((lbl, i) => {
+                    const cx = toX(i);
+                    ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + plotH); ctx.stroke();
+                    ctx.fillText(lbl, cx, pad.top + plotH + 16);
+                });
+                ctx.textAlign = 'right';
+                [-40, 0, 40, 80].forEach(rv => {
+                    const cy = toY(rv);
+                    ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(pad.left + plotW, cy); ctx.stroke();
+                    ctx.fillText((rv > 0 ? '+' : '') + rv + '%', pad.left - 8, cy + 3);
+                });
+
+                // Draw each stock up to its elimination year (solid), faint dashed after
+                stocks.forEach((st, sIdx) => {
+                    const pick = picks.find(pk => pk.stockIdx === sIdx);
+                    const elimYr = pick ? pick.year : 4;
+
+                    ctx.beginPath(); ctx.strokeStyle = st.col; ctx.lineWidth = 2.4;
+                    for (let y = 0; y <= elimYr; y++) {
+                        const cx = toX(y), cy = toY(st.pts[y]);
+                        if (y === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+                    }
+                    ctx.stroke();
+
+                    if (elimYr < 4) {
+                        ctx.beginPath(); ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.2;
+                        for (let y = elimYr; y <= 4; y++) {
+                            const cx = toX(y), cy = toY(st.pts[y]);
+                            if (y === elimYr) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+                        }
+                        ctx.stroke(); ctx.setLineDash([]);
+                    }
+
+                    // Lock-in circle at elimYr
+                    const lx = toX(elimYr), ly = toY(st.pts[elimYr]);
+                    ctx.beginPath(); ctx.arc(lx, ly, 6, 0, Math.PI * 2);
+                    ctx.fillStyle = st.col; ctx.fill();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
+                    ctx.fillStyle = st.col; ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+                    ctx.fillText(`${st.name} (${st.pts[elimYr] >= 0 ? '+' : ''}${st.pts[elimYr].toFixed(0)}%)`, Math.min(lx + 8, pad.left + plotW - 75), ly - 6);
+                });
+
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const hy = Math.max(1, Math.min(4, Math.round(((mousePos.x - pad.left) / plotW) * 4)));
+                    const pk = picks[hy - 1];
+                    const hx = toX(hy);
+                    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = `Year ${hy} Winner:`; hudV1.textContent = pk.name + ' (Removed)';
+                    hudL2.textContent = 'Locked Return:'; hudV2.textContent = (pk.ret >= 0 ? '+' : '') + pk.ret.toFixed(1) + '%';
+                    hudL3.textContent = 'Left in Basket:'; hudV3.textContent = (4 - hy) + ' Stocks';
+                    hudV3.style.color = '#d4af37';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                kpiTitle.textContent = '4-Year Himalaya Elimination';
+                kpiL1.textContent = 'Y1–Y3 Locked Winners Avg:';
+                const top3 = (picks[0].ret + picks[1].ret + picks[2].ret) / 3;
+                kpiV1.textContent = `+${top3.toFixed(1)}%`; kpiV1.className = 'val emerald';
+                kpiL2.textContent = 'Y4 Final Laggard (' + picks[3].name + '):';
+                kpiV2.textContent = `${picks[3].ret >= 0 ? '+' : ''}${picks[3].ret.toFixed(1)}%`; kpiV2.className = picks[3].ret >= 0 ? 'val emerald' : 'val crimson';
+                kpiL3.textContent = 'Himalaya Final Payoff:'; kpiV3.textContent = `+${himPayoff.toFixed(1)}%`; kpiV3.className = 'val gold';
+                kpiL4.textContent = 'Plain 4-Stock Basket Avg:'; kpiV4.textContent = `${plainAvg >= 0 ? '+' : ''}${plainAvg.toFixed(1)}%`; kpiV4.className = 'val gold';
+            }
+
+            function drawLookback(w, h, p) {
+                const rawRets = monthlyScenarios[currentScenario];
+                const spotPath = [100];
+                for (let i = 0; i < 12; i++) {
+                    spotPath.push(spotPath[i] * (1 + (rawRets[i] * p.lbAmp) / 100));
+                }
+
+                let maxVal = spotPath[0], maxIdx = 0, minVal = spotPath[0], minIdx = 0;
+                spotPath.forEach((v, i) => {
+                    if (v > maxVal) { maxVal = v; maxIdx = i; }
+                    if (v < minVal) { minVal = v; minIdx = i; }
+                });
+                const finalSpot = spotPath[12];
+                const vanCall = Math.max(0, finalSpot - p.lbStrike);
+                const fixedLb = Math.max(0, maxVal - p.lbStrike);
+                const floatLb = finalSpot - minVal;
+
+                const pad = { left: 54, right: 26, top: 32, bottom: 38 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                const loY = Math.min(75, minVal - 8), hiY = Math.max(130, maxVal + 8);
+                const toX = m => pad.left + (m / 12) * plotW;
+                const toY = v => pad.top + plotH - ((v - loY) / (hiY - loY)) * plotH;
+
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'center';
+                [0, 3, 6, 9, 12].forEach(m => {
+                    const cx = toX(m);
+                    ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + plotH); ctx.stroke();
+                    ctx.fillText(m === 0 ? 'T0' : `M${m}`, cx, pad.top + plotH + 16);
+                });
+                ctx.textAlign = 'right';
+                for (let i = 0; i <= 4; i++) {
+                    const yv = loY + (i / 4) * (hiY - loY);
+                    const cy = toY(yv);
+                    ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(pad.left + plotW, cy); ctx.stroke();
+                    ctx.fillText(yv.toFixed(0) + '%', pad.left - 8, cy + 3);
+                }
+
+                // Strike Line
+                const yK = toY(p.lbStrike);
+                ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+                ctx.beginPath(); ctx.moveTo(pad.left, yK); ctx.lineTo(pad.left + plotW, yK); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#f3e5ab'; ctx.textAlign = 'left'; ctx.fillText(`Strike K = ${p.lbStrike}%`, pad.left + 6, yK - 4);
+
+                // Path
+                ctx.beginPath(); ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2.6;
+                spotPath.forEach((s, i) => {
+                    const cx = toX(i), cy = toY(s);
+                    if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+                });
+                ctx.stroke();
+
+                // Highlight Max & Min
+                ctx.beginPath(); ctx.arc(toX(maxIdx), toY(maxVal), 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#10b981'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+                ctx.fillStyle = '#34d399'; ctx.fillText(`Peak ${maxVal.toFixed(1)}%`, Math.min(toX(maxIdx) + 8, pad.left + plotW - 70), toY(maxVal) - 4);
+
+                ctx.beginPath(); ctx.arc(toX(minIdx), toY(minVal), 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#e11d48'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+                ctx.fillStyle = '#fb7185'; ctx.fillText(`Trough ${minVal.toFixed(1)}%`, Math.min(toX(minIdx) + 8, pad.left + plotW - 75), toY(minVal) + 12);
+
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const hm = Math.max(0, Math.min(12, Math.round(((mousePos.x - pad.left) / plotW) * 12)));
+                    const hx = toX(hm);
+                    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudL1.textContent = hm === 0 ? 'Initial:' : `Month ${hm}:`; hudV1.textContent = spotPath[hm].toFixed(1) + '%';
+                    hudL2.textContent = 'Running Max:'; hudV2.textContent = Math.max(...spotPath.slice(0, hm + 1)).toFixed(1) + '%';
+                    hudL3.textContent = 'Running Min:'; hudV3.textContent = Math.min(...spotPath.slice(0, hm + 1)).toFixed(1) + '%';
+                    hudV3.style.color = '#fb7185';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                kpiTitle.textContent = 'Lookback vs. Vanilla Call Payoff';
+                kpiL1.textContent = 'Terminal Spot (M12):'; kpiV1.textContent = finalSpot.toFixed(1) + '%'; kpiV1.className = 'val gold';
+                kpiL2.textContent = 'Vanilla Call max(0, ST-K):'; kpiV2.textContent = '+' + vanCall.toFixed(1) + '%'; kpiV2.className = 'val gold';
+                kpiL3.textContent = 'Fixed-Strike Lookback:'; kpiV3.textContent = '+' + fixedLb.toFixed(1) + '%'; kpiV3.className = 'val emerald';
+                kpiL4.textContent = 'Floating-Strike (ST - min):'; kpiV4.textContent = '+' + floatLb.toFixed(1) + '%'; kpiV4.className = 'val emerald';
+            }
+
+            function draw() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const w = rect.width;
+                const h = rect.height;
+
+                if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+                    canvas.width = w * dpr;
+                    canvas.height = h * dpr;
+                    ctx.scale(dpr, dpr);
+                }
+
+                ctx.clearRect(0, 0, w, h);
+                const p = getParams();
+
+                valCliqCap.textContent = '+' + p.cCap.toFixed(2) + '%';
+                valCliqFloor.textContent = p.cFlr.toFixed(1) + '%';
+                valCliqGlob.textContent = p.cGlob.toFixed(1) + '%';
+                valNapFix.textContent = p.napFix.toFixed(1) + '%';
+                valNapVol.textContent = p.napVol.toFixed(2) + 'x';
+                valHimDisp.textContent = p.himDisp.toFixed(2) + 'x';
+                valLbStrike.textContent = p.lbStrike + '%';
+                valLbAmp.textContent = p.lbAmp.toFixed(2) + 'x';
+
+                if (currentMode === 'cliquet') drawCliquet(w, h, p);
+                else if (currentMode === 'napoleon') drawNapoleon(w, h, p);
+                else if (currentMode === 'himalaya') drawHimalaya(w, h, p);
+                else if (currentMode === 'lookback') drawLookback(w, h, p);
+            }
+
+            window.drawExoticCanvas = draw;
+
+            document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.mode-tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMode = this.getAttribute('data-mode');
+                    scenarioRow.style.display = currentMode === 'himalaya' ? 'none' : 'flex';
+                    document.querySelectorAll('#controlsPanel .slider-item').forEach(item => {
+                        const modes = item.getAttribute('data-modes').split(' ');
+                        item.style.display = modes.includes(currentMode) ? 'flex' : 'none';
+                    });
+                    draw();
+                });
+            });
+
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentScenario = this.getAttribute('data-scenario');
+                    draw();
+                });
+            });
+
+            [
+                sliderCliqCap, sliderCliqFloor, sliderCliqGlob,
+                sliderNapFix, sliderNapVol,
+                sliderHimDisp,
+                sliderLbStrike, sliderLbAmp
+            ].forEach(s => {
+                if (s) s.addEventListener('input', draw);
+            });
+
+            btnReset.addEventListener('click', function() {
+                sliderCliqCap.value = 2.5; sliderCliqFloor.value = -3.0; sliderCliqGlob.value = 0.0;
+                sliderNapFix.value = 9.0; sliderNapVol.value = 1.0;
+                sliderHimDisp.value = 1.0;
+                sliderLbStrike.value = 100; sliderLbAmp.value = 1.0;
+                draw();
+            });
+
+            canvas.addEventListener('mousemove', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+                draw();
+            });
+
+            canvas.addEventListener('mouseleave', function() {
+                mousePos = null;
+                draw();
+            });
+
+            window.addEventListener('resize', draw);
+            draw();
+        })();
+
+        /* ===== 5. Initial KaTeX Rendering ===== */
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>

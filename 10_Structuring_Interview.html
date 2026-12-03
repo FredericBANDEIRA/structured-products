@@ -1,0 +1,2696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 10: Structuring &amp; Sales Interview Prep — Structured Products Academy</title>
+    <meta name="description" content="Capstone S&T structuring and sales interview preparation: interactive vanilla decomposition flashcards with live payoff charts, client pitch & Greek sign blitz, worked pricing cases, and master cheat sheet.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        /* ==========================================================================
+           DARK LUXURY EMERALD & GOLD DESIGN SYSTEM
+           Swiss Private Wealth • Institutional Structuring Desk • Haute Finance
+           ========================================================================== */
+        :root {
+            --bg: #040907;
+            --bg-alt: #07120e;
+            --bg-card: #0b1a14;
+            --surface: #0f221a;
+            --surface-2: #142c22;
+            --surface-3: #1a382b;
+            --surface-hover: #1f4233;
+
+            /* Metallic Burnished Gold Accents */
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-bright: #dfb743;
+            --gold-dark: #997819;
+            --gold-dim: rgba(212, 175, 55, 0.12);
+            --gold-glow: rgba(212, 175, 55, 0.22);
+            --gold-strong-glow: rgba(212, 175, 55, 0.40);
+            --border-gold: rgba(212, 175, 55, 0.25);
+            --border-gold-subtle: rgba(212, 175, 55, 0.14);
+
+            /* Imperial Deep Emerald */
+            --emerald: #10b981;
+            --emerald-light: #34d399;
+            --emerald-dark: #059669;
+            --emerald-dim: rgba(16, 185, 129, 0.12);
+            --emerald-glow: rgba(16, 185, 129, 0.25);
+
+            /* Downside Risk / Barrier Crimson */
+            --crimson: #e11d48;
+            --crimson-light: #fb7185;
+            --crimson-dim: rgba(225, 29, 72, 0.15);
+
+            /* Typography & Hairlines */
+            --text-primary: #f8faf9;
+            --text-secondary: #9cb3a8;
+            --text-muted: #647d71;
+            --text-gold: #e5c86c;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hairline: rgba(212, 175, 55, 0.18);
+
+            /* Typography Stacks */
+            --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+            --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+            /* Radii & Transitions */
+            --radius-xs: 4px;
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.65;
+            font-weight: 400;
+        }
+
+        /* Ambient Canvas */
+        .ambient-canvas-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .ambient-canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Layout Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 28px 100px;
+        }
+
+        /* Navigation Bar */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 18px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 24px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-family: var(--font-body);
+            font-size: 0.84rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: var(--transition);
+            padding: 6px 14px;
+            border-radius: var(--radius-xs);
+            border: 1px solid transparent;
+        }
+
+        .back-link:hover {
+            color: var(--gold-light);
+            background: var(--surface);
+            border-color: var(--border-gold);
+            transform: translateX(-3px);
+        }
+
+        .back-link svg {
+            width: 15px;
+            height: 15px;
+            stroke-width: 2;
+            transition: transform 0.2s ease;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-2px);
+        }
+
+        .nav-progress-cluster {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .module-badge {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: var(--gold-dim);
+            border: 1px solid var(--border-gold);
+            padding: 4px 12px;
+            border-radius: var(--radius-xs);
+        }
+
+        .module-progress-dots {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--surface-3);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            transition: var(--transition);
+        }
+
+        .dot.active {
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold-strong-glow);
+        }
+
+        /* Module Header */
+        .module-header {
+            padding: 36px 0 32px;
+            text-align: center;
+            position: relative;
+        }
+
+        .module-kicker {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--emerald-light);
+            background: var(--emerald-dim);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 4px 14px;
+            border-radius: var(--radius-xs);
+            margin-bottom: 16px;
+        }
+
+        .module-header h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: 0.04em;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        .gold-highlight {
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 55%, var(--gold-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-header .subtitle {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 780px;
+            margin: 0 auto;
+            line-height: 1.65;
+        }
+
+        /* Standardized 5-Section Nav Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 12px 0 36px;
+            padding: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius);
+        }
+
+        .nav-tab {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 11px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-tab:hover {
+            color: var(--gold-light);
+            background: var(--surface);
+            border-color: var(--border-gold-subtle);
+        }
+
+        .nav-tab.active {
+            color: #040907;
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+            border-color: var(--gold);
+            font-weight: 700;
+            box-shadow: 0 4px 16px var(--gold-glow);
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Sections */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0.45;
+        }
+
+        .card-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--gold-light);
+            text-transform: uppercase;
+        }
+
+        .card h3 {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--text-primary);
+            margin: 22px 0 10px;
+            text-transform: uppercase;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            font-size: 0.96rem;
+        }
+
+        .card p strong {
+            color: var(--text-primary);
+        }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 18px 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 18px 0;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        /* Pillar Cards */
+        .pillar-box {
+            background: var(--surface);
+            border: 1px solid var(--border-gold-subtle);
+            border-radius: var(--radius-sm);
+            padding: 20px 18px;
+            transition: var(--transition);
+        }
+
+        .pillar-box:hover {
+            border-color: var(--border-gold);
+            background: var(--surface-2);
+            transform: translateY(-2px);
+        }
+
+        .pillar-num {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #040907;
+            background: var(--gold);
+            padding: 2px 8px;
+            border-radius: var(--radius-xs);
+            margin-bottom: 10px;
+            letter-spacing: 0.06em;
+        }
+
+        .pillar-title {
+            font-family: var(--font-display);
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin-bottom: 8px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .pillar-box p {
+            font-size: 0.85rem;
+            margin-bottom: 0;
+            line-height: 1.55;
+        }
+
+        /* Concept & Callout Boxes */
+        .concept-box {
+            background: var(--surface);
+            border: 1px solid var(--border-gold-subtle);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            margin: 14px 0;
+        }
+
+        .concept-box.emerald {
+            border-left-color: var(--emerald);
+            border-color: rgba(16, 185, 129, 0.22);
+        }
+
+        .concept-box.crimson {
+            border-left-color: var(--crimson);
+            border-color: rgba(225, 29, 72, 0.25);
+            background: rgba(225, 29, 72, 0.05);
+        }
+
+        .concept-label {
+            font-family: var(--font-body);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold-light);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .concept-box.emerald .concept-label { color: var(--emerald-light); }
+        .concept-box.crimson .concept-label { color: var(--crimson-light); }
+
+        .concept-box p {
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        /* Formula Block */
+        .formula-block {
+            background: #060e0b;
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            margin: 18px 0;
+            text-align: center;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            color: var(--gold-light);
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 18px 0;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-gold-subtle);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        thead {
+            background: var(--surface-2);
+        }
+
+        th {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold-light);
+            text-align: left;
+            padding: 13px 15px;
+            border-bottom: 1px solid var(--border-gold);
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(212, 175, 55, 0.04);
+        }
+
+        .mono-val {
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            color: var(--text-primary);
+        }
+
+        .pill-tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: var(--radius-xs);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .pill-gold { background: var(--gold-dim); color: var(--gold-light); border: 1px solid var(--border-gold); }
+        .pill-emerald { background: var(--emerald-dim); color: var(--emerald-light); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .pill-crimson { background: var(--crimson-dim); color: var(--crimson-light); border: 1px solid rgba(225, 29, 72, 0.35); }
+
+        /* ==========================================================================
+           INTERACTIVE DECOMPOSITION & PITCH LAB (TAB 2)
+           ========================================================================== */
+        .lab-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mode-tab-btn {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 9px 16px;
+            border-radius: var(--radius-xs);
+            background: var(--surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-gold-subtle);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .mode-tab-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+        }
+
+        .mode-tab-btn.active {
+            background: var(--gold);
+            color: #040907;
+            border-color: var(--gold);
+            box-shadow: 0 0 14px var(--gold-glow);
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            padding: 10px 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .filter-label {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-right: 4px;
+        }
+
+        .cat-btn {
+            font-family: var(--font-body);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: var(--radius-xs);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-gold-subtle);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .cat-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+        }
+
+        .cat-btn.active {
+            background: var(--emerald-dim);
+            color: var(--emerald-light);
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        .btn-action {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 8px 14px;
+            border-radius: var(--radius-xs);
+            background: transparent;
+            color: var(--gold-light);
+            border: 1px solid var(--border-gold);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-action:hover {
+            background: var(--gold-dim);
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .btn-action.primary {
+            background: var(--gold);
+            color: #040907;
+            font-weight: 700;
+        }
+
+        .btn-action.primary:hover {
+            background: var(--gold-light);
+        }
+
+        .btn-action.emerald-btn {
+            background: var(--emerald-dim);
+            color: var(--emerald-light);
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        .btn-action.emerald-btn:hover {
+            background: var(--emerald);
+            color: #040907;
+        }
+
+        .btn-action.crimson-btn {
+            background: var(--crimson-dim);
+            color: var(--crimson-light);
+            border-color: rgba(225, 29, 72, 0.45);
+        }
+
+        .btn-action.crimson-btn:hover {
+            background: var(--crimson);
+            color: #ffffff;
+        }
+
+        /* Flashcard Workbench Grid */
+        .flashcard-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .fc-panel {
+            background: var(--surface);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 410px;
+        }
+
+        .fc-meta-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .fc-counter {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .fc-title {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            letter-spacing: 0.04em;
+            margin-bottom: 10px;
+        }
+
+        .fc-prompt {
+            font-size: 0.94rem;
+            color: var(--text-secondary);
+            margin-bottom: 18px;
+            padding: 12px 14px;
+            background: rgba(4, 9, 7, 0.55);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+        }
+
+        .fc-answer-box {
+            display: none;
+            background: #060e0b;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: var(--radius-sm);
+            padding: 16px 18px;
+            margin-bottom: 16px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .fc-answer-box.visible {
+            display: block;
+        }
+
+        .fc-ans-row {
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .fc-ans-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .fc-ans-label {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--emerald-light);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .fc-controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Payoff Canvas Stage inside Lab */
+        .canvas-stage {
+            position: relative;
+            background: #050c09;
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .canvas-stage canvas {
+            width: 100%;
+            height: 310px;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .hover-hud {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            background: rgba(4, 9, 7, 0.92);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 9px 12px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            pointer-events: none;
+            display: none;
+            min-width: 165px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+            z-index: 5;
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 3px;
+        }
+
+        .hud-row:last-child { margin-bottom: 0; }
+        .hud-key { color: var(--text-muted); }
+        .hud-val { color: var(--text-primary); font-weight: 600; }
+
+        .canvas-caption {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Blitz Quiz Panel (Mode 2) */
+        .blitz-panel {
+            display: none;
+            background: var(--surface);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius);
+            padding: 26px;
+        }
+
+        .blitz-panel.active {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .blitz-q-text {
+            font-size: 1.06rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 12px 0 20px;
+            line-height: 1.55;
+        }
+
+        .blitz-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .blitz-opt-btn {
+            text-align: left;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold-subtle);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            line-height: 1.45;
+        }
+
+        .blitz-opt-btn:hover:not(:disabled) {
+            border-color: var(--border-gold);
+            background: var(--surface-2);
+            transform: translateY(-1px);
+        }
+
+        .blitz-opt-btn.correct {
+            border-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.16);
+            color: var(--emerald-light);
+        }
+
+        .blitz-opt-btn.wrong {
+            border-color: var(--crimson);
+            background: rgba(225, 29, 72, 0.16);
+            color: var(--crimson-light);
+        }
+
+        .blitz-feedback {
+            display: none;
+            padding: 14px 16px;
+            border-radius: var(--radius-sm);
+            background: #060e0b;
+            border-left: 3px solid var(--gold);
+            font-size: 0.89rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .blitz-feedback.visible {
+            display: block;
+        }
+
+        /* KPI Strip */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border-gold-subtle);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+        }
+
+        .kpi-label {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .kpi-value {
+            font-family: var(--font-mono);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+
+        .kpi-sub {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        /* Case Study Cards (Tab 4) */
+        .case-card {
+            background: var(--surface);
+            border: 1px solid var(--border-gold-subtle);
+            border-radius: var(--radius-sm);
+            padding: 22px 24px;
+            margin-bottom: 20px;
+        }
+
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .case-title {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .case-prompt {
+            font-style: italic;
+            color: var(--text-primary);
+            background: rgba(4, 9, 7, 0.55);
+            border-left: 3px solid var(--gold);
+            padding: 12px 15px;
+            border-radius: var(--radius-xs);
+            margin-bottom: 14px;
+            font-size: 0.93rem;
+        }
+
+        .case-card ul {
+            margin: 8px 0 0 20px;
+            color: var(--text-secondary);
+            font-size: 0.91rem;
+        }
+
+        .case-card li {
+            margin-bottom: 7px;
+        }
+
+        /* Master Cheat Sheet Box (Tab 5) */
+        .termsheet-box {
+            background: #060e0b;
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-sm);
+            padding: 26px;
+            font-family: var(--font-mono);
+            font-size: 0.83rem;
+        }
+
+        .termsheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-gold);
+            font-family: var(--font-display);
+        }
+
+        .termsheet-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .termsheet-status {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--emerald-light);
+            background: var(--emerald-dim);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 4px 10px;
+            border-radius: var(--radius-xs);
+        }
+
+        /* Q&A Flashcards */
+        .qa-card {
+            background: var(--surface);
+            border: 1px solid var(--border-gold-subtle);
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .qa-card:hover {
+            border-color: var(--border-gold);
+        }
+
+        .qa-question {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            font-family: var(--font-body);
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .qa-chevron {
+            color: var(--gold);
+            font-size: 0.8rem;
+            transition: transform 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .qa-card.open .qa-chevron {
+            transform: rotate(180deg);
+        }
+
+        .qa-answer {
+            display: none;
+            padding: 14px 20px 18px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.91rem;
+        }
+
+        .qa-card.open .qa-answer {
+            display: block;
+        }
+
+        .qa-answer ul {
+            margin: 8px 0 0 20px;
+        }
+
+        .qa-answer li {
+            margin-bottom: 6px;
+        }
+
+        .qa-answer strong {
+            color: var(--gold-light);
+        }
+
+        /* Bottom Pagination & Footer */
+        .module-nav-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 48px;
+            padding: 24px 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius);
+        }
+
+        .module-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--gold-light);
+            background: var(--surface);
+            border: 1px solid var(--border-gold);
+            padding: 10px 18px;
+            border-radius: var(--radius-xs);
+            transition: var(--transition);
+        }
+
+        .module-nav-btn:hover {
+            background: var(--gold);
+            color: #040907;
+            box-shadow: 0 0 18px var(--gold-glow);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+        }
+
+        .footer a {
+            color: var(--gold-light);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 960px) {
+            .flashcard-grid { grid-template-columns: 1fr; }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 700px) {
+            .main-container { padding: 0 16px 70px; }
+            .top-nav { flex-direction: column; gap: 12px; align-items: flex-start; }
+            .card { padding: 20px 16px; }
+            .grid-2, .grid-3, .grid-4, .blitz-options { grid-template-columns: 1fr; }
+            .kpi-strip { grid-template-columns: 1fr; }
+            .nav-tabs { gap: 6px; padding: 6px; }
+            .nav-tab { font-size: 0.68rem; padding: 9px 11px; flex: 1 1 46%; text-align: center; }
+            .canvas-stage canvas { height: 260px; }
+            .formula-block { padding: 14px 12px; font-size: 0.86rem; }
+            .termsheet-box { padding: 16px; }
+            .qa-question { padding: 14px 16px; font-size: 0.9rem; }
+            .module-nav-footer { justify-content: center; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Luxury Gold Constellation Background -->
+    <div class="ambient-canvas-wrapper">
+        <canvas id="ambientCanvas"></canvas>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <a href="index.html" class="back-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Academy Catalog
+            </a>
+            <div class="nav-progress-cluster">
+                <span class="module-badge">Module 10 / 10</span>
+                <div class="module-progress-dots">
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Module Header -->
+        <header class="module-header">
+            <span class="module-kicker">Capstone • S&amp;T Structuring &amp; Sales Interview Deck</span>
+            <h1>Structuring &amp; Sales <span class="gold-highlight">Interview Prep</span></h1>
+            <p class="subtitle">
+                Synthesize all nine modules into desk-ready reflexes: decompose any structured note into vanilla legs in 10 seconds, match products to client macro views, run mental pricing math, and nail cross-asset Greek signs.
+            </p>
+        </header>
+
+        <!-- Standardized 5-Section Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="tab-framework">1. 4-Step Interview Playbook</button>
+            <button class="nav-tab" data-tab="tab-lab">2. Decomposition &amp; Pitch Lab</button>
+            <button class="nav-tab" data-tab="tab-suitability">3. Who Buys What &amp; Why</button>
+            <button class="nav-tab" data-tab="tab-cases">4. Worked Desk Cases</button>
+            <button class="nav-tab" data-tab="tab-cheatsheet">5. Master Cheat Sheet &amp; Q&amp;A</button>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 1: THE 4-STEP STRUCTURING INTERVIEW PLAYBOOK
+             ========================================================================== -->
+        <div class="tab-panel active" id="tab-framework">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>How to Answer Any Structuring Interview Prompt</h2>
+                    <span class="module-badge">Decompose → Pitch → Price → Risk</span>
+                </div>
+                <p>
+                    Whether interviewing for <strong>Cross-Asset Structuring, Equity/Rates Derivatives Sales, or Exotics Trading</strong>, interviewers test one core reflex: can you connect the <em>client's narrative</em> to the <em>exact option building blocks</em> and the <em>trading desk's hedging risks</em>? Use this 4-step structure every single time:
+                </p>
+
+                <div class="grid-4">
+                    <div class="pillar-box">
+                        <span class="pillar-num">STEP 01</span>
+                        <div class="pillar-title">Decompose</div>
+                        <p>Strip away the marketing label immediately: split the note into its <strong>Funding Leg</strong> (Zero-Coupon Bond / Deposit) + <strong>Option Legs</strong> (Long/Short Calls, Puts, Digitals, Barriers, Swaptions).</p>
+                    </div>
+                    <div class="pillar-box">
+                        <span class="pillar-num">STEP 02</span>
+                        <div class="pillar-title">Who Buys &amp; Why</div>
+                        <p>Name the exact buyer (Swiss private bank, European IFA, insurer, corporate treasurer), their macro view (bullish, range-bound, steepening), and why the wrapper beats buying cash assets outright.</p>
+                    </div>
+                    <div class="pillar-box">
+                        <span class="pillar-num">STEP 03</span>
+                        <div class="pillar-title">Mental Pricing</div>
+                        <p>Quote quick back-of-the-envelope numbers: ZCB cost $e^{-(r+s)T}$, ATM option proxy $0.40\sigma\sqrt{T}$, and explicitly name which risk factor (vol, skew, correlation, dividend, callability) funds the coupon.</p>
+                    </div>
+                    <div class="pillar-box">
+                        <span class="pillar-num">STEP 04</span>
+                        <div class="pillar-title">What Kills You</div>
+                        <p>State <strong>both sides</strong> cleanly: what hurts the <em>Client</em> (Knock-In loss, cap, issuer bail-in, illiquid unwind) and what hurts the <em>Desk</em> (barrier pin risk, short correlation, Vanna-Volga bleed, dividend cuts).</p>
+                    </div>
+                </div>
+
+                <div class="formula-block">
+                    $$\text{ZCB}(0,T) = 100 \cdot e^{-(r + s_{\text{issuer}})T}, \qquad C_{\text{ATM}} \approx 0.40 \cdot S_0 \cdot \sigma \cdot \sqrt{T}, \qquad \text{Option Budget} = 100\% - \text{ZCB} - f_{\text{dist}}$$
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>The Six Structuring Levers ("Boost My Coupon!")</h2>
+                    <span class="module-badge">Classic Sales-Structurer Question</span>
+                </div>
+                <p>
+                    A hallmark interview prompt is: <em>"Your client wants 10% p.a., but your initial structure only prices at 6.5% p.a. What levers can you pull to raise the headline coupon, and what hidden risk is the client selling?"</em> Never say "just add more yield" — there is <strong>no free lunch</strong>; every extra basis point comes from selling a specific risk factor:
+                </p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Structuring Lever</th>
+                                <th>Modification Made</th>
+                                <th>Hidden Risk Sold by Client</th>
+                                <th>Desk Risk Impact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1. Barrier Tightening</strong></td>
+                                <td>Raise KI barrier (e.g., $60\% \to 70\%$) or switch European KI $\to$ American KI</td>
+                                <td>Higher probability of capital loss / path-dependent touch risk</td>
+                                <td>Higher put delta &amp; earlier barrier pin risk</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2. Worst-Of Basket</strong></td>
+                                <td>Single stock $\to$ Worst-Of 3 low-correlation stocks</td>
+                                <td><strong>Long Correlation risk</strong> (dispersion across names hurts the worst performer)</td>
+                                <td>Desk becomes <strong>Short Correlation</strong> (needs correlation hedges)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3. Higher Vol / Dividend Stock</strong></td>
+                                <td>Swap defensive index for high-vol or high-dividend single stocks</td>
+                                <td>Fatter left tail &amp; deeper forward drop ($F = Se^{(r-q)T}$)</td>
+                                <td>Long vega + long dividend exposure on desk book</td>
+                            </tr>
+                            <tr>
+                                <td><strong>4. Coupon Contingency</strong></td>
+                                <td>Guaranteed fixed coupon $\to$ Contingent coupon barrier (e.g., $75\%$)</td>
+                                <td>Zero income if spot falls into the dead zone below $75\%$</td>
+                                <td>Creates digital discontinuity near coupon observation dates</td>
+                            </tr>
+                            <tr>
+                                <td><strong>5. Issuer Callability / Autocall</strong></td>
+                                <td>Non-callable note $\to$ Issuer Callable or Step-Down Autocall</td>
+                                <td>Reinvestment risk (note calls away right when markets rally / rates fall)</td>
+                                <td>Desk owns optionality to terminate unprofitable funding/hedges</td>
+                            </tr>
+                            <tr>
+                                <td><strong>6. Funding / Collateral Shift</strong></td>
+                                <td>SIX COSI® collateralized $\to$ Senior Unsecured / Wider-CDS issuer</td>
+                                <td>Full unsecured counterparty &amp; bail-in credit risk ($\text{CS01}$)</td>
+                                <td>Cheaper internal ZCB frees $30\text{–}100\text{ bps/yr}$ extra budget</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 2: INTERACTIVE DECOMPOSITION & PITCH LAB
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-lab">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Interactive Structuring Interview Workbench</h2>
+                    <span class="module-badge">12 Decomposition Drills • 10 Blitz Questions</span>
+                </div>
+                <p>
+                    Practice both core interview formats: (1) <strong>Vanilla Decomposition Flashcards</strong> with a live interactive HTML5 maturity payoff sketch and self-graded mastery tracking, and (2) the <strong>Client Pitch &amp; Desk Greek Sign Blitz</strong> multiple-choice drill.
+                </p>
+
+                <div class="lab-header-row">
+                    <div class="mode-tabs">
+                        <button class="mode-tab-btn active" data-labmode="flashcards">1. Vanilla Decomposition Deck (12)</button>
+                        <button class="mode-tab-btn" data-labmode="blitz">2. Pitch &amp; Greek Sign Blitz (10)</button>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn-action" id="btnShuffleDeck">Shuffle Deck</button>
+                        <button class="btn-action" id="btnResetLab">Reset Progress</button>
+                    </div>
+                </div>
+
+                <!-- MODE 1: VANILLA DECOMPOSITION FLASHCARDS + LIVE PAYOFF SKETCH -->
+                <div id="modeFlashcards">
+                    <div class="filter-bar">
+                        <span class="filter-label">Asset Class Filter:</span>
+                        <button class="cat-btn active" data-cat="all">All (12)</button>
+                        <button class="cat-btn" data-cat="equity">Equity (6)</button>
+                        <button class="cat-btn" data-cat="ratesfx">Rates &amp; FX (3)</button>
+                        <button class="cat-btn" data-cat="creditcommo">Credit &amp; Commo (2)</button>
+                        <button class="cat-btn" data-cat="exotics">Exotics (1)</button>
+                    </div>
+
+                    <div class="flashcard-grid">
+                        <!-- Left: Interactive Flashcard -->
+                        <div class="fc-panel">
+                            <div>
+                                <div class="fc-meta-top">
+                                    <span class="pill-tag pill-gold" id="fcAssetBadge">EQUITY-LINKED</span>
+                                    <span class="fc-counter" id="fcCounter">Card 1 of 12</span>
+                                </div>
+                                <div class="fc-title" id="fcTitle">Loading...</div>
+                                <div class="fc-prompt" id="fcPrompt">...</div>
+
+                                <div class="fc-answer-box" id="fcAnswerBox">
+                                    <div class="fc-ans-row">
+                                        <span class="fc-ans-label">Vanilla / Exotic Decomposition</span>
+                                        <div id="fcAnsDecomp" style="color:var(--gold-light); font-family:var(--font-mono); font-size:0.84rem;"></div>
+                                    </div>
+                                    <div class="fc-ans-row">
+                                        <span class="fc-ans-label">Who Buys It &amp; Macro View</span>
+                                        <div id="fcAnsClient"></div>
+                                    </div>
+                                    <div class="fc-ans-row">
+                                        <span class="fc-ans-label">Desk Risk Signs (Short the Note)</span>
+                                        <div id="fcAnsDesk"></div>
+                                    </div>
+                                    <div class="fc-ans-row">
+                                        <span class="fc-ans-label">Interview Killer Point</span>
+                                        <div id="fcAnsTrap"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="fc-controls-row">
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button class="btn-action" id="btnPrevCard">← Prev</button>
+                                    <button class="btn-action primary" id="btnRevealCard">Reveal Decomposition</button>
+                                    <button class="btn-action" id="btnNextCard">Next →</button>
+                                </div>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button class="btn-action emerald-btn" id="btnMarkMastered">Got It ✓</button>
+                                    <button class="btn-action crimson-btn" id="btnMarkReview">Review ↻</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Live Payoff Diagram Canvas -->
+                        <div class="canvas-stage">
+                            <canvas id="payoffSketchCanvas"></canvas>
+                            <div class="hover-hud" id="sketchHud">
+                                <div class="hud-row"><span class="hud-key" id="sHudK1">Underlying:</span><span class="hud-val" id="sHudV1">—</span></div>
+                                <div class="hud-row"><span class="hud-key" id="sHudK2">Note Payoff:</span><span class="hud-val" id="sHudV2">—</span></div>
+                                <div class="hud-row"><span class="hud-key" id="sHudK3">Direct Spot:</span><span class="hud-val" id="sHudV3">—</span></div>
+                            </div>
+                            <div class="canvas-caption">
+                                <span id="sketchCaptionLeft" style="color:var(--gold-light);">Maturity Payoff Profile</span>
+                                <span id="sketchCaptionRight">Hover to inspect payoff vs. spot</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODE 2: CLIENT PITCH & GREEK SIGN BLITZ -->
+                <div class="blitz-panel" id="modeBlitz">
+                    <div class="fc-meta-top">
+                        <span class="pill-tag pill-emerald" id="blitzTag">CLIENT PITCH</span>
+                        <span class="fc-counter" id="blitzCounter">Question 1 of 10</span>
+                    </div>
+                    <div class="blitz-q-text" id="blitzQuestion">Loading question...</div>
+                    <div class="blitz-options" id="blitzOptions"></div>
+                    <div class="blitz-feedback" id="blitzFeedback"></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <button class="btn-action" id="btnBlitzPrev">← Prev Question</button>
+                        <button class="btn-action primary" id="btnBlitzNext">Next Question →</button>
+                    </div>
+                </div>
+
+                <!-- Live Readiness KPIs -->
+                <div class="kpi-strip">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Decompositions Mastered</div>
+                        <div class="kpi-value" id="kpiMastered" style="color:var(--emerald-light);">0 / 12</div>
+                        <div class="kpi-sub">Mark cards as "Got It ✓"</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Blitz Quiz Score</div>
+                        <div class="kpi-value" id="kpiBlitzScore">0 / 0</div>
+                        <div class="kpi-sub" id="kpiBlitzPct">Accuracy: —</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Current Streak</div>
+                        <div class="kpi-value" id="kpiStreak">0</div>
+                        <div class="kpi-sub">Consecutive correct answers</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Interview Readiness</div>
+                        <div class="kpi-value" id="kpiReadiness" style="color:var(--gold-light);">Warm-Up</div>
+                        <div class="kpi-sub" id="kpiReadySub">Complete drills to level up</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 3: WHO BUYS WHAT & WHY (CLIENT SUITABILITY MATRIX)
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-suitability">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Institutional &amp; Wealth Client Archetypes</h2>
+                    <span class="module-badge">"Who Buys This and Why?"</span>
+                </div>
+                <p>
+                    A great structurer never pitches a product in a vacuum. Different buyer segments operate under completely different <strong>accounting rules, capital charges, liquidity horizons, and behavioral biases</strong>. Know which client buys which desk's inventory:
+                </p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Client Segment</th>
+                                <th>Core Structures Bought</th>
+                                <th>Primary Objective</th>
+                                <th>Typical Tenor &amp; Wrapper</th>
+                                <th>Key Constraint / Trigger</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Swiss Private Banks &amp; UHNW</strong></td>
+                                <td>Worst-Of BRCs, Phoenix Autocalls, Shark Notes, Twin-Wins</td>
+                                <td>Cash yield enhancement ($7\%\text{–}12\%$ p.a.) with downside buffer</td>
+                                <td>1Y–3Y · EMTN / SIX COSI®</td>
+                                <td>High sensitivity to issuer credit &amp; multi-issuer RFQ price competition</td>
+                            </tr>
+                            <tr>
+                                <td><strong>European Retail &amp; IFAs (FR/DE/IT)</strong></td>
+                                <td>Step-Down Decrement Autocalls, Capital-Protected Notes, Bonus Certs</td>
+                                <td>Simple narrative ("8% p.a. if index stays above 60%"), life-insurance eligibility</td>
+                                <td>5Y–10Y · Public Prospectus / Unit-Linked</td>
+                                <td>Strict PRIIPs KID risk score &amp; MiFID II target-market rules</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Asian Private Wealth / Family Offices</strong></td>
+                                <td>FX Accumulators ("I Kill You Later"), Equity ELNs, DCDs, PRDCs</td>
+                                <td>Discounted stock/FX entry + aggressive carry / leverage</td>
+                                <td>3M–1Y (ELN/DCD) or 10Y+ (PRDC)</td>
+                                <td>Margin-call amplification on leveraged 2x KO accumulators</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Insurers &amp; Pension Funds</strong></td>
+                                <td>Callable CMS Steepeners, Range Accruals, Repack CLNs, Equity CPNs</td>
+                                <td>Long-duration liability matching &amp; yield pickup over sovereigns</td>
+                                <td>10Y–30Y · Private Placement / SPV Repack</td>
+                                <td>Solvency II capital charges (favor capital-protected or IG credit wrappers)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Corporate Treasurers</strong></td>
+                                <td>Dual Currency Deposits (DCDs), Collars, Callable Deposits, Commodity Swaps</td>
+                                <td>Yield pickup on idle cash or zero-cost FX / raw-material hedging</td>
+                                <td>1M–12M · Structured Deposit / ISDA OTC</td>
+                                <td>IFRS 9 hedge accounting &amp; strict counterparty rating floors (A− minimum)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Macro View → Instant Product Recommendation Map</h2>
+                    <span class="module-badge">60-Second Pitch Reflexes</span>
+                </div>
+                <div class="grid-3">
+                    <div class="concept-box emerald">
+                        <span class="concept-label">Bullish + Capital Preservation</span>
+                        <p>
+                            Pitch a <strong>100% Capital-Protected Note (CPN)</strong> if rates are high ($&gt; 3.5\%$). If rates are low or vol is high, switch to a <strong>Shark Note</strong> (Up-and-Out Call) or a <strong>Capped Call Spread CPN</strong> to preserve high upside participation.
+                        </p>
+                    </div>
+                    <div class="concept-box">
+                        <span class="concept-label">Sideways / Mildly Bullish + Income</span>
+                        <p>
+                            Pitch a <strong>Phoenix Memory Autocall</strong> or <strong>Barrier Reverse Convertible (BRC)</strong>. The client monetizes high implied volatility and skew by selling a deep OTM down-and-in put ($60\%\text{–}70\%$) in exchange for high coupons.
+                        </p>
+                    </div>
+                    <div class="concept-box">
+                        <span class="concept-label">Two-Sided Range (Up OR Down)</span>
+                        <p>
+                            Pitch a <strong>Twin-Win Certificate</strong> (turns moderate declines down to the KI barrier into positive gains via a Down-and-Out Put) or a <strong>Range Accrual</strong> (pays daily accrued coupon as long as spot/rates stay inside a corridor).
+                        </p>
+                    </div>
+                    <div class="concept-box emerald">
+                        <span class="concept-label">Yield Curve Steepening (Rate Cuts)</span>
+                        <p>
+                            Pitch a <strong>Callable CMS 10Y–2Y Steepener</strong> (pays $L \times \max(\text{CMS}_{10} - \text{CMS}_2, 0)$). Selling Bermudan issuer callability + a cap finances a rich Year-1 teaser coupon and higher leverage factor $L$.
+                        </p>
+                    </div>
+                    <div class="concept-box">
+                        <span class="concept-label">Happy to Buy FX / Stock Cheaper</span>
+                        <p>
+                            Pitch a <strong>Dual Currency Deposit (DCD)</strong> for FX or a <strong>Discount Certificate / Equity-Linked Note (ELN)</strong> for stocks. Client earns enhanced yield while agreeing to acquire the asset at a pre-set strike below current spot.
+                        </p>
+                    </div>
+                    <div class="concept-box crimson">
+                        <span class="concept-label">Benign Credit / Spread Pickup</span>
+                        <p>
+                            Pitch a <strong>Single-Name CLN</strong> (funded CDS exposure) or a <strong>First-to-Default (FtD) Basket CLN</strong> on 3–5 investment-grade names to multiply spread pickup — warning clearly about leverage to the weakest credit.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 4: WORKED DESK INTERVIEW CASE STUDIES
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-cases">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Four Final-Round Worked Structuring Cases</h2>
+                    <span class="module-badge">Numbers, Intuition &amp; Desk Trade-Offs</span>
+                </div>
+                <p>
+                    Study how these four high-frequency final-round cases combine exact numerical intuition with desk trading reality.
+                </p>
+
+                <!-- Case 1 -->
+                <div class="case-card">
+                    <div class="case-header">
+                        <span class="case-title">Case 01 · The Interest-Rate Regime Impact on CPNs</span>
+                        <span class="pill-tag pill-emerald">Mental Math + Rates</span>
+                    </div>
+                    <div class="case-prompt">
+                        "Structure a 5-year 100% Capital-Protected Note on Euro Stoxx 50. 5Y EUR swap rate is 3.5%, your bank's funding spread is 70 bps, the 5Y ATM Call costs 19.0%, and the distributor demands 1.50% upfront. What participation rate can you offer? Now suppose rates drop to 1.0% — what breaks, and how do you fix it?"
+                    </div>
+                    <ul>
+                        <li><strong>Regime A (High Rates, $r + s = 4.20\%$):</strong>
+                            $$\text{ZCB} = 100 \cdot e^{-0.042 \times 5} = 100 \cdot e^{-0.21} \approx 81.06\%$$
+                            Option Budget $= 100\% - 81.06\% - 1.50\% = \mathbf{17.44\%}$. Participation $\alpha = 17.44\% / 19.00\% \approx \mathbf{91.8\%}$ (very attractive pitch!).
+                        </li>
+                        <li><strong>Regime B (Low Rates, $r + s = 1.70\%$):</strong>
+                            $$\text{ZCB} = 100 \cdot e^{-0.017 \times 5} = 100 \cdot e^{-0.085} \approx 91.85\%$$
+                            Option Budget $= 100\% - 91.85\% - 1.50\% = \mathbf{6.65\%}$. Participation $\alpha = 6.65\% / 19.00\% \approx \mathbf{35.0\%}$ (commercial dead-end!).
+                        </li>
+                        <li><strong>How the Structurer Saves the Trade in Low Rates:</strong> (1) Replace the vanilla call with a <strong>Call Spread</strong> (cap at $130\%$) or <strong>Shark Note</strong> (Up-and-Out Call knocking out at $135\%$); (2) Switch the underlying to a <strong>5% Volatility-Control Index</strong> (slashing 5Y ATM call cost from $19\%$ to $\sim 6\%$, restoring $100\%+$ participation!); or (3) Offer <strong>90% Capital Protection</strong>, freeing an extra $\sim 9\%$ budget.</li>
+                    </ul>
+                </div>
+
+                <!-- Case 2 -->
+                <div class="case-card">
+                    <div class="case-header">
+                        <span class="case-title">Case 02 · Overnight P&amp;L Attribution on an Autocall Book</span>
+                        <span class="pill-tag pill-crimson">Exotics Risk &amp; Greeks</span>
+                    </div>
+                    <div class="case-prompt">
+                        "Equities drop −3% overnight, implied vol jumps +4 vol points, and pairwise stock correlation spikes from 0.55 to 0.75. Your desk has a EUR 500M book of issued Worst-Of Phoenix Autocallables (currently trading around 82% spot vs. 65% KI). Break down your desk's overnight P&amp;L by risk factor."
+                    </div>
+                    <ul>
+                        <li><strong>Delta ($\Delta$) &amp; Gamma ($\Gamma$):</strong> Because the desk is <em>short</em> the notes (i.e., <strong>long the Down-and-In Puts</strong> from clients), the desk dynamically delta-hedges by holding <em>long stock/futures</em>. A $-3\%$ move hurts unhedged delta if not rebalanced, while approaching the $65\%$ KI flips desk Gamma (positive far from $B$, flipping negative right above $B$ before spiking below $B$).</li>
+                        <li><strong>Vega ($\nu$):</strong> Desk is <strong>Long Vega</strong> (bought the puts from clients). A $+4$ vol spike is a <strong>positive P&amp;L tailwind</strong> on pure vanilla vega — though autocall duration extension ("vega convexity / volga") requires active re-hedging as expected maturity stretches from 1Y out to 3Y!</li>
+                        <li><strong>Correlation ($\rho_{\text{corr}}$) — The Silent Killer:</strong> Clients sold Worst-Of puts, meaning the desk is structurally <strong>Short Correlation</strong> (the desk profits when one stock crashes independently while others stay high). When correlation spikes from $0.55 \to 0.75$ in a macro sell-off, dispersion shrinks and Worst-Of put values drop relative to single-stock puts $\implies$ <strong>Negative Correlation P&amp;L</strong>!</li>
+                        <li><strong>Vanna (Cross-Gamma Spot × Vol):</strong> Spot down + Vol up increases the put delta rapidly, forcing the desk to sell futures into a falling market (worsening execution slippage).</li>
+                    </ul>
+                </div>
+
+                <!-- Case 3 -->
+                <div class="case-card">
+                    <div class="case-header">
+                        <span class="case-title">Case 03 · The High-Dividend Stock Coupon Illusion</span>
+                        <span class="pill-tag pill-gold">Forwards &amp; Put-Call Parity</span>
+                    </div>
+                    <div class="case-prompt">
+                        "Stock X (European Bank) and Stock Y (US Tech) both trade at 100 with 28% implied volatility. Stock X pays a 7% dividend yield; Stock Y pays 0.5%. Why does a 3Y Barrier Reverse Convertible on Stock X offer a dramatically higher coupon than on Stock Y?"
+                    </div>
+                    <ul>
+                        <li><strong>Forward Pricing Math:</strong> Under risk-neutral pricing, the 3-year forward price is $F = S_0 e^{(r - q)T}$. At $r = 3.5\%$:
+                            <ul>
+                                <li>Stock Y ($q = 0.5\%$): $F_Y = 100\,e^{0.03 \times 3} \approx \mathbf{109.4}$ (upward-sloping forward).</li>
+                                <li>Stock X ($q = 7.0\%$): $F_X = 100\,e^{-0.035 \times 3} \approx \mathbf{90.0}$ (downward-sloping forward!).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Option Value Impact:</strong> Because Stock X's forward already sits $10\%$ lower, a $70\%$ Knock-In Put on Stock X is <em>much closer to the money in forward terms</em> than on Stock Y — making the put dramatically more expensive!</li>
+                        <li><strong>The Investor's Hidden Trade-Off:</strong> The client receives a shiny headline coupon on Stock X only because they are foregoing the $7\%$ annual cash dividends (which the bank collects via its stock delta hedge) AND taking a much higher risk-neutral probability of breaching the $70\%$ KI barrier.</li>
+                    </ul>
+                </div>
+
+                <!-- Case 4 -->
+                <div class="case-card">
+                    <div class="case-header">
+                        <span class="case-title">Case 04 · Diagnosing a Distressed Secondary Market Quote</span>
+                        <span class="pill-tag pill-gold">Lifecycle &amp; Credit</span>
+                    </div>
+                    <div class="case-prompt">
+                        "A client holds a 5Y 100% Capital-Protected Note issued by Bank Z two years ago. The linked equity index is UP +12% since issue, yet Bank Z's secondary bid is only 93.50%. Give three distinct market reasons why the note trades below par despite a +12% equity rally."
+                    </div>
+                    <ul>
+                        <li><strong>1. Interest Rate Surge (ZCB Duration Loss):</strong> With 3 years remaining, if risk-free rates jumped $+250\text{ bps}$ since issuance, the ZCB leg lost roughly $3 \times 2.5\% \approx \mathbf{-7.5\%}$ in present value.</li>
+                        <li><strong>2. Issuer Credit Spread Widening ($\text{CS01}$):</strong> If Bank Z's 3Y CDS widened by $+150\text{ bps}$, the note suffers another $3 \times 1.5\% \approx \mathbf{-4.5\%}$ credit mark-to-market hit.</li>
+                        <li><strong>3. Implied Volatility Collapse + Fee/Spread Drag:</strong> A CPN is strictly <strong>Long Vega</strong> (long call). If implied vol fell sharply as equities rallied (spot-vol correlation), the embedded call lost time value — on top of the Day-1 upfront fee and secondary half-spread. Only at maturity does the ZCB pull back to 100% (assuming Bank Z stays solvent).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 5: MASTER CHEAT SHEET & FINAL-ROUND INTERVIEW Q&A
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-cheatsheet">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>The One-Page Master Structuring Cheat Sheet</h2>
+                    <span class="module-badge">Modules 01–10 Synthesis</span>
+                </div>
+                <p>
+                    Review these 10 core laws right before your interview. Every pricing, hedging, and suitability question on a structured products desk traces back to one of these identities.
+                </p>
+
+                <div class="termsheet-box">
+                    <div class="termsheet-header">
+                        <div>
+                            <div class="termsheet-title">Cross-Asset Structuring Desk Quick Reference</div>
+                            <div style="font-family: var(--font-mono); font-size:0.74rem; color: var(--text-muted); margin-top:4px;">
+                                Structured Products Academy · Complete 10-Module Capstone Reference
+                            </div>
+                        </div>
+                        <span class="termsheet-status">INTERVIEW READY · ALL 10 MODULES</span>
+                    </div>
+
+                    <div class="table-wrapper" style="margin-top:4px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Core Principle / Law</th>
+                                    <th>Exact Formula / Sign Rule</th>
+                                    <th>Desk Implication</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="mono-val" style="color:var(--gold);">01</td>
+                                    <td><strong>Funding &amp; Budget</strong></td>
+                                    <td>$\text{ZCB} = e^{-(r+s)T}$, $\text{Budget} = 100 - \text{ZCB} - f$</td>
+                                    <td>Higher rates or wider issuer spread = bigger option budget on new notes</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-val" style="color:var(--gold);">02</td>
+                                    <td><strong>Mirror Principle</strong></td>
+                                    <td>$\text{Greek}_{\text{Desk}} = -\text{Greek}_{\text{Investor}}$</td>
+                                    <td>Always state explicitly whether you quote Investor or Desk view!</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-val" style="color:var(--gold);">03</td>
+                                    <td><strong>Euro DIP Replication</strong></td>
+                                    <td>$\text{DIP}(B) = \text{Put}(B) + (100 - B)\,\text{DigPut}(B)$</td>
+                                    <td>Digital gap causes $\Delta &gt; 1$ pin risk; hedged via tight put-spread over-hedge</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-val" style="color:var(--gold);">04</td>
+                                    <td><strong>Worst-Of Correlation</strong></td>
+                                    <td>Investor: <strong>Long $\rho$</strong> · Desk: <strong>Short $\rho$</strong></td>
+                                    <td>Higher correlation makes stocks move together $\implies$ lower KI prob, higher note value</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-val" style="color:var(--gold);">05</td>
+                                    <td><strong>Quanto Drift Shift</strong></td>
+                                    <td>$\mu_Q = r_{\text{for}} - q - \rho\,\sigma_S\,\sigma_{\text{FX}}$ <span style="font-size:0.75rem;">($\text{FX} = \text{DOM/FOR}$)</span></td>
+                                    <td>If foreign CCY strengthens on rallies ($\rho_{\text{DOM/FOR}} &gt; 0$), Quanto Call is cheaper; if domestic CCY strengthens, pricier</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-val" style="color:var(--gold);">06</td>
+                                    <td><strong>CMS Convexity</strong></td>
+                                    <td>$\mathbb{E}^T[\text{CMS}] &gt; F_{\text{CMS}}$ (strictly positive)</td>
+                                    <td>Grows with swap-rate vol $\sigma^2$ and payment lag; priced via static swaption strip</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-val" style="color:var(--gold);">07</td>
+                                    <td><strong>Commodity Roll Yield</strong></td>
+                                    <td>$F(0,T) = S_0 e^{(r + u - y)T}$</td>
+                                    <td>Backwardation ($y &gt; r+u$) makes Calls cheap; Contango creates roll drag</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-val" style="color:var(--gold);">08</td>
+                                    <td><strong>FtD Credit Correlation</strong></td>
+                                    <td>Investor (sells FtD): <strong>Long $\rho$</strong> · Desk: <strong>Short $\rho$</strong></td>
+                                    <td>Higher default correlation clusters defaults $\implies$ lower FtD prob, tighter FtD spread</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-val" style="color:var(--gold);">09</td>
+                                    <td><strong>Cliquet Forward Vol</strong></td>
+                                    <td>Strip of $C(t_{i-1}, t_i)$ resets</td>
+                                    <td>Pure forward-skew exposure; Local Vol drastically misprices vs. Stochastic Vol</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-val" style="color:var(--gold);">10</td>
+                                    <td><strong>Issuer CDS Paradox</strong></td>
+                                    <td>$\Delta P_{\text{sec}} \approx -\text{CS01} \cdot \Delta s$</td>
+                                    <td>Wider CDS = <em>higher</em> coupon on new notes, <em>lower</em> MTM bid on existing notes</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Final-Round Curveball Interview Q&amp;A</h2>
+                    <span class="module-badge">6 Senior-Level Questions</span>
+                </div>
+                <p>Click any question below to reveal the institutional answer.</p>
+
+                <!-- Q1 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q1: "Prove via Put-Call Parity why a Discount Certificate (Long Stock − Short Call) is economically identical to a Reverse Convertible (Cash + Short Put)."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>By Put-Call Parity (ignoring dividends for intuition): $S - C(K) = K e^{-rT} - P(K)$.</li>
+                            <li>The left-hand side is a <strong>Discount Certificate</strong> (buy stock at a discount funded by selling an OTM Call capped at $K$). The right-hand side is a <strong>Reverse Convertible</strong> (invest discounted par $Ke^{-rT}$ earning interest + short Put premium, delivering stock if $S_T &lt; K$).</li>
+                            <li>They have the exact same maturity payoff $\min(S_T, K)$, identical Delta, Gamma, and Vega — the only difference is optical framing (upfront discount vs. periodic coupon) and tax treatment in certain jurisdictions!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q2: "What is a 'Decrement Index' (Synthetic Fixed-Dividend Index), why do European autocall desks love them, and what is the trap for clients?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>A Decrement Index reinvests 100% of actual gross dividends and then subtracts a <strong>fixed synthetic deduction</strong> (e.g., 50 index points or $5\%$ p.a.) every year.</li>
+                            <li><strong>Why Desks Love It:</strong> It completely eliminates the bank's <em>unhedgeable long-dated dividend risk</em> (if companies slash dividends in a crash, the fixed decrement still deducts 50 points — protecting the desk!). Because the bank removes dividend risk reserves AND a fixed point decrement creates a higher effective yield drag when the index falls, the desk can advertise a much higher headline autocall coupon.</li>
+                            <li><strong>The Client Trap:</strong> If the index drops $40\%$, a fixed 50-point decrement becomes an $8\%+$ annual drag — acting like a compounding anchor that makes recovering above the autocall barrier dramatically harder.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q3: "Why did major European structured products desks suffer massive losses in March 2020 when companies cancelled dividends?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>On standard price-return index autocallables (like Euro Stoxx 50), clients sold puts to the bank. Since put prices increase when dividends rise ($F = Se^{(r-q)T}$ drops), banks holding huge autocall books were structurally <strong>Long Implied Dividends</strong> (and also held long stock delta hedges expecting cash dividends).</li>
+                            <li>When regulators (ECB) and corporates abruptly cancelled 2020 dividends during COVID, Euro Stoxx 50 Dividend Futures plunged over $40\%$, causing hundreds of millions in mark-to-market dividend losses across Tier-1 equity exotics books — accelerating the industry's shift toward Decrement Indices.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q4: "Interest rates jump from 0.5% to 4.5%. Which product category explodes in client demand — Capital-Protected Notes or Reverse Convertibles — and why?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Capital-Protected Notes (CPNs)</strong> explode in demand! At $0.5\%$ rates, a 5Y ZCB costs $\sim 97.5\%$, leaving virtually zero budget for an upside call. At $4.5\%$ rates, a 5Y ZCB drops to $\sim 80\%$, giving structurers a massive $\sim 20\%$ option budget to offer $100\%$ principal protection with $100\%+$ equity upside.</li>
+                            <li>Meanwhile, Reverse Convertibles face stiffer competition from risk-free money market funds paying $4.5\%\text{–}5.0\%$, forcing autocall coupons higher to maintain an attractive spread over cash.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q5: "Pitch ONE structured product in 60 seconds to a conservative Swiss private banking client holding EUR 2M in cash who is nervous about equity highs."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer (Model 60-Second Pitch):</strong><br>
+                        <ul>
+                            <li><strong>Recommendation:</strong> A <strong>3-Year 100% Capital-Protected Shark Note on Euro Stoxx 50</strong> (or SIX COSI® collateralized wrapper if the client wants minimal bank credit risk).</li>
+                            <li><strong>Why It Fits:</strong> "Instead of sitting in cash or chasing equities at all-time highs, we lock in 100% principal protection at maturity using today's attractive EUR rates. By adding an upside knock-out barrier at $130\%$ with a $108\%$ rebate, we keep $100\%$ participation in a healthy $+30\%$ rally while eliminating any downside equity loss if markets correct."</li>
+                            <li><strong>Transparent Risks:</strong> State clearly that 100% protection applies at maturity (secondary exit fluctuates with rates/vol/spread) and carries issuer credit risk unless collateralized via COSI®.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q6 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q6: "Why do exotics traders dislike hedging Cliquets and Napoleons compared to standard Reverse Convertibles?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>A Reverse Convertible's risk sits mostly in <em>spot implied volatility and skew</em>, which can be hedged directly with liquid listed puts and variance swaps.</li>
+                            <li>A <strong>Cliquet / Napoleon</strong> depends heavily on <strong>future forward volatility and forward skew</strong> (options whose strikes reset 2, 3, or 4 years from now). There is no liquid listed market for forward-starting skew — so Local Vol and Stochastic Vol models disagree wildly on fair value, creating massive unhedgeable <strong>model risk</strong> and large Day-1 valuation reserves.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Navigation Footer -->
+        <div class="module-nav-footer">
+            <a href="09_Lifecycle.html" class="module-nav-btn">
+                ← Module 09: Lifecycle &amp; Secondary
+            </a>
+            <div style="font-family: var(--font-display); font-size: 0.8rem; color: var(--emerald-light); letter-spacing: 0.08em; text-transform: uppercase;">
+                Academy Complete · 10 / 10 Modules Mastered
+            </div>
+            <a href="index.html" class="module-nav-btn">
+                Academy Catalog →
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Structured Products Academy · Module 10: Structuring &amp; Sales Interview Prep · <a href="https://FredericBANDEIRA.github.io/">Portfolio Hub</a>
+        </footer>
+
+    </div>
+
+    <!-- ==========================================================================
+         SCRIPTS: AMBIENT CANVAS, TAB CONTROLLER, DECOMPOSITION LAB & BLITZ, KATEX
+         ========================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        /* ===== 1. Ambient Luxury Gold Constellation Background ===== */
+        (function() {
+            const canvas = document.getElementById('ambientCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            let particles = [];
+            const count = 35;
+
+            function resize() {
+                const dpr = window.devicePixelRatio || 1;
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3,
+                        radius: Math.random() * 1.5 + 1.0,
+                        isGold: Math.random() > 0.35
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, w, h);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > w) p.vx *= -1;
+                    if (p.y < 0 || p.y > h) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.isGold ? 'rgba(212, 175, 55, 0.45)' : 'rgba(16, 185, 129, 0.40)';
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 140) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(212, 175, 55, ${0.08 * (1 - dist / 140)})`;
+                            ctx.lineWidth = 0.6;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+            initParticles();
+            animate();
+        })();
+
+        /* ===== 2. Tab Navigation ===== */
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-tab');
+                document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+                const panel = document.getElementById(targetId);
+                if (panel) panel.classList.add('active');
+                if (targetId === 'tab-lab' && window.drawPayoffSketch) {
+                    window.drawPayoffSketch();
+                }
+            });
+        });
+
+        /* ===== 3. Q&A Accordion ===== */
+        function toggleQA(el) {
+            el.classList.toggle('open');
+        }
+
+        /* ===== 4. Interactive Decomposition Deck + Payoff Sketch + Pitch Blitz ===== */
+        (function() {
+            const DECK_DATA = [
+                {
+                    id: 'cpn', cat: 'equity', badge: 'EQUITY · CAPITAL PROTECTION',
+                    title: '100% Capital-Protected Note (CPN)',
+                    prompt: 'Decompose a 5Y 100% Capital-Protected Note with 100% participation in Euro Stoxx 50 upside. Who buys it, and what happens when interest rates fall?',
+                    decomp: 'Long Zero-Coupon Bond (100% @ T) + Long α × ATM Call(K = 100%)',
+                    client: 'Conservative private wealth / insurers wanting downside floor + bullish equity exposure without losing principal.',
+                    desk: 'Short Call → Short Gamma, Short Vega, Long Rates (short ZCB duration).',
+                    trap: '100% protection is AT MATURITY ONLY and depends on issuer solvency. Low rates crush the ZCB discount and shrink α.',
+                    xLabel: 'Final Spot S(T)', caption: 'Payoff = 100% + max(S − 100, 0)',
+                    payoff: s => 100 + Math.max(0, s - 100),
+                    markers: [{ x: 100, label: 'Strike 100%', col: '#d4af37' }]
+                },
+                {
+                    id: 'brc', cat: 'equity', badge: 'EQUITY · YIELD ENHANCEMENT',
+                    title: 'Barrier Reverse Convertible (BRC)',
+                    prompt: 'Decompose a 1Y BRC paying 9% guaranteed coupon with a 70% European Knock-In barrier. State the exact European DIP decomposition and desk pin risk.',
+                    decomp: 'Long Fixed-Coupon Bond (109%) − Short European DIP(70%) = Bond − [Put(70%) + 30% × DigitalPut(70%)]',
+                    client: 'Private banking income seekers expecting sideways-to-moderately bullish markets who are willing to own stock below 70%.',
+                    desk: 'Long DIP → Long Vega, Long Put Delta (spikes > 1 near 70% barrier!), Gamma flips sign across 70%.',
+                    trap: 'The 30% Digital Put creates an infinite-Gamma cliff at maturity; desks over-hedge with a tight Put Spread (e.g., 70%/68%).',
+                    xLabel: 'Final Spot S(T)', caption: 'Payoff = 109% if S ≥ 70%, else S + 9%',
+                    payoff: s => (s >= 70 ? 109 : s + 9),
+                    markers: [{ x: 70, label: 'Euro KI 70%', col: '#e11d48' }]
+                },
+                {
+                    id: 'phoenix', cat: 'equity', badge: 'EQUITY · AUTOCALLABLE',
+                    title: 'Worst-Of Phoenix Memory Autocall',
+                    prompt: 'Decompose a 3Y Worst-Of Phoenix Autocall (75% coupon barrier, 100% autocall, 65% KI). Is the trading desk Long or Short Correlation?',
+                    decomp: 'Long ZCB + Strip of Contingent Memory Digitals + Early Autocall Termination − Short Worst-Of Down-and-In Put(65%)',
+                    client: 'UHNW & European retail investors seeking 10%–14% p.a. coupons in range-bound markets with early redemption potential.',
+                    desk: 'Long WO Put → Long Vega, SHORT Correlation, Long Dividends, Duration-Extension convexity on sell-offs.',
+                    trap: 'Higher correlation makes stocks move together (less dispersion) → lowers KI risk → helps Investor, HURTS Desk!',
+                    xLabel: 'Worst-Of Spot at T', caption: 'At Maturity (if not called): 108% (≥75%), 100% (65–75%), S (<65%)',
+                    payoff: s => (s >= 75 ? 108 : (s >= 65 ? 100 : s)),
+                    markers: [{ x: 65, label: 'KI 65%', col: '#e11d48' }, { x: 75, label: 'Cpn 75%', col: '#d4af37' }]
+                },
+                {
+                    id: 'shark', cat: 'equity', badge: 'EQUITY · BARRIER PARTICIPATION',
+                    title: 'Shark Note (Capital-Protected Up-and-Out)',
+                    prompt: 'Decompose a 100% Capital-Protected Shark Note with 100% participation up to a 130% Knock-Out barrier and a 106% rebate. Why can Delta turn negative?',
+                    decomp: 'Long ZCB(100%) + Long Up-and-Out Call(K=100%, KO=130%) + Long One-Touch Digital Rebate(6% @ 130%)',
+                    client: 'Bullish-but-cautious clients in low-rate/high-vol regimes wanting 100% protection + high participation without paying for a full vanilla call.',
+                    desk: 'Short Up-and-Out Call → Positive Delta near 128% (because Investor Delta turns NEGATIVE right below the 130% cliff!).',
+                    trap: 'As Spot approaches 130%, Investor wants Spot to STOP rising so the 30% gain does not collapse to the 6% rebate!',
+                    xLabel: 'Final Spot S(T)', caption: '100% + (S−100) up to 130% KO, drops to 106% rebate',
+                    payoff: s => (s < 100 ? 100 : (s < 130 ? s : 106)),
+                    markers: [{ x: 100, label: 'K 100%', col: '#d4af37' }, { x: 130, label: 'KO 130%', col: '#e11d48' }]
+                },
+                {
+                    id: 'twinwin', cat: 'equity', badge: 'EQUITY · TWO-SIDED PAYOFF',
+                    title: 'Twin-Win Certificate',
+                    prompt: 'Decompose a Twin-Win Certificate that pays 100% + |S − 100%| if the 70% barrier is never breached, else S. What happens to the payoff if 70% is hit?',
+                    decomp: 'Long Zero-Strike Call (or ZCB) + Long ATM Call(100%) + Long Down-and-Out Put(100%, KO=70%) − Short Down-and-In Put(100%, KI=70%)',
+                    client: 'Investors expecting directional movement (or mild correction) without a crash below 70% — turns a −25% drop into a +25% gain!',
+                    desk: 'Massive barrier discontinuity at 70%: a 1-tick breach swings the payoff from 130% straight down to 70% (a 60% cliff!).',
+                    trap: 'Between 70% and 100%, the Investor actually has NEGATIVE Delta (benefits from falling spot until 70% kills the gain).',
+                    xLabel: 'Final Spot S(T)', caption: '100% + |S−100| above 70% KI; crashes to S below 70%',
+                    payoff: s => (s >= 100 ? s : (s >= 70 ? 200 - s : s)),
+                    markers: [{ x: 70, label: 'KI 70%', col: '#e11d48' }, { x: 100, label: 'Pivot 100%', col: '#d4af37' }]
+                },
+                {
+                    id: 'discount', cat: 'equity', badge: 'EQUITY · BUY-WRITE EQUIVALENT',
+                    title: 'Discount Certificate',
+                    prompt: 'Decompose a 1Y Discount Certificate bought at 90% with a Cap at 105%. Prove why it is identical to a Reverse Convertible.',
+                    decomp: 'Long Stock (Zero-Strike Call) − Short Call(K = 105%)  ≡  Discounted Cash(105%) − Short Put(K = 105%)',
+                    client: 'Defensive equity investors wanting an automatic 10% entry discount in exchange for capping upside above 105%.',
+                    desk: 'Long Call(105%) / Long Put(105%) → Long Gamma, Long Vega, Short Spot Delta (delta-hedged via stock).',
+                    trap: 'Classic Put-Call Parity test: Discount Certificate = Covered Call = Cash-Secured Short Put = Reverse Convertible!',
+                    xLabel: 'Final Spot S(T)', caption: 'Payoff = min(S, 105%) purchased at 90% discount',
+                    payoff: s => Math.min(s, 105),
+                    markers: [{ x: 105, label: 'Cap 105%', col: '#10b981' }]
+                },
+                {
+                    id: 'steepener', cat: 'ratesfx', badge: 'RATES · CURVE STRUCTURE',
+                    title: 'Callable CMS 10Y–2Y Steepener',
+                    prompt: 'Decompose a 10Y Callable CMS Steepener paying 5 × max(CMS10 − CMS2, 0), floored at 0% and capped at 10%. Why does the issuer retain Bermudan callability?',
+                    decomp: 'Long Funding Bond + Strip of Leveraged Spread Call Spreads [5 × (Call(0) − Call(2%))] − Short Bermudan Issuer Swaption',
+                    client: 'Insurers, pension funds, and macro desks betting an inverted/flat yield curve will steepen as central banks cut short rates.',
+                    desk: 'Long Bermudan Callability, Short Curve-Spread Vol (or exposed to 10Y–2Y correlation), CMS Convexity Adjustment risk.',
+                    trap: 'Selling Bermudan callability finances the high Year-1 teaser coupon — if the curve steepens too fast, the bank calls the note away!',
+                    xLabel: '10Y−2Y Spread (scaled %)', caption: 'Annual Coupon: 100 + 5×max(Spread,0) capped at 110%',
+                    payoff: s => { const sp = (s - 100) / 10; return 100 + Math.min(10, Math.max(0, 5 * sp)); },
+                    markers: [{ x: 100, label: 'Spread 0 bps', col: '#d4af37' }, { x: 120, label: 'Cap +200 bps', col: '#10b981' }]
+                },
+                {
+                    id: 'dcd', cat: 'ratesfx', badge: 'FX · SHORT-TERM CARRY',
+                    title: 'Dual Currency Deposit (DCD)',
+                    prompt: 'Decompose a 1-Month USD/EUR Dual Currency Deposit paying 12% p.a. where principal converts into EUR at strike K = 96% if EUR weakens.',
+                    decomp: 'Long 1M Risk-Free Cash Deposit + Short 1M FX Put Option on Alternate Currency (Strike K = 96%)',
+                    client: 'Corporate treasurers & Asian private clients holding cash who are happy to buy the alternate currency at a cheaper strike while earning enhanced yield.',
+                    desk: 'Long 1M FX Put → Long FX Gamma, Long FX Vega; trivial to hedge in the deep interbank FX options market.',
+                    trap: 'Short-dated OTM put has extreme negative skewness: client earns 1% for the month (12% p.a.) but absorbs full spot currency drop below 96%.',
+                    xLabel: 'FX Spot (% of Initial)', caption: '101% in Base CCY if FX ≥ 96%, else converted at 96%',
+                    payoff: s => (s >= 96 ? 101 : (s / 96) * 101),
+                    markers: [{ x: 96, label: 'FX Strike 96%', col: '#e11d48' }]
+                },
+                {
+                    id: 'prdc', cat: 'ratesfx', badge: 'FX · LONG-DATED HYBRID',
+                    title: 'Power Reverse Dual Currency (PRDC)',
+                    prompt: 'Decompose a 15Y Callable USD/JPY PRDC paying max(L × FX/FX0 − C_JPY, 0). What is the desk\'s nightmare risk factor?',
+                    decomp: 'Long 15Y Funding Bond + Strip of Long-Dated FX Call Options (floored at 0%) − Short Issuer Bermudan Call Option',
+                    client: 'Japanese life insurers & retail yield-hunters monetizing the massive USD–JPY interest rate differential (carry trade in bond format).',
+                    desk: 'Massive FX–Rates Cross-Gamma! When USD/JPY drops, expected maturity extends from 2Y to 15Y → desk suddenly needs huge long-dated FX vega & JPY rate hedges.',
+                    trap: 'PRDCs famously caused violent USD/JPY hedging spirals in 2008 as desks scrambled to hedge extending duration when JPY strengthened.',
+                    xLabel: 'USD/JPY (% of Initial)', caption: 'Annualized Redemption + Leveraged FX Coupon (floored @ 100)',
+                    payoff: s => 100 + Math.max(0, 0.45 * (s - 90)),
+                    markers: [{ x: 90, label: 'Zero-Cpn Floor 90%', col: '#e11d48' }]
+                },
+                {
+                    id: 'ftd', cat: 'creditcommo', badge: 'CREDIT · MULTI-NAME BASKET',
+                    title: 'First-to-Default (FtD) Credit-Linked Note',
+                    prompt: 'Decompose a 5Y FtD CLN on 5 IG corporates. If pairwise default correlation jumps from 20% to 70%, does the note\'s market value go UP or DOWN?',
+                    decomp: 'Long 5Y Issuer Funding Note + Short 5Y First-to-Default Basket CDS (pays Recovery R on the 1st default in basket)',
+                    client: 'Institutional credit investors seeking 3×–4× single-name spread pickup while believing all 5 IG corporates will survive.',
+                    desk: 'Long FtD Protection → SHORT Default Correlation! (As correlation rises, defaults cluster → probability of AT LEAST ONE default falls → FtD spread tightens → Note price RISES).',
+                    trap: 'Exact same correlation sign as Worst-Of Equity: Investor is LONG correlation; Desk is SHORT correlation!',
+                    xLabel: 'Basket Recovery / Spread State', caption: 'Par + Spread (118%) if 0 defaults; drops to Recovery (40%) on 1st default',
+                    payoff: s => (s >= 72 ? 118 : 40),
+                    markers: [{ x: 72, label: '1st Default Threshold', col: '#e11d48' }]
+                },
+                {
+                    id: 'goldshark', cat: 'creditcommo', badge: 'COMMODITIES · CURVE & SKEW',
+                    title: 'Gold Capital-Protected Super-Tracker / Shark',
+                    prompt: 'Decompose a 3Y Gold Note with 100% protection, 125% participation up to 135% KO, and 107% rebate. Why does Gold\'s inverted skew make Up-and-Out Calls attractive?',
+                    decomp: 'Long 3Y ZCB(100%) + Long 1.25 × Up-and-Out Call(K=100%, KO=135%) + Long Digital Rebate(7% @ 135%)',
+                    client: 'Wealth clients seeking inflation / geopolitical hedge in Gold with zero principal loss if Gold stagnates or drops.',
+                    desk: 'Short Upside Skew & Vega: Gold exhibits INVERTED skew (upside calls trade at higher vol than downside puts during fear spikes!), making the KO feature extra valuable.',
+                    trap: 'Unlike equities (downside put skew), Gold & Oil often have upside call skew — selling upside via a KO barrier funds huge participation!',
+                    xLabel: 'Final Gold Spot (% of S₀)', caption: '100% + 1.25×(S−100) up to 135% KO → 107% rebate',
+                    payoff: s => (s < 100 ? 100 : (s < 135 ? 100 + 1.25 * (s - 100) : 107)),
+                    markers: [{ x: 100, label: 'Strike 100%', col: '#d4af37' }, { x: 135, label: 'KO 135%', col: '#e11d48' }]
+                },
+                {
+                    id: 'cliquet', cat: 'exotics', badge: 'EXOTICS · FORWARD VOLATILITY',
+                    title: 'Locally Capped Cliquet / Ratchet Note',
+                    prompt: 'Decompose a 5Y Cliquet paying 100% + max(0, Σ min(r_i, +5%)) with annual resets. Why do Local Vol and Stochastic Vol models disagree wildly on its price?',
+                    decomp: 'Long 5Y ZCB(100%) + Globally Floored Strip of 5 Forward-Starting Call Spreads / Locally Capped Returns',
+                    client: 'Retail & pension buyers wanting principal protection plus locked-in periodic gains without timing a single exit date.',
+                    desk: 'Pure Forward Volatility & Forward Skew exposure! Local Vol flattens future smiles (underpricing forward skew), whereas Stochastic Vol preserves smile curvature.',
+                    trap: 'Cliquets & Napoleons are the classic textbook example of MODEL RISK — desks charge heavy valuation reserves for unhedgeable forward skew.',
+                    xLabel: 'Annual Period Return S(t_i)/S(t_{i-1})', caption: 'Single-period reset leg: capped at +5%, floored at −5% (before global floor)',
+                    payoff: s => 100 + Math.max(-5, Math.min(5, s - 100)),
+                    markers: [{ x: 95, label: 'Local Floor −5%', col: '#e11d48' }, { x: 105, label: 'Local Cap +5%', col: '#10b981' }]
+                }
+            ];
+
+            const BLITZ_DATA = [
+                {
+                    tag: 'DESK GREEKS · CORRELATION',
+                    q: 'Your desk just issued EUR 30M of a 3-Year Worst-Of Phoenix Autocall on Apple, LVMH, and Siemens. Is your trading desk structurally LONG or SHORT pairwise equity correlation?',
+                    opts: [
+                        'Long Correlation — higher correlation increases Worst-Of put values',
+                        'Short Correlation — higher correlation shrinks dispersion and lowers Worst-Of put values',
+                        'Correlation-neutral once delta-hedged',
+                        'Short Correlation only if the knock-in barrier is American'
+                    ],
+                    correct: 1,
+                    explain: 'Clients sold Worst-Of puts to the desk, so the desk is LONG Worst-Of puts. Higher correlation makes stocks move together (less dispersion), reducing the chance one laggard crashes alone → Worst-Of put loses value → Desk is structurally SHORT correlation!'
+                },
+                {
+                    tag: 'ISSUER CREDIT · PRIMARY VS SECONDARY',
+                    q: 'Bank X\'s 5-year CDS spread widens by +120 bps overnight. What happens to (a) the headline coupon on a NEW 5Y note issued today, and (b) the secondary bid of an EXISTING 5Y note?',
+                    opts: [
+                        '(a) New coupon falls; (b) Existing bid falls',
+                        '(a) New coupon rises; (b) Existing bid rises',
+                        '(a) New coupon rises; (b) Existing bid falls',
+                        '(a) Unchanged (equity-linked); (b) Existing bid falls'
+                    ],
+                    correct: 2,
+                    explain: 'Classic interview trap! A wider funding spread makes the internal ZCB cheaper on NEW notes (larger option budget → higher headline coupon), while increasing the discount rate on EXISTING notes (CS01 hit → lower secondary bid).'
+                },
+                {
+                    tag: 'CLIENT PITCH · MACRO SUITABILITY',
+                    q: 'A conservative private client expects Euro Stoxx 50 to rally +15% to +25% over 3 years, refuses any principal loss at maturity, and faces a low interest-rate environment (1.5%). Which product solves the tight option budget best?',
+                    opts: [
+                        'Standard Barrier Reverse Convertible (BRC)',
+                        '100% Capital-Protected Shark Note (Up-and-Out Call with 130% KO + Rebate)',
+                        'First-to-Default Credit-Linked Note',
+                        'Dual Currency Deposit (DCD)'
+                    ],
+                    correct: 1,
+                    explain: 'In low rates, a vanilla ATM call is too expensive for a 100% CPN. Switching to an Up-and-Out Call (Shark Note) slashes option cost by knocking out above +30%, preserving 100% participation across the client\'s exact +15% to +25% target zone!'
+                },
+                {
+                    tag: 'BARRIER GREEKS · PIN RISK',
+                    q: 'On a Barrier Reverse Convertible with a 70% European Knock-In barrier and 2 days left to maturity, spot sits at 70.2%. What happens to the Investor\'s Delta?',
+                    opts: [
+                        'Drops to 0 because the put is out of the money',
+                        'Stays capped cleanly at +1.00',
+                        'Explodes well above +1.00 (potentially +5 to +15) due to the embedded 30% Digital Put cliff',
+                        'Turns negative due to knock-out rebate'
+                    ],
+                    correct: 2,
+                    explain: 'European DIP(70%) = Put(70%) + 30% × DigitalPut(70%). Right above 70% near expiry, the 30-point discontinuity causes Delta to spike far above 1.0 — forcing desks to over-hedge via a tight put spread.'
+                },
+                {
+                    tag: 'EQUITY STRUCTURING · DIVIDENDS',
+                    q: 'Two stocks have the same price (100) and identical 25% implied volatility. Stock A pays a 6% dividend yield; Stock B pays 0%. Which stock produces a HIGHER coupon on a 3Y Autocallable?',
+                    opts: [
+                        'Stock A (6% dividend) — lower forward makes the short put much more valuable',
+                        'Stock B (0% dividend) — higher forward increases call value',
+                        'Both yield the exact same coupon because volatility is identical',
+                        'Stock B because dividends reduce bond yield'
+                    ],
+                    correct: 0,
+                    explain: 'Forward F = S·e^{(r−q)T}. A 6% dividend depresses the forward sharply, pushing the 70% put closer to the money in forward terms → higher put premium sold by client → higher headline coupon (funded by foregoing the 6% dividend!).'
+                },
+                {
+                    tag: 'FX & HYBRIDS · QUANTO DRIFT',
+                    q: 'A EUR-based investor buys a Quanto Call on the S&P 500 (paid in EUR at a fixed 1:1 rate). If EUR strengthens whenever S&P 500 rallies (positive correlation ρ(S&P, EUR/USD)), is the Quanto Call MORE EXPENSIVE or CHEAPER than a standard USD call?',
+                    opts: [
+                        'Cheaper — fixed FX removes currency risk at zero cost',
+                        'More expensive — the investor gets paid in strong EUR instead of weakening USD on rallies (+ρ σ_S σ_FX drift)',
+                        'Identical price — FX is fixed so correlation does not enter Black-Scholes',
+                        'Depends solely on EUR vs. USD interest rate differential'
+                    ],
+                    correct: 1,
+                    explain: 'Under the domestic (EUR) measure, μ_Q = r_USD − q − ρ(S, DOM/FOR)·σ_S·σ_FX = r_USD − q + ρ(S, EUR/USD)·σ_S·σ_FX. When S&P rallies alongside a stronger EUR (weaker USD), the Quanto shields the investor from USD depreciation right when the call pays off — making the Quanto Call MORE EXPENSIVE!'
+                },
+                {
+                    tag: 'CREDIT · FTD CORRELATION',
+                    q: 'An investor buys a 5Y First-to-Default (FtD) CLN on 4 investment-grade names. If default correlation among the 4 names rises sharply toward 100%, what happens to the FtD fair spread?',
+                    opts: [
+                        'Approaches the SUM of all 4 individual CDS spreads',
+                        'Tightens down toward the SINGLE widest CDS spread in the basket',
+                        'Drops to 0 bps because defaults cancel out',
+                        'Remains unchanged because individual hazard rates did not change'
+                    ],
+                    correct: 1,
+                    explain: 'At ρ = 0% (independent), FtD spread ≈ sum of all 4 spreads. At ρ = 100% (perfectly comonotonic), the riskiest name always defaults first and subsumes the others → FtD spread tightens to max(s₁, s₂, s₃, s₄)!'
+                },
+                {
+                    tag: 'COMMODITIES · FUTURES CURVE',
+                    q: 'Crude Oil futures are in steep BACKWARDATION (3Y forward trades 15% below spot). How does backwardation affect a 3Y Capital-Protected Crude Oil Call Note?',
+                    opts: [
+                        'Makes ATM Calls (struck at today\'s spot) dramatically MORE expensive',
+                        'Makes ATM Calls (struck at today\'s spot) dramatically CHEAPER, boosting participation',
+                        'Has zero impact on option pricing — only affects spot storage',
+                        'Forces the issuer to charge negative interest on the ZCB'
+                    ],
+                    correct: 1,
+                    explain: 'In Black-76, options price off the Forward F(0,T). When F sits 15% below current Spot S₀, a Call struck at S₀ is already 15% out-of-the-money in forward terms → much cheaper call → huge upside participation!'
+                },
+                {
+                    tag: 'LIFECYCLE · CORPORATE ACTIONS',
+                    q: 'One of three stocks in a live Worst-Of Phoenix Autocall is acquired in an all-cash takeover 18 months before maturity. What is the standard Calculation Agent action to keep the note alive?',
+                    opts: [
+                        'Freeze the stock permanently at the takeover cash price for 18 months',
+                        'Automatically knock in the note and deliver cash',
+                        'Apply the Substitution Method: replace the acquired stock with a liquid sector peer of similar vol & market cap',
+                        'Cancel the remaining coupons and convert the note to a ZCB'
+                    ],
+                    correct: 2,
+                    explain: 'Freezing the stock at the cash offer would destroy its volatility and distort the Worst-Of basket. Under ISDA Equity Definitions, the Calculation Agent substitutes a comparable sector peer with matching volatility so the note continues cleanly.'
+                },
+                {
+                    tag: 'SECONDARY MARKET · DAY-1 QUOTE',
+                    q: 'A client buys a 3Y structured note at 100.00% on Trade Date (1.50% upfront distribution fee, 1.00% secondary bid-ask spread). Markets are completely flat the next morning. What is the approximate secondary BID price?',
+                    opts: [
+                        '100.00% because markets did not move',
+                        '99.00% (only the full 1.00% bid-ask spread)',
+                        '98.00% (100% − 1.50% upfront fee − 0.50% half-spread)',
+                        '97.50% (100% − 1.50% fee − 1.00% full spread)'
+                    ],
+                    correct: 2,
+                    explain: 'Upfront fees crystallize immediately on Day 1, putting Fair Mid at 100% − 1.50% = 98.50%. Secondary quotes sit symmetrically around Mid (±0.50% half-spread), so the executable Client Bid is 98.50% − 0.50% = 98.00%!'
+                }
+            ];
+
+            // State
+            let activeLabMode = 'flashcards';
+            let activeCat = 'all';
+            let filteredDeck = [...DECK_DATA];
+            let cardIdx = 0;
+            let revealed = false;
+            let masteredSet = new Set();
+
+            let blitzIdx = 0;
+            let blitzAnswered = {}; // { idx: chosenOpt }
+            let streak = 0;
+
+            let sketchMouse = null;
+
+            // DOM Elements
+            const modeFlashEl = document.getElementById('modeFlashcards');
+            const modeBlitzEl = document.getElementById('modeBlitz');
+
+            const fcAssetBadge = document.getElementById('fcAssetBadge');
+            const fcCounter = document.getElementById('fcCounter');
+            const fcTitle = document.getElementById('fcTitle');
+            const fcPrompt = document.getElementById('fcPrompt');
+            const fcAnswerBox = document.getElementById('fcAnswerBox');
+            const fcAnsDecomp = document.getElementById('fcAnsDecomp');
+            const fcAnsClient = document.getElementById('fcAnsClient');
+            const fcAnsDesk = document.getElementById('fcAnsDesk');
+            const fcAnsTrap = document.getElementById('fcAnsTrap');
+            const btnReveal = document.getElementById('btnRevealCard');
+
+            const sketchCanvas = document.getElementById('payoffSketchCanvas');
+            const sCtx = sketchCanvas.getContext('2d');
+            const sketchHud = document.getElementById('sketchHud');
+            const sHudK1 = document.getElementById('sHudK1'), sHudV1 = document.getElementById('sHudV1');
+            const sHudK2 = document.getElementById('sHudK2'), sHudV2 = document.getElementById('sHudV2');
+            const sHudK3 = document.getElementById('sHudK3'), sHudV3 = document.getElementById('sHudV3');
+            const sketchCapL = document.getElementById('sketchCaptionLeft');
+
+            const blitzTag = document.getElementById('blitzTag');
+            const blitzCounter = document.getElementById('blitzCounter');
+            const blitzQuestion = document.getElementById('blitzQuestion');
+            const blitzOptions = document.getElementById('blitzOptions');
+            const blitzFeedback = document.getElementById('blitzFeedback');
+
+            const kpiMastered = document.getElementById('kpiMastered');
+            const kpiBlitzScore = document.getElementById('kpiBlitzScore');
+            const kpiBlitzPct = document.getElementById('kpiBlitzPct');
+            const kpiStreak = document.getElementById('kpiStreak');
+            const kpiReadiness = document.getElementById('kpiReadiness');
+            const kpiReadySub = document.getElementById('kpiReadySub');
+
+            function updateKPIs() {
+                kpiMastered.textContent = `${masteredSet.size} / ${DECK_DATA.length}`;
+                const totalAns = Object.keys(blitzAnswered).length;
+                let correctCnt = 0;
+                Object.entries(blitzAnswered).forEach(([k, v]) => {
+                    if (BLITZ_DATA[parseInt(k, 10)].correct === v) correctCnt++;
+                });
+                kpiBlitzScore.textContent = `${correctCnt} / ${totalAns}`;
+                kpiBlitzPct.textContent = totalAns > 0 ? `Accuracy: ${Math.round((correctCnt / totalAns) * 100)}%` : 'Accuracy: —';
+                kpiStreak.textContent = String(streak);
+
+                const totalProgress = (masteredSet.size / DECK_DATA.length) * 0.55 + (correctCnt / BLITZ_DATA.length) * 0.45;
+                if (totalProgress >= 0.85) {
+                    kpiReadiness.textContent = 'MD Desk Ready';
+                    kpiReadiness.style.color = '#34d399';
+                    kpiReadySub.textContent = 'Top-decile structuring fluency!';
+                } else if (totalProgress >= 0.50) {
+                    kpiReadiness.textContent = 'VP-Level Solid';
+                    kpiReadiness.style.color = '#d4af37';
+                    kpiReadySub.textContent = 'Strong grasp — polish edge cases';
+                } else if (totalProgress >= 0.20) {
+                    kpiReadiness.textContent = 'Analyst Ramp';
+                    kpiReadiness.style.color = '#f3e5ab';
+                    kpiReadySub.textContent = 'Keep drilling decompositions';
+                } else {
+                    kpiReadiness.textContent = 'Warm-Up';
+                    kpiReadiness.style.color = '#9cb3a8';
+                    kpiReadySub.textContent = 'Complete drills to level up';
+                }
+            }
+
+            function renderFlashcard() {
+                if (filteredDeck.length === 0) return;
+                cardIdx = ((cardIdx % filteredDeck.length) + filteredDeck.length) % filteredDeck.length;
+                const card = filteredDeck[cardIdx];
+
+                fcAssetBadge.textContent = card.badge + (masteredSet.has(card.id) ? ' · ✓ MASTERED' : '');
+                fcCounter.textContent = `Card ${cardIdx + 1} of ${filteredDeck.length}`;
+                fcTitle.textContent = card.title;
+                fcPrompt.textContent = card.prompt;
+
+                fcAnsDecomp.textContent = card.decomp;
+                fcAnsClient.textContent = card.client;
+                fcAnsDesk.textContent = card.desk;
+                fcAnsTrap.textContent = card.trap;
+
+                fcAnswerBox.classList.toggle('visible', revealed);
+                btnReveal.textContent = revealed ? 'Hide Answer' : 'Reveal Decomposition';
+                sketchCapL.textContent = card.caption;
+
+                drawPayoffSketch();
+                updateKPIs();
+            }
+
+            function drawPayoffSketch() {
+                if (!sketchCanvas || filteredDeck.length === 0) return;
+                const dpr = window.devicePixelRatio || 1;
+                const rect = sketchCanvas.getBoundingClientRect();
+                const W = rect.width;
+                const H = rect.height;
+                if (W <= 0 || H <= 0) return;
+
+                sketchCanvas.width = W * dpr;
+                sketchCanvas.height = H * dpr;
+                sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const card = filteredDeck[cardIdx];
+                const padL = 48, padR = 20, padT = 26, padB = 34;
+                const plotW = W - padL - padR;
+                const plotH = H - padT - padB;
+
+                const sMin = 50, sMax = 150;
+                const yMin = 35, yMax = 155;
+                const xOf = s => padL + ((s - sMin) / (sMax - sMin)) * plotW;
+                const yOf = v => padT + plotH - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * plotH;
+
+                sCtx.clearRect(0, 0, W, H);
+                sCtx.fillStyle = '#050c09';
+                sCtx.fillRect(0, 0, W, H);
+
+                // Title
+                sCtx.font = '600 10px "JetBrains Mono", monospace';
+                sCtx.fillStyle = '#d4af37';
+                sCtx.textAlign = 'left';
+                sCtx.fillText('MATURITY PAYOFF PROFILE (% OF PAR)', padL, 16);
+
+                // Gridlines
+                sCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+                sCtx.lineWidth = 1;
+                [50, 75, 100, 125, 150].forEach(val => {
+                    const y = yOf(val);
+                    sCtx.beginPath(); sCtx.moveTo(padL, y); sCtx.lineTo(W - padR, y); sCtx.stroke();
+                    sCtx.fillStyle = '#647d71';
+                    sCtx.textAlign = 'right';
+                    sCtx.fillText(val + '%', padL - 7, y + 3);
+                });
+
+                [60, 80, 100, 120, 140].forEach(s => {
+                    const x = xOf(s);
+                    sCtx.beginPath(); sCtx.moveTo(x, padT); sCtx.lineTo(x, padT + plotH); sCtx.stroke();
+                    sCtx.fillStyle = '#647d71';
+                    sCtx.textAlign = 'center';
+                    sCtx.fillText(s + '%', x, padT + plotH + 16);
+                });
+
+                // 100% Par horizontal baseline
+                sCtx.save();
+                sCtx.setLineDash([4, 4]);
+                sCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+                sCtx.beginPath(); sCtx.moveTo(padL, yOf(100)); sCtx.lineTo(W - padR, yOf(100)); sCtx.stroke();
+
+                // Direct 1:1 underlying diagonal reference
+                sCtx.strokeStyle = 'rgba(156, 179, 168, 0.25)';
+                sCtx.beginPath(); sCtx.moveTo(xOf(50), yOf(50)); sCtx.lineTo(xOf(150), yOf(150)); sCtx.stroke();
+                sCtx.restore();
+
+                // Barrier / Strike vertical markers
+                (card.markers || []).forEach(m => {
+                    const xm = xOf(m.x);
+                    sCtx.save();
+                    sCtx.setLineDash([3, 3]);
+                    sCtx.strokeStyle = m.col;
+                    sCtx.lineWidth = 1.1;
+                    sCtx.beginPath(); sCtx.moveTo(xm, padT); sCtx.lineTo(xm, padT + plotH); sCtx.stroke();
+                    sCtx.fillStyle = m.col;
+                    sCtx.font = '600 9px "JetBrains Mono", monospace';
+                    sCtx.textAlign = m.x > 125 ? 'right' : 'left';
+                    sCtx.fillText(m.label, m.x > 125 ? xm - 4 : xm + 4, padT + 12);
+                    sCtx.restore();
+                });
+
+                // Payoff curve (handle discontinuities cleanly!)
+                sCtx.strokeStyle = '#10b981';
+                sCtx.lineWidth = 2.6;
+                sCtx.beginPath();
+                let prevY = null;
+                for (let step = 0; step <= 200; step++) {
+                    const s = sMin + (step / 200) * (sMax - sMin);
+                    const p = card.payoff(s);
+                    const x = xOf(s), y = yOf(p);
+                    if (step === 0 || (prevY !== null && Math.abs(p - prevY) > 12)) {
+                        sCtx.moveTo(x, y);
+                    } else {
+                        sCtx.lineTo(x, y);
+                    }
+                    prevY = p;
+                }
+                sCtx.stroke();
+
+                // Hover Crosshair + HUD
+                if (sketchMouse && sketchMouse.x >= padL && sketchMouse.x <= W - padR && sketchMouse.y >= padT && sketchMouse.y <= padT + plotH) {
+                    const hs = sMin + ((sketchMouse.x - padL) / plotW) * (sMax - sMin);
+                    const hp = card.payoff(hs);
+                    const hx = xOf(hs), hy = yOf(hp);
+
+                    sCtx.save();
+                    sCtx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+                    sCtx.setLineDash([3, 3]);
+                    sCtx.beginPath(); sCtx.moveTo(hx, padT); sCtx.lineTo(hx, padT + plotH); sCtx.stroke();
+                    sCtx.restore();
+
+                    sCtx.beginPath();
+                    sCtx.arc(hx, hy, 5, 0, Math.PI * 2);
+                    sCtx.fillStyle = '#d4af37';
+                    sCtx.fill();
+                    sCtx.strokeStyle = '#040907';
+                    sCtx.lineWidth = 1.5;
+                    sCtx.stroke();
+
+                    sketchHud.style.display = 'block';
+                    sHudK1.textContent = 'Spot / Level:';
+                    sHudV1.textContent = hs.toFixed(1) + '%';
+                    sHudV1.style.color = '#f3e5ab';
+                    sHudK2.textContent = 'Note Payoff:';
+                    sHudV2.textContent = hp.toFixed(1) + '%';
+                    sHudV2.style.color = '#34d399';
+                    sHudK3.textContent = 'vs. 1:1 Spot:';
+                    const diff = hp - hs;
+                    sHudV3.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%';
+                    sHudV3.style.color = diff >= 0 ? '#34d399' : '#fb7185';
+                } else {
+                    sketchHud.style.display = 'none';
+                }
+            }
+
+            window.drawPayoffSketch = drawPayoffSketch;
+
+            // Blitz Renderer
+            function renderBlitz() {
+                blitzIdx = ((blitzIdx % BLITZ_DATA.length) + BLITZ_DATA.length) % BLITZ_DATA.length;
+                const item = BLITZ_DATA[blitzIdx];
+                blitzTag.textContent = item.tag;
+                blitzCounter.textContent = `Question ${blitzIdx + 1} of ${BLITZ_DATA.length}`;
+                blitzQuestion.textContent = item.q;
+                blitzOptions.innerHTML = '';
+
+                const chosen = blitzAnswered[blitzIdx];
+                const isDone = chosen !== undefined;
+
+                item.opts.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'blitz-opt-btn';
+                    btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+                    if (isDone) {
+                        btn.disabled = true;
+                        if (i === item.correct) btn.classList.add('correct');
+                        else if (i === chosen) btn.classList.add('wrong');
+                    } else {
+                        btn.addEventListener('click', () => {
+                            blitzAnswered[blitzIdx] = i;
+                            if (i === item.correct) streak++;
+                            else streak = 0;
+                            renderBlitz();
+                            updateKPIs();
+                        });
+                    }
+                    blitzOptions.appendChild(btn);
+                });
+
+                if (isDone) {
+                    const ok = chosen === item.correct;
+                    blitzFeedback.classList.add('visible');
+                    blitzFeedback.style.borderLeftColor = ok ? '#10b981' : '#e11d48';
+                    blitzFeedback.innerHTML = `<strong style="color:${ok ? '#34d399' : '#fb7185'};">${ok ? '✓ Desk Correct!' : '✕ Not Quite — Desk Logic:'}</strong> ${item.explain}`;
+                } else {
+                    blitzFeedback.classList.remove('visible');
+                }
+            }
+
+            // Lab Mode Switching
+            document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.mode-tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    activeLabMode = this.getAttribute('data-labmode');
+                    if (activeLabMode === 'flashcards') {
+                        modeFlashEl.style.display = 'block';
+                        modeBlitzEl.classList.remove('active');
+                        drawPayoffSketch();
+                    } else {
+                        modeFlashEl.style.display = 'none';
+                        modeBlitzEl.classList.add('active');
+                        renderBlitz();
+                    }
+                });
+            });
+
+            // Category Filter
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    activeCat = this.getAttribute('data-cat');
+                    filteredDeck = activeCat === 'all' ? [...DECK_DATA] : DECK_DATA.filter(c => c.cat === activeCat);
+                    cardIdx = 0;
+                    revealed = false;
+                    renderFlashcard();
+                });
+            });
+
+            // Flashcard Controls
+            btnReveal.addEventListener('click', () => {
+                revealed = !revealed;
+                renderFlashcard();
+            });
+
+            document.getElementById('btnPrevCard').addEventListener('click', () => {
+                cardIdx--;
+                revealed = false;
+                renderFlashcard();
+            });
+
+            document.getElementById('btnNextCard').addEventListener('click', () => {
+                cardIdx++;
+                revealed = false;
+                renderFlashcard();
+            });
+
+            document.getElementById('btnMarkMastered').addEventListener('click', () => {
+                if (filteredDeck.length === 0) return;
+                masteredSet.add(filteredDeck[cardIdx].id);
+                streak++;
+                cardIdx++;
+                revealed = false;
+                renderFlashcard();
+            });
+
+            document.getElementById('btnMarkReview').addEventListener('click', () => {
+                if (filteredDeck.length === 0) return;
+                masteredSet.delete(filteredDeck[cardIdx].id);
+                streak = 0;
+                cardIdx++;
+                revealed = false;
+                renderFlashcard();
+            });
+
+            document.getElementById('btnShuffleDeck').addEventListener('click', () => {
+                for (let i = filteredDeck.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [filteredDeck[i], filteredDeck[j]] = [filteredDeck[j], filteredDeck[i]];
+                }
+                cardIdx = 0;
+                revealed = false;
+                renderFlashcard();
+            });
+
+            document.getElementById('btnResetLab').addEventListener('click', () => {
+                masteredSet.clear();
+                blitzAnswered = {};
+                streak = 0;
+                cardIdx = 0;
+                blitzIdx = 0;
+                revealed = false;
+                filteredDeck = activeCat === 'all' ? [...DECK_DATA] : DECK_DATA.filter(c => c.cat === activeCat);
+                renderFlashcard();
+                renderBlitz();
+                updateKPIs();
+            });
+
+            document.getElementById('btnBlitzPrev').addEventListener('click', () => {
+                blitzIdx--;
+                renderBlitz();
+            });
+
+            document.getElementById('btnBlitzNext').addEventListener('click', () => {
+                blitzIdx++;
+                renderBlitz();
+            });
+
+            sketchCanvas.addEventListener('mousemove', function(e) {
+                const rect = sketchCanvas.getBoundingClientRect();
+                sketchMouse = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+                drawPayoffSketch();
+            });
+
+            sketchCanvas.addEventListener('mouseleave', function() {
+                sketchMouse = null;
+                drawPayoffSketch();
+            });
+
+            window.addEventListener('resize', drawPayoffSketch);
+            renderFlashcard();
+            renderBlitz();
+            updateKPIs();
+        })();
+
+        /* ===== 5. Initial KaTeX Rendering ===== */
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>

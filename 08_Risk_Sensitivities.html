@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 08: Risk Sensitivities &amp; Barrier Greeks — Structured Products Academy</title>
+    <meta name="description" content="Master structured product risk sensitivities: side-by-side Delta, Gamma, Vega, and Rho profiles across product types, barrier pin risk, call-spread over-hedging, Vanna-Volga smile dynamics, and P&L attribution.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        /* ==========================================================================
+           DARK LUXURY EMERALD & GOLD DESIGN SYSTEM
+           Swiss Private Wealth • Institutional Structuring Desk • Haute Finance
+           ========================================================================== */
+        :root {
+            --bg: #040907;
+            --bg-alt: #07120e;
+            --bg-card: #0b1a14;
+            --surface: #0f221a;
+            --surface-2: #142c22;
+            --surface-3: #1a382b;
+            --surface-hover: #1f4233;
+
+            /* Metallic Burnished Gold Accents */
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-bright: #dfb743;
+            --gold-dark: #997819;
+            --gold-dim: rgba(212, 175, 55, 0.12);
+            --gold-glow: rgba(212, 175, 55, 0.22);
+            --gold-strong-glow: rgba(212, 175, 55, 0.40);
+            --border-gold: rgba(212, 175, 55, 0.25);
+            --border-gold-subtle: rgba(212, 175, 55, 0.14);
+
+            /* Imperial Deep Emerald */
+            --emerald: #10b981;
+            --emerald-light: #34d399;
+            --emerald-dark: #059669;
+            --emerald-dim: rgba(16, 185, 129, 0.12);
+            --emerald-glow: rgba(16, 185, 129, 0.25);
+
+            /* Downside Risk / Barrier Crimson */
+            --crimson: #e11d48;
+            --crimson-light: #fb7185;
+            --crimson-dim: rgba(225, 29, 72, 0.15);
+
+            /* Typography & Hairlines */
+            --text-primary: #f8faf9;
+            --text-secondary: #9cb3a8;
+            --text-muted: #647d71;
+            --text-gold: #e5c86c;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hairline: rgba(212, 175, 55, 0.18);
+
+            /* Typography Stacks */
+            --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+            --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+            /* Radii & Transitions */
+            --radius-xs: 4px;
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.65;
+            font-weight: 400;
+        }
+
+        /* Ambient Canvas */
+        .ambient-canvas-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .ambient-canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Layout Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 28px 100px;
+        }
+
+        /* Navigation Bar */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 18px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 24px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-family: var(--font-body);
+            font-size: 0.84rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: var(--transition);
+            padding: 6px 14px;
+            border-radius: var(--radius-xs);
+            border: 1px solid transparent;
+        }
+
+        .back-link:hover {
+            color: var(--gold-light);
+            background: var(--surface);
+            border-color: var(--border-gold);
+            transform: translateX(-3px);
+        }
+
+        .back-link svg {
+            width: 15px;
+            height: 15px;
+            stroke-width: 2;
+            transition: transform 0.2s ease;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+
+        .nav-progress-cluster {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .module-badge {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            color: var(--gold);
+            background: var(--gold-dim);
+            border: 1px solid var(--border-gold);
+            padding: 5px 14px;
+            border-radius: var(--radius-xs);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .module-progress-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .dot.active {
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold);
+            border-color: var(--gold-light);
+        }
+
+        /* Header */
+        .module-header {
+            text-align: center;
+            padding: 24px 0 32px;
+        }
+
+        .module-kicker {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.24em;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .module-header h1 {
+            font-family: var(--font-display);
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .module-header h1 span.gold-highlight {
+            background: linear-gradient(135deg, #ffffff 0%, #f3e5ab 45%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-header .subtitle {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 720px;
+            margin: 0 auto;
+            font-weight: 350;
+            line-height: 1.65;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 36px;
+            overflow-x: auto;
+            padding-bottom: 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: var(--transition);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .nav-tab:hover {
+            color: var(--gold-light);
+        }
+
+        .nav-tab.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+            text-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Content */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 32px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-hairline);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card h2 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h3 {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin: 24px 0 12px;
+            letter-spacing: 0.03em;
+        }
+
+        .card p, .card li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-weight: 350;
+        }
+
+        .card ul, .card ol {
+            padding-left: 20px;
+            margin: 12px 0;
+        }
+
+        .card li {
+            margin-bottom: 8px;
+        }
+
+        .card li strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Formula Blocks */
+        .formula-block {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+            padding: 18px 22px;
+            margin: 20px 0;
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .formula-label {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        /* Grids & Boxes */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 820px) {
+            .two-col-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-box {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 20px;
+        }
+
+        .feature-box-title {
+            font-family: var(--font-display);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 22px 0;
+            border-radius: var(--radius-xs);
+            border: 1px solid var(--border-hairline);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        th {
+            background: var(--surface-2);
+            font-family: var(--font-display);
+            color: var(--gold-light);
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-gold);
+            white-space: nowrap;
+            letter-spacing: 0.05em;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 350;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(212, 175, 55, 0.03);
+            color: var(--text-primary);
+        }
+
+        /* Alert Boxes */
+        .alert-box {
+            background: var(--surface);
+            border-left: 3px solid var(--gold);
+            border-radius: var(--radius-xs);
+            padding: 16px 20px;
+            margin: 20px 0;
+            font-size: 0.88rem;
+        }
+
+        .alert-box.tip {
+            border-left-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.06);
+        }
+
+        .alert-box.warning {
+            border-left-color: var(--crimson);
+            background: rgba(225, 29, 72, 0.06);
+        }
+
+        .alert-title {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 6px;
+        }
+
+        .alert-box.tip .alert-title { color: var(--emerald-light); }
+        .alert-box.warning .alert-title { color: var(--crimson-light); }
+        .alert-box .alert-title { color: var(--gold); }
+
+        /* ==========================================================================
+           INTERACTIVE GREEK COMPARATOR (CANVAS ENGINE)
+           ========================================================================== */
+        .sim-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 28px;
+            align-items: stretch;
+            margin: 24px 0;
+        }
+
+        @media (max-width: 960px) {
+            .sim-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-card {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 18px;
+            position: relative;
+        }
+
+        .mode-tabs-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tab-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .mode-tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            padding: 7px 14px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .mode-tab-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+        }
+
+        .mode-tab-btn.active {
+            background: var(--gold);
+            color: #040907;
+            border-color: var(--gold);
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .persp-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 5px 10px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .persp-btn.active {
+            background: var(--emerald-dim);
+            color: var(--emerald-light);
+            border-color: var(--emerald);
+        }
+
+        .select-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .prod-select {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 7px 10px;
+            border-radius: var(--radius-xs);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .prod-select:focus {
+            border-color: var(--gold);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 390px;
+        }
+
+        .canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .canvas-hud {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(7, 18, 14, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 8px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        .canvas-hud-line {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .canvas-hud-line:last-child { margin-bottom: 0; }
+        .canvas-hud-line span.label { color: var(--text-muted); }
+        .canvas-hud-line span.val { color: var(--gold); font-weight: 600; }
+
+        .sim-controls {
+            background: var(--bg-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .slider-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-badge {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--gold);
+            background: var(--surface);
+            border: 1px solid var(--border-gold-subtle);
+            padding: 2px 8px;
+            border-radius: var(--radius-xs);
+            font-weight: 600;
+        }
+
+        .control-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            background: var(--surface-2);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .control-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--gold-glow);
+            transition: transform 0.15s ease;
+            border: 1.5px solid #040907;
+        }
+
+        .control-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--gold-light);
+        }
+
+        .kpi-panel {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            padding: 16px;
+        }
+
+        .kpi-title {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--gold);
+            letter-spacing: 0.14em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .kpi-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+        }
+
+        .kpi-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .kpi-row .lbl { color: var(--text-secondary); }
+        .kpi-row .val { font-family: var(--font-mono); font-weight: 600; }
+        .val.gold { color: var(--gold); }
+        .val.emerald { color: var(--emerald-light); }
+        .val.crimson { color: var(--crimson-light); }
+
+        .btn-reset {
+            background: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .btn-reset:hover {
+            color: var(--gold-light);
+            border-color: var(--border-gold);
+            background: var(--surface);
+        }
+
+        /* ==========================================================================
+           DESK RISK REPORT & INTERVIEW DRILLS
+           ========================================================================== */
+        .termsheet-box {
+            background: var(--surface);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xs);
+            padding: 24px;
+            margin: 20px 0;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .termsheet-header {
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-hairline);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .termsheet-field {
+            display: grid;
+            grid-template-columns: 230px 1fr;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 650px) {
+            .termsheet-field {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .termsheet-field .key {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        .termsheet-field .val {
+            color: var(--text-primary);
+        }
+
+        /* Q&A Accordion Cards */
+        .qa-card {
+            background: var(--surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-xs);
+            margin-bottom: 14px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .qa-card:hover {
+            border-color: var(--border-gold);
+        }
+
+        .qa-question {
+            padding: 18px 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .qa-question:hover {
+            color: var(--gold-light);
+        }
+
+        .qa-chevron {
+            font-size: 0.75rem;
+            color: var(--gold);
+            transition: transform 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .qa-card.open .qa-chevron {
+            transform: rotate(180deg);
+        }
+
+        .qa-answer {
+            display: none;
+            padding: 0 22px 20px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            border-top: 1px solid var(--border-hairline);
+            padding-top: 14px;
+        }
+
+        .qa-card.open .qa-answer {
+            display: block;
+        }
+
+        /* Footer Navigation */
+        .module-nav-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-hairline);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .module-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--gold);
+            text-decoration: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            padding: 10px 20px;
+            border-radius: var(--radius-xs);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+
+        .module-nav-btn:hover {
+            background: var(--surface);
+            color: var(--gold-light);
+            box-shadow: 0 0 16px var(--gold-glow);
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        /* Mobile Responsive (<= 700px) */
+        @media (max-width: 700px) {
+            .main-container { padding: 0 16px 60px; }
+            .top-nav { flex-wrap: wrap; gap: 10px; padding: 16px 0; }
+            .module-header h1 { font-size: 2rem; }
+            .module-header .subtitle { font-size: 0.92rem; }
+            .card { padding: 20px 16px; }
+            .nav-tabs { gap: 2px; margin-bottom: 24px; }
+            .nav-tab { padding: 10px 12px; font-size: 0.7rem; }
+            .canvas-wrapper { height: 320px; }
+            .sim-controls { padding: 16px; }
+            .select-row { grid-template-columns: 1fr; }
+            .formula-block { padding: 14px 12px; font-size: 0.9rem; }
+            .termsheet-box { padding: 16px; }
+            .qa-question { padding: 14px 16px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Luxury Gold Constellation Background -->
+    <div class="ambient-canvas-wrapper">
+        <canvas id="ambientCanvas"></canvas>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <a href="index.html" class="back-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Academy Catalog
+            </a>
+            <div class="nav-progress-cluster">
+                <span class="module-badge">Module 08 / 10</span>
+                <div class="module-progress-dots">
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Module Header -->
+        <header class="module-header">
+            <span class="module-kicker">Risk Management • Quantitative Hedging</span>
+            <h1>Risk Sensitivities &amp; <span class="gold-highlight">Barrier Greeks</span></h1>
+            <p class="subtitle">
+                How structured notes behave under market stress: side-by-side Delta, Gamma, Vega, and Rho comparisons, barrier discontinuities, call-spread smoothing, and Vanna-Volga smile risk.
+            </p>
+        </header>
+
+        <!-- Standardized 5-Section Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="tab-overview">1. Cross-Product Risk Map</button>
+            <button class="nav-tab" data-tab="tab-comparator">2. Side-by-Side Greek Lab</button>
+            <button class="nav-tab" data-tab="tab-barriers">3. Barrier Pin Risk &amp; Smoothing</button>
+            <button class="nav-tab" data-tab="tab-second">4. Vanna, Volga &amp; Correlation</button>
+            <button class="nav-tab" data-tab="tab-report">5. Desk Risk Report &amp; Interview Q&amp;A</button>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 1: CROSS-PRODUCT RISK MAP
+             ========================================================================== -->
+        <div class="tab-panel active" id="tab-overview">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Master Cross-Product Sensitivity Matrix</h2>
+                    <span class="module-badge">Investor (Long Note) View</span>
+                </div>
+                <p>
+                    Understanding a structured product means knowing <strong>instantly</strong> how its mark-to-market responds to Spot ($\Delta$), Convexity ($\Gamma$), Implied Volatility ($\nu$), Interest Rates ($\rho_{\text{rate}}$), Dividends ($q$), and Correlation ($\rho_{\text{corr}}$). The table below summarizes sensitivities from the <strong>Investor's perspective (Long the Note)</strong> — the trading desk holds the exact mirror opposite!
+                </p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product Structure</th>
+                                <th>Spot Delta ($\Delta$)</th>
+                                <th>Gamma ($\Gamma$)</th>
+                                <th>Vega ($\nu$)</th>
+                                <th>Rates ($\rho_{\text{rate}}$)</th>
+                                <th>Primary Hidden Risk</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong style="color: var(--emerald-light);">100% Capital-Protected Note</strong><br><span style="font-size:0.75rem;">(ZCB + Vanilla Call)</span></td>
+                                <td>Positive ($0 \to \alpha$)</td>
+                                <td><span style="color: var(--emerald-light);">Strictly Positive</span></td>
+                                <td><span style="color: var(--emerald-light);">Long Vega ($> 0$)</span></td>
+                                <td>Negative (ZCB duration)</td>
+                                <td>Issuer credit spread widening</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--gold-light);">Barrier Reverse Convertible</strong><br><span style="font-size:0.75rem;">(Bond − Down-and-In Put)</span></td>
+                                <td>Positive (spikes $> 1$ near $B$)</td>
+                                <td>Flips sign across $B$</td>
+                                <td><span style="color: var(--crimson-light);">Short Vega ($< 0$)</span></td>
+                                <td>Negative (bond leg)</td>
+                                <td>Discontinuous pin risk near $B$</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--gold);">Worst-Of Phoenix Autocall</strong><br><span style="font-size:0.75rem;">(ZCB + Digitals − WO DIP)</span></td>
+                                <td>Positive (falls to $0$ above call)</td>
+                                <td>Violent flips near $B_{\text{prot}}$ &amp; $K_{\text{call}}$</td>
+                                <td><span style="color: var(--crimson-light);">Short Vega ($< 0$)</span></td>
+                                <td>Negative (extends if no call)</td>
+                                <td>Investor Long $\rho$; Desk Short $\rho$ &amp; Long Divs</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: #60a5fa;">Capital-Protected Shark Note</strong><br><span style="font-size:0.75rem;">(ZCB + Up-and-Out Call)</span></td>
+                                <td>Positive, turns <strong>Negative</strong> near $B_{\text{KO}}$</td>
+                                <td>Flips sharply across $B_{\text{KO}}$</td>
+                                <td>Flips Negative near $B_{\text{KO}}$</td>
+                                <td>Negative (ZCB leg)</td>
+                                <td>Knock-out cliff erases upside</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--crimson-light);">Callable Range Accrual</strong><br><span style="font-size:0.75rem;">(Bond + Digitals − Bermudan)</span></td>
+                                <td>Switches sign at $L$ vs. $U$</td>
+                                <td>Bipolar near $L$ and $U$</td>
+                                <td><span style="color: var(--crimson-light);">Short Rate Vega ($< 0$)</span></td>
+                                <td>Negative + Extension Risk</td>
+                                <td>Bermudan duration extension trap</td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--gold-light);">First-to-Default CLN</strong><br><span style="font-size:0.75rem;">(FRN + Short FtD CDS)</span></td>
+                                <td>Long Credit ($\text{CS01} > 0$)</td>
+                                <td>Negative Spread Convexity</td>
+                                <td>N/A (Jump-to-Default)</td>
+                                <td>Low (if floating FRN)</td>
+                                <td>Investor Long $\rho$; Desk Short $\rho$</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert-box tip">
+                    <div class="alert-title">The Mirror Principle: Investor vs. Desk Sign Rule</div>
+                    Whenever a client buys a structured note, the issuing desk's derivative book is <strong>short the note payoff</strong>:
+                    $$\text{Greek}_{\text{Desk}} = -\,\text{Greek}_{\text{Investor}}$$
+                    For example, because a BRC/Autocall investor is <em>short vega</em> and <em>long correlation</em> (via the sold Worst-Of DIP), the desk is structurally <strong>long vega</strong> and <strong>short correlation</strong>!
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 2: SIDE-BY-SIDE GREEK LAB (REAL BLACK-SCHOLES + BARRIER ENGINE)
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-comparator">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Side-by-Side Sensitivity Comparison Tool</h2>
+                    <span class="module-badge">Live Black-Scholes &amp; Barrier Greeks</span>
+                </div>
+
+                <p>
+                    Compare two structured products simultaneously across Spot ($50\%$ to $150\%$). Drag <strong>Time to Maturity ($T$)</strong> down toward $0.05\text{Y}$ to watch barrier Delta explode above $1.0$ and Gamma invert violently across the barrier!
+                </p>
+
+                <div class="sim-container">
+                    <div class="canvas-card">
+                        <div class="mode-tabs-row">
+                            <div class="tab-group">
+                                <button class="mode-tab-btn active" data-greek="delta">Delta ($\Delta$)</button>
+                                <button class="mode-tab-btn" data-greek="gamma">Gamma ($\Gamma$)</button>
+                                <button class="mode-tab-btn" data-greek="vega">Vega ($\nu$)</button>
+                                <button class="mode-tab-btn" data-greek="price">Price (% Par)</button>
+                            </div>
+                            <div class="tab-group">
+                                <button class="persp-btn active" data-persp="1">Investor (Long Note)</button>
+                                <button class="persp-btn" data-persp="-1">Desk (Short Note)</button>
+                            </div>
+                        </div>
+
+                        <div class="select-row">
+                            <select class="prod-select" id="selectProdA">
+                                <option value="brc" selected>Product A (Gold): BRC (Short Eur. DIP)</option>
+                                <option value="cpn">Product A (Gold): 100% Capital-Protected Note</option>
+                                <option value="shark">Product A (Gold): Shark Note (Up-and-Out Call)</option>
+                                <option value="digital">Product A (Gold): Digital Coupon Note</option>
+                            </select>
+                            <select class="prod-select" id="selectProdB">
+                                <option value="cpn" selected>Product B (Emerald): 100% Capital-Protected Note</option>
+                                <option value="brc">Product B (Emerald): BRC (Short Eur. DIP)</option>
+                                <option value="shark">Product B (Emerald): Shark Note (Up-and-Out Call)</option>
+                                <option value="digital">Product B (Emerald): Digital Coupon Note</option>
+                            </select>
+                        </div>
+
+                        <div class="canvas-wrapper">
+                            <canvas id="greekCanvas"></canvas>
+                            <div class="canvas-hud" id="greekHud">
+                                <div class="canvas-hud-line">
+                                    <span class="label">Spot S:</span>
+                                    <span class="val" id="hudSpot">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudLA">Prod A:</span>
+                                    <span class="val" id="hudVA">—</span>
+                                </div>
+                                <div class="canvas-hud-line">
+                                    <span class="label" id="hudLB">Prod B:</span>
+                                    <span class="val" id="hudVB">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sim-controls">
+                        <div class="slider-group">
+                            <div class="slider-item">
+                                <div class="slider-header">
+                                    <span>Time to Maturity ($T$, Years)</span>
+                                    <span class="slider-badge" id="valT">0.50 Y</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderT" min="0.05" max="3.00" step="0.05" value="0.50">
+                            </div>
+
+                            <div class="slider-item">
+                                <div class="slider-header">
+                                    <span>Implied Volatility ($\sigma$)</span>
+                                    <span class="slider-badge" id="valVol">22.0%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderVol" min="10" max="50" step="1" value="22">
+                            </div>
+
+                            <div class="slider-item">
+                                <div class="slider-header">
+                                    <span>Downside Barrier $B$ (BRC / Digital)</span>
+                                    <span class="slider-badge" id="valBar">70%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderBar" min="55" max="85" step="1" value="70">
+                            </div>
+
+                            <div class="slider-item">
+                                <div class="slider-header">
+                                    <span>Upside KO Barrier $B_{\text{KO}}$ (Shark)</span>
+                                    <span class="slider-badge" id="valKo">125%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderKo" min="112" max="145" step="1" value="125">
+                            </div>
+
+                            <div class="slider-item">
+                                <div class="slider-header">
+                                    <span>Spot Inspection Probe ($S$)</span>
+                                    <span class="slider-badge" id="valSpot">75%</span>
+                                </div>
+                                <input type="range" class="control-slider" id="sliderSpot" min="50" max="150" step="1" value="75">
+                            </div>
+                        </div>
+
+                        <div class="kpi-panel">
+                            <div class="kpi-title" id="kpiTitle">Greeks at Spot S = 75% (Investor View)</div>
+                            <div class="kpi-row">
+                                <span class="lbl">Prod A Delta / Gamma:</span>
+                                <span class="val gold" id="kpiA1">—</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl">Prod A Vega (per +1%):</span>
+                                <span class="val gold" id="kpiA2">—</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl">Prod B Delta / Gamma:</span>
+                                <span class="val emerald" id="kpiB1">—</span>
+                            </div>
+                            <div class="kpi-row">
+                                <span class="lbl">Prod B Vega (per +1%):</span>
+                                <span class="val emerald" id="kpiB2">—</span>
+                            </div>
+                        </div>
+
+                        <button class="btn-reset" id="btnResetSim">
+                            <span>↺</span> Reset Parameters
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 3: BARRIER PIN RISK & CALL-SPREAD OVER-HEDGING
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-barriers">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Barrier Discontinuities &amp; Over-Hedging</h2>
+                    <span class="module-badge">Desk Hedging Practice</span>
+                </div>
+
+                <p>
+                    Every European barrier structure (BRC, Autocall, Shark Note, Digital Coupon) contains an embedded <strong>step discontinuity</strong>. For example, a European Down-and-In Put decomposes exactly into a vanilla put plus a digital put:
+                </p>
+
+                <div class="formula-block">
+                    <div class="formula-label">Exact European Down-and-In Put Decomposition</div>
+                    $$\text{DIP}_{\text{Eur}}(K=100, B) = \text{Vanilla Put}(B) + \underbrace{(100 - B) \cdot \text{Digital Put}(B)}_{\text{Step Discontinuity of Size } (100-B)}$$
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">1. Why Delta Explodes Above 1.0</div>
+                        <p>
+                            A vanilla option's delta is strictly bounded in $[-1, +1]$. A digital put of size $(100 - B) = 30\%$ has Black-Scholes delta:
+                        </p>
+                        $$\Delta_{\text{Digital Put}}(S=B) \approx -\frac{(100 - B)\,e^{-rT}}{B\,\sigma\sqrt{2\pi T}} \xrightarrow{T \to 0} -\infty$$
+                        <p style="margin-top: 8px;">
+                            With $T = 0.05\text{Y}$ ($\approx 2.5$ weeks) and $\sigma = 22\%$, $(100 - B) = 30\%$ produces a delta spike well above <strong>$3.5$</strong> (350% of notional!) right at $S = 70\%$.
+                        </p>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">2. Call-Spread / Put-Spread Smoothing (Over-Hedging)</div>
+                        <p>
+                            No real trading desk tries to delta-hedge a knife-edge digital step at $T \to 0$. Instead, desks conservatively <strong>over-hedge</strong> by replacing the vertical step with a tight <strong>put spread</strong> of width $\epsilon$ (e.g., $1\% - 2\%$):
+                        </p>
+                        $$\text{Digital Put}(B) \le \frac{\text{Put}(B + \epsilon) - \text{Put}(B)}{\epsilon}$$
+                        <p style="margin-top: 8px;">
+                            The put spread strictly dominates the digital payoff everywhere, caps peak delta at $(100 - B)/\epsilon$, and keeps gamma finite. The extra cost of the spread is baked directly into the client's quote!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="alert-box warning">
+                    <div class="alert-title">The Shark Note Negative Delta Surprise</div>
+                    Try selecting <strong>Shark Note (Up-and-Out Call)</strong> in Tab 2 and inspecting Spot around $115\% - 125\%$. Even though a Shark Note is marketed as a "bullish Gold note", its Investor Delta turns <strong>sharply negative</strong> just below the $125\%$ knock-out barrier — because rallying through $125\%$ knocks out $+25\%$ of upside down to a $+5\%$ rebate!
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 4: SECOND-ORDER GREEKS (VANNA, VOLGA, CORRELATION)
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-second">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Second-Order Greeks &amp; Smile Dynamics</h2>
+                    <span class="module-badge">Vanna-Volga &amp; Cross-Greeks</span>
+                </div>
+
+                <p>
+                    First-order Greeks ($\Delta, \nu$) assume spot and volatility move independently. In real markets, equity selloffs trigger simultaneous volatility spikes, and rate shocks shift FX forwards. Exotic desks track three critical <strong>cross-Greeks</strong> daily:
+                </p>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">1. Vanna ($\frac{\partial \Delta}{\partial \sigma} = \frac{\partial \nu}{\partial S}$)</div>
+                        <ul>
+                            <li><strong>Definition:</strong> Measures how Delta shifts when implied volatility moves (or equivalently, how Vega changes as Spot moves).</li>
+                            <li><strong>Autocall Vanna Risk:</strong> When spot drops toward a knock-in barrier, volatility typically spikes simultaneously. Positive/negative vanna forces the desk to re-hedge physical equity delta even if spot hasn't crossed the strike yet!</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">2. Volga / Vomma ($\frac{\partial^2 V}{\partial \sigma^2}$)</div>
+                        <ul>
+                            <li><strong>Definition:</strong> Convexity of option price with respect to implied volatility (sensitivity to <strong>vol-of-vol</strong> and volatility smile wings).</li>
+                            <li><strong>Pricing Rule:</strong> Exotic desks apply the <strong>Vanna-Volga adjustment</strong> ($\text{Price}_{\text{VV}} = \text{BS} + \text{Vanna Cost} + \text{Volga Cost}$) to price FX and equity barriers consistently with market 25Δ Risk Reversals and Butterflies.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="feature-box">
+                        <div class="feature-box-title">3. Charm ($\frac{\partial \Delta}{\partial t}$) &amp; Theta Bleed</div>
+                        <ul>
+                            <li><strong>Delta Decay Over Weekends:</strong> Near an autocall observation date or barrier expiry, Delta changes dramatically purely from the passage of time (Charm), requiring Friday-close pre-hedging.</li>
+                            <li><strong>Gamma-Theta Trade-Off:</strong> Under Black-Scholes, $\Theta + \frac{1}{2}\sigma^2 S^2 \Gamma \approx r(V - S\Delta)$ — long gamma costs daily theta bleed, while short gamma earns daily carry until a large spot gap hits.</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-box-title">4. Cross-Asset Correlation &amp; Dividend Sensitivity</div>
+                        <ul>
+                            <li><strong>Equity Autocalls:</strong> Desk is structurally <strong>Short Correlation</strong> (hedged via reverse dispersion: long index vol / short single-stock vol) and <strong>Long Dividends</strong> (hedged via dividend futures).</li>
+                            <li><strong>Rates / FX Hybrids:</strong> CMS steepeners carry $2\text{Y}-10\text{Y}$ curve correlation risk; PRDCs carry FX–Rate Cross-Gamma ($\frac{\partial^2 V}{\partial S\,\partial r}$).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+             TAB 5: DESK RISK REPORT & INTERVIEW Q&A
+             ========================================================================== -->
+        <div class="tab-panel" id="tab-report">
+            <div class="card">
+                <div class="card-header-bar">
+                    <h2>Daily Exotics Desk Risk &amp; P&amp;L Attribution Report</h2>
+                    <span class="module-badge">Illustrative Desk Book</span>
+                </div>
+
+                <p>
+                    Below is an illustrative end-of-day risk snapshot (hypothetical figures for educational purposes) for a Tier-1 European Equity Exotics Book managing $\$1.2\text{B}$ of issued Worst-Of Autocalls and BRCs:
+                </p>
+
+                <div class="termsheet-box">
+                    <div class="termsheet-header">
+                        <span>EQUITY EXOTICS DESK — DAILY GREEK &amp; P&amp;L ATTRIBUTION SNAPSHOT</span>
+                        <span style="color: var(--gold-light);">STATUS: ILLUSTRATIVE — HYPOTHETICAL BOOK</span>
+                    </div>
+
+                    <div class="termsheet-field">
+                        <span class="key">Book Notional Outstanding:</span>
+                        <span class="val">EUR 1,200,000,000 (65% Worst-Of Phoenix Autocalls · 35% BRCs &amp; Sharks)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Net Equity Delta ($\Delta$):</span>
+                        <span class="val">-EUR 1.4M (Flat / Delta-Hedged via SX5E Futures &amp; Single-Stock Cash)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Net 1% Cash Gamma ($\Gamma$):</span>
+                        <span class="val">+EUR 3.8M per 1% Move (Long Gamma overall; localized Short Gamma near 60%–65% KI)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Net Vega ($\nu$, per +1 vol pt):</span>
+                        <span class="val">+EUR 2.1M (Structurally Long Vega from Client-Sold Down-and-In Puts)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Net Correlation ($\partial V/\partial \rho$, +1%):</span>
+                        <span class="val">-EUR 1.65M (Structurally Short Correlation — Hedged via Reverse Dispersion)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Dividend Risk ($\partial V/\partial q$, +1%):</span>
+                        <span class="val">+EUR 920K (Long Dividends — Hedged via Eurex SX5E Dividend Futures)</span>
+                    </div>
+                    <div class="termsheet-field">
+                        <span class="key">Unexplained P&amp;L Residual:</span>
+                        <span class="val">+EUR 45K (Within 5% Daily P&amp;L Explain Tolerance)</span>
+                    </div>
+                </div>
+
+                <h3>Risk Sensitivities &amp; Barrier Greeks Interview Flashcards</h3>
+                <p>
+                    Click any card below to reveal the institutional structuring desk answer:
+                </p>
+
+                <!-- Q1 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q1: "Why can the Delta of a Barrier Reverse Convertible exceed 1.0 (100% of notional) near the knock-in barrier?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>A European Down-and-In Put decomposes into $\text{Put}(B) + (100 - B)\,\text{Digital Put}(B)$.</li>
+                            <li>Because the payoff jumps discontinuously by $(100 - B)$ (e.g., $30\%$ of par) right across barrier $B$, as time to maturity shrinks ($T \to 0$), the digital put's delta scales like $(100 - B)/(\sigma B \sqrt{2\pi T})$, which easily exceeds $1.0$ and spikes toward infinity right at $S = B$.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q2: "How does a trading desk hedge a discontinuous barrier payoff without blowing up on pin risk?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>Desks apply <strong>call-spread / put-spread over-hedging (barrier smoothing)</strong>: replacing the vertical digital cliff at $B$ with a steep linear put spread between $B$ and $B + \epsilon$ (e.g. $1\% - 2\%$ wide).</li>
+                            <li>This strictly dominates the payoff everywhere, caps maximum Delta at $(100 - B)/\epsilon$, eliminates infinite Gamma spikes, and converts the risk into liquid vanilla strikes.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q3: "Why does the Investor Delta of a Capital-Protected Shark Note turn NEGATIVE just below the Knock-Out barrier?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>Just below $B_{\text{KO}} = 125\%$, the Shark Note is worth nearly $125\%$ of par. If the underlying ticks up $1\%$ to $125.5\%$, the Up-and-Out Call knocks out and redemption crashes immediately down to $100\% + \text{Rebate}$ (e.g. $105\%$).</li>
+                            <li>Because an increase in spot causes a sharp <strong>loss</strong> in note value near $B_{\text{KO}}$, $\Delta = \partial V / \partial S < 0$!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q4: "Explain Vanna and Volga in plain trading terms, and why they matter for barrier notes."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Vanna ($\partial \Delta / \partial \sigma = \partial \nu / \partial S$):</strong> Measures how your delta hedge shifts when implied volatility changes (linked to market skew / Risk Reversals).</li>
+                            <li><strong>Volga ($\partial^2 V / \partial \sigma^2$):</strong> Measures vega convexity — how vega changes as vol moves (linked to smile wings / Butterflies).</li>
+                            <li>Because barriers sit out-of-the-money where smile skew and wing convexity dominate, ignoring Vanna-Volga systematically misprices barrier breach probabilities.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q5: "Compare the Vega sign of a 100% Capital-Protected Note vs. a Barrier Reverse Convertible from the Investor's perspective."</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li><strong>Capital-Protected Note ($\text{ZCB} + \text{Call}$):</strong> Investor is <em>long</em> the vanilla call $\implies$ <strong>Long Vega ($\nu > 0$)</strong> and strictly positive Gamma.</li>
+                            <li><strong>Barrier Reverse Convertible ($\text{Bond} - \text{DIP}$):</strong> Investor <em>sold</em> the Down-and-In Put to fund the coupon $\implies$ <strong>Short Vega ($\nu < 0$)</strong> above the barrier (higher volatility raises barrier-breach probability and hurts the note).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q6 -->
+                <div class="qa-card" onclick="toggleQA(this)">
+                    <div class="qa-question">
+                        <span>Q6: "What is 'P&amp;L Explain' (Taylor Expansion Attribution) on a structured products trading desk?"</span>
+                        <span class="qa-chevron">▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Desk Answer:</strong><br>
+                        <ul>
+                            <li>Every evening, risk control decomposes the desk's actual daily P&amp;L into Greek buckets via Taylor expansion:
+                                $$\Delta V \approx \Delta\,\delta S + \frac{1}{2}\Gamma\,(\delta S)^2 + \nu\,\delta\sigma + \Theta\,\delta t + \text{Vanna}\,\delta S\,\delta\sigma + \frac{1}{2}\text{Volga}\,(\delta\sigma)^2 + \rho_{\text{corr}}\,\delta\rho + \text{Unexplained}$$
+                            </li>
+                            <li>A large "Unexplained" residual signals either a model bug, unhedged cross-gamma, or a barrier discontinuity breach that requires immediate trader investigation.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Navigation Footer -->
+        <div class="module-nav-footer">
+            <a href="07_Exotic_Payoffs.html" class="module-nav-btn">
+                ← Module 07: Exotic Payoffs
+            </a>
+            <div style="font-family: var(--font-display); font-size: 0.8rem; color: var(--gold-light); letter-spacing: 0.08em; text-transform: uppercase;">
+                Next: Module 09 — Secondary Market &amp; Lifecycle
+            </div>
+            <a href="09_Lifecycle.html" class="module-nav-btn">
+                Module 09 →
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Structured Products Academy · Module 08: Risk Sensitivities &amp; Barrier Greeks · Built for S&amp;T &amp; Financial Engineering
+        </footer>
+
+    </div>
+
+    <!-- ==========================================================================
+         SCRIPTS: AMBIENT CANVAS, TAB CONTROLLER, BLACK-SCHOLES GREEK ENGINE, KATEX
+         ========================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        /* ===== 1. Ambient Luxury Gold Constellation Background ===== */
+        (function() {
+            const canvas = document.getElementById('ambientCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            let particles = [];
+            const count = 35;
+
+            function resize() {
+                const dpr = window.devicePixelRatio || 1;
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                ctx.scale(dpr, dpr);
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3,
+                        radius: Math.random() * 1.5 + 1.0,
+                        isGold: Math.random() > 0.35
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, w, h);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > w) p.vx *= -1;
+                    if (p.y < 0 || p.y > h) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.isGold ? 'rgba(212, 175, 55, 0.45)' : 'rgba(16, 185, 129, 0.40)';
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            const alpha = (1 - dist / 150) * 0.14;
+                            ctx.strokeStyle = p.isGold ? `rgba(212, 175, 55, ${alpha})` : `rgba(16, 185, 129, ${alpha})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                initParticles();
+            });
+
+            resize();
+            initParticles();
+            animate();
+        })();
+
+        /* ===== 2. Tab Navigation Controller ===== */
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+                this.classList.add('active');
+                const targetId = this.getAttribute('data-tab');
+                const targetPanel = document.getElementById(targetId);
+                if (targetPanel) {
+                    targetPanel.classList.add('active');
+                    if (targetId === 'tab-comparator' && window.drawGreekCanvas) {
+                        setTimeout(window.drawGreekCanvas, 50);
+                    }
+                    if (window.renderMathInElement) {
+                        renderMathInElement(targetPanel, {
+                            delimiters: [
+                                { left: '$$', right: '$$', display: true },
+                                { left: '$', right: '$', display: false }
+                            ],
+                            throwOnError: false
+                        });
+                    }
+                }
+            });
+        });
+
+        /* ===== 3. Q&A Accordion Toggle ===== */
+        function toggleQA(card) {
+            card.classList.toggle('open');
+        }
+
+        /* ===== 4. Side-by-Side Black-Scholes & Barrier Greek Comparator ===== */
+        (function() {
+            const canvas = document.getElementById('greekCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const hud = document.getElementById('greekHud');
+            const hudSpot = document.getElementById('hudSpot');
+            const hudLA = document.getElementById('hudLA'); const hudVA = document.getElementById('hudVA');
+            const hudLB = document.getElementById('hudLB'); const hudVB = document.getElementById('hudVB');
+
+            const selectProdA = document.getElementById('selectProdA');
+            const selectProdB = document.getElementById('selectProdB');
+
+            const sliderT = document.getElementById('sliderT');
+            const sliderVol = document.getElementById('sliderVol');
+            const sliderBar = document.getElementById('sliderBar');
+            const sliderKo = document.getElementById('sliderKo');
+            const sliderSpot = document.getElementById('sliderSpot');
+
+            const valT = document.getElementById('valT');
+            const valVol = document.getElementById('valVol');
+            const valBar = document.getElementById('valBar');
+            const valKo = document.getElementById('valKo');
+            const valSpot = document.getElementById('valSpot');
+
+            const kpiTitle = document.getElementById('kpiTitle');
+            const kpiA1 = document.getElementById('kpiA1'); const kpiA2 = document.getElementById('kpiA2');
+            const kpiB1 = document.getElementById('kpiB1'); const kpiB2 = document.getElementById('kpiB2');
+            const btnReset = document.getElementById('btnResetSim');
+
+            let currentGreek = 'delta'; // 'delta', 'gamma', 'vega', 'price'
+            let perspective = 1;        // +1 Investor (Long Note), -1 Desk (Short Note)
+            let mousePos = null;
+
+            function numOr(val, fallback) {
+                const n = parseFloat(val);
+                return Number.isFinite(n) ? n : fallback;
+            }
+
+            function normCDF(x) {
+                const t = 1 / (1 + 0.2316419 * Math.abs(x));
+                const d = 0.39894228 * Math.exp(-x * x / 2);
+                const p = d * t * (0.31938153 + t * (-0.35656378 + t * (1.78147794 + t * (-1.82125598 + t * 1.33027443))));
+                return x > 0 ? 1 - p : p;
+            }
+
+            function bsCall(S, K, T, r, q, sig) {
+                if (T <= 1e-6) return Math.max(0, S - K);
+                const sq = sig * Math.sqrt(T);
+                const d1 = (Math.log(S / K) + (r - q + 0.5 * sig * sig) * T) / sq;
+                const d2 = d1 - sq;
+                return S * Math.exp(-q * T) * normCDF(d1) - K * Math.exp(-r * T) * normCDF(d2);
+            }
+
+            function bsPut(S, K, T, r, q, sig) {
+                if (T <= 1e-6) return Math.max(0, K - S);
+                const sq = sig * Math.sqrt(T);
+                const d1 = (Math.log(S / K) + (r - q + 0.5 * sig * sig) * T) / sq;
+                const d2 = d1 - sq;
+                return K * Math.exp(-r * T) * normCDF(-d2) - S * Math.exp(-q * T) * normCDF(-d1);
+            }
+
+            function bsDigCall(S, K, T, r, q, sig) {
+                if (T <= 1e-6) return S >= K ? 1 : 0;
+                const sq = sig * Math.sqrt(T);
+                const d2 = (Math.log(S / K) + (r - q - 0.5 * sig * sig) * T) / sq;
+                return Math.exp(-r * T) * normCDF(d2);
+            }
+
+            function bsDigPut(S, K, T, r, q, sig) {
+                if (T <= 1e-6) return S < K ? 1 : 0;
+                const sq = sig * Math.sqrt(T);
+                const d2 = (Math.log(S / K) + (r - q - 0.5 * sig * sig) * T) / sq;
+                return Math.exp(-r * T) * normCDF(-d2);
+            }
+
+            // Closed-form Investor Note Price (% of Par) for each structured product
+            function notePrice(prod, S, p, sigOverride) {
+                const r = 0.04, q = 0.02;
+                const T = p.T;
+                const sig = sigOverride !== undefined ? sigOverride : p.vol;
+                const zcb = 100 * Math.exp(-r * T);
+
+                if (prod === 'cpn') {
+                    // 100% Capital-Protected Note: ZCB + 0.85 * ATM Call(100)
+                    return zcb + 0.85 * bsCall(S, 100, T, r, q, sig);
+                } else if (prod === 'brc') {
+                    // European Barrier Reverse Convertible: ZCB + Coupon - Eur DIP(100, B)
+                    // Eur DIP(100, B) = Put(B) + (100 - B) * DigitalPut(B)
+                    const cpnPV = 9.0 * T * Math.exp(-r * T);
+                    const dip = bsPut(S, p.bar, T, r, q, sig) + (100 - p.bar) * bsDigPut(S, p.bar, T, r, q, sig);
+                    return zcb + cpnPV - dip;
+                } else if (prod === 'shark') {
+                    // European Capital-Protected Shark Note: ZCB + Call(100) - Call(KO) - ((KO-100)-5)*DigCall(KO)
+                    const reb = 5.0;
+                    const uoCall = bsCall(S, 100, T, r, q, sig) - bsCall(S, p.ko, T, r, q, sig) - ((p.ko - 100) - reb) * bsDigCall(S, p.ko, T, r, q, sig);
+                    return zcb + uoCall;
+                } else if (prod === 'digital') {
+                    // Principal-Protected Digital Coupon Note: ZCB + 15% * DigitalCall(B)
+                    return zcb + 15.0 * bsDigCall(S, p.bar, T, r, q, sig);
+                }
+                return 100;
+            }
+
+            function computeMetrics(prod, S, p) {
+                const dS = 0.5;
+                const dVol = 0.005;
+                const v0 = notePrice(prod, S, p);
+                const vp = notePrice(prod, S + dS, p);
+                const vm = notePrice(prod, Math.max(1, S - dS), p);
+                const vVolUp = notePrice(prod, S, p, p.vol + dVol);
+                const vVolDn = notePrice(prod, S, p, Math.max(0.01, p.vol - dVol));
+
+                const delta = ((vp - vm) / (2 * dS)) * perspective;
+                // Gamma per 1% spot move (scaled by 100 for readability: dDelta per +1% spot)
+                const gamma = ((vp - 2 * v0 + vm) / (dS * dS)) * 10 * perspective;
+                // Vega per +1% vol point (+0.01 sigma)
+                const vega = ((vVolUp - vVolDn) / (2 * dVol) * 0.01) * perspective;
+                const price = perspective === 1 ? v0 : -v0;
+
+                return { price, delta, gamma, vega };
+            }
+
+            function getParams() {
+                return {
+                    T: numOr(sliderT.value, 0.50),
+                    vol: numOr(sliderVol.value, 22) / 100,
+                    bar: numOr(sliderBar.value, 70),
+                    ko: numOr(sliderKo.value, 125),
+                    spot: numOr(sliderSpot.value, 75)
+                };
+            }
+
+            function draw() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const w = rect.width;
+                const h = rect.height;
+
+                if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+                    canvas.width = w * dpr;
+                    canvas.height = h * dpr;
+                    ctx.scale(dpr, dpr);
+                }
+
+                ctx.clearRect(0, 0, w, h);
+
+                const p = getParams();
+                const prodA = selectProdA.value;
+                const prodB = selectProdB.value;
+
+                valT.textContent = p.T.toFixed(2) + ' Y';
+                valVol.textContent = Math.round(p.vol * 100) + '.0%';
+                valBar.textContent = p.bar + '%';
+                valKo.textContent = p.ko + '%';
+                valSpot.textContent = p.spot + '%';
+
+                const pad = { left: 60, right: 26, top: 32, bottom: 40 };
+                const plotW = w - pad.left - pad.right;
+                const plotH = h - pad.top - pad.bottom;
+
+                const minX = 50, maxX = 150;
+                const spots = [];
+                const valsA = [], valsB = [];
+
+                for (let s = minX; s <= maxX; s += 1) {
+                    spots.push(s);
+                    valsA.push(computeMetrics(prodA, s, p)[currentGreek]);
+                    valsB.push(computeMetrics(prodB, s, p)[currentGreek]);
+                }
+
+                // Dynamic Y bounds with padding
+                let allVals = valsA.concat(valsB);
+                let minY = Math.min(...allVals);
+                let maxY = Math.max(...allVals);
+                if (currentGreek !== 'price') {
+                    minY = Math.min(minY, -0.2);
+                    maxY = Math.max(maxY, 0.2);
+                }
+                const span = Math.max(0.2, maxY - minY);
+                minY -= span * 0.12;
+                maxY += span * 0.12;
+
+                const toX = s => pad.left + ((s - minX) / (maxX - minX)) * plotW;
+                const toY = v => pad.top + plotH - ((v - minY) / (maxY - minY)) * plotH;
+                const fromX = cx => minX + ((cx - pad.left) / plotW) * (maxX - minX);
+
+                // Grid & Axes
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#647d71';
+                ctx.textAlign = 'center';
+                [50, 75, 100, 125, 150].forEach(xv => {
+                    const cx = toX(xv);
+                    ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + plotH); ctx.stroke();
+                    ctx.fillText(xv + '%', cx, pad.top + plotH + 16);
+                });
+
+                ctx.textAlign = 'right';
+                for (let i = 0; i <= 4; i++) {
+                    const yv = minY + (i / 4) * (maxY - minY);
+                    const cy = toY(yv);
+                    ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(pad.left + plotW, cy); ctx.stroke();
+                    ctx.fillText(currentGreek === 'price' ? yv.toFixed(0) + '%' : yv.toFixed(2), pad.left - 8, cy + 3);
+                }
+
+                // Zero reference line (for Greeks)
+                if (minY < 0 && maxY > 0) {
+                    const y0 = toY(0);
+                    ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+                    ctx.beginPath(); ctx.moveTo(pad.left, y0); ctx.lineTo(pad.left + plotW, y0); ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Barrier lines (if relevant)
+                if (prodA === 'brc' || prodB === 'brc' || prodA === 'digital' || prodB === 'digital') {
+                    const bx = toX(p.bar);
+                    ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(225, 29, 72, 0.65)';
+                    ctx.beginPath(); ctx.moveTo(bx, pad.top); ctx.lineTo(bx, pad.top + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#fb7185'; ctx.textAlign = 'left'; ctx.fillText(`B=${p.bar}%`, bx + 5, pad.top + 14);
+                }
+                if (prodA === 'shark' || prodB === 'shark') {
+                    const kx = toX(p.ko);
+                    ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(96, 165, 250, 0.65)';
+                    ctx.beginPath(); ctx.moveTo(kx, pad.top); ctx.lineTo(kx, pad.top + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#60a5fa'; ctx.textAlign = 'left'; ctx.fillText(`KO=${p.ko}%`, kx + 5, pad.top + 14);
+                }
+
+                // Plot Curve A (Gold)
+                ctx.beginPath(); ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2.6;
+                spots.forEach((s, i) => {
+                    const cx = toX(s), cy = toY(valsA[i]);
+                    if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+                });
+                ctx.stroke();
+
+                // Plot Curve B (Emerald)
+                ctx.beginPath(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.4;
+                spots.forEach((s, i) => {
+                    const cx = toX(s), cy = toY(valsB[i]);
+                    if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+                });
+                ctx.stroke();
+
+                // Probe Spot Vertical Line & Dots
+                const px = toX(p.spot);
+                ctx.setLineDash([2, 2]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.55)';
+                ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + plotH); ctx.stroke();
+                ctx.setLineDash([]);
+
+                const mA = computeMetrics(prodA, p.spot, p);
+                const mB = computeMetrics(prodB, p.spot, p);
+
+                ctx.beginPath(); ctx.arc(px, toY(mA[currentGreek]), 5.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#d4af37'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+                ctx.beginPath(); ctx.arc(px, toY(mB[currentGreek]), 5.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#10b981'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+                // Hover Crosshair & HUD
+                if (mousePos && mousePos.x >= pad.left && mousePos.x <= pad.left + plotW) {
+                    const hs = Math.max(minX, Math.min(maxX, fromX(mousePos.x)));
+                    const hA = computeMetrics(prodA, hs, p)[currentGreek];
+                    const hB = computeMetrics(prodB, hs, p)[currentGreek];
+                    const hx = toX(hs);
+
+                    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+                    ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    hud.style.display = 'block';
+                    hudSpot.textContent = hs.toFixed(1) + '%';
+                    hudLA.textContent = 'Prod A (' + currentGreek + '):';
+                    hudVA.textContent = currentGreek === 'price' ? hA.toFixed(1) + '%' : hA.toFixed(3);
+                    hudVA.style.color = '#d4af37';
+                    hudLB.textContent = 'Prod B (' + currentGreek + '):';
+                    hudVB.textContent = currentGreek === 'price' ? hB.toFixed(1) + '%' : hB.toFixed(3);
+                    hudVB.style.color = '#34d399';
+                } else {
+                    hud.style.display = 'none';
+                }
+
+                // Update KPIs
+                const pLabel = perspective === 1 ? 'Investor View' : 'Desk View';
+                kpiTitle.textContent = `Greeks at Spot S = ${p.spot}% (${pLabel})`;
+                kpiA1.textContent = `Δ ${mA.delta.toFixed(2)} | Γ ${mA.gamma.toFixed(2)}`;
+                kpiA2.textContent = `${mA.vega >= 0 ? '+' : ''}${mA.vega.toFixed(2)}%`;
+                kpiB1.textContent = `Δ ${mB.delta.toFixed(2)} | Γ ${mB.gamma.toFixed(2)}`;
+                kpiB2.textContent = `${mB.vega >= 0 ? '+' : ''}${mB.vega.toFixed(2)}%`;
+            }
+
+            window.drawGreekCanvas = draw;
+
+            document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.mode-tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentGreek = this.getAttribute('data-greek');
+                    draw();
+                });
+            });
+
+            document.querySelectorAll('.persp-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.persp-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    perspective = parseInt(this.getAttribute('data-persp'), 10);
+                    draw();
+                });
+            });
+
+            [selectProdA, selectProdB].forEach(sel => sel.addEventListener('change', draw));
+            [sliderT, sliderVol, sliderBar, sliderKo, sliderSpot].forEach(s => s.addEventListener('input', draw));
+
+            btnReset.addEventListener('click', function() {
+                sliderT.value = 0.50;
+                sliderVol.value = 22;
+                sliderBar.value = 70;
+                sliderKo.value = 125;
+                sliderSpot.value = 75;
+                selectProdA.value = 'brc';
+                selectProdB.value = 'cpn';
+                draw();
+            });
+
+            canvas.addEventListener('mousemove', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+                draw();
+            });
+
+            canvas.addEventListener('mouseleave', function() {
+                mousePos = null;
+                draw();
+            });
+
+            window.addEventListener('resize', draw);
+            draw();
+        })();
+
+        /* ===== 5. Initial KaTeX Rendering ===== */
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>
